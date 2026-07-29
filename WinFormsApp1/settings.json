@@ -1,0 +1,7 @@
+﻿{
+  "IpAddress": "192.168.1.10",
+  "Rack": 0,
+  "Slot": 1,
+  "CpuType": "S71200",
+  "PollingInterval": 1000
+}

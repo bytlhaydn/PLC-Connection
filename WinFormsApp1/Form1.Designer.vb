@@ -1,0 +1,698 @@
+﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+Partial Class Form1
+    Inherits System.Windows.Forms.Form
+
+    'Form overrides dispose to clean up the component list.
+    <System.Diagnostics.DebuggerNonUserCode()>
+    Protected Overrides Sub Dispose(disposing As Boolean)
+        Try
+            If disposing AndAlso components IsNot Nothing Then
+                components.Dispose()
+            End If
+        Finally
+            MyBase.Dispose(disposing)
+        End Try
+    End Sub
+
+    'Required by the Windows Form Designer
+    Private components As System.ComponentModel.IContainer
+
+    'NOTE: The following procedure is required by the Windows Form Designer
+    'It can be modified using the Windows Form Designer.
+    'Do not modify it using the code editor.
+    <System.Diagnostics.DebuggerStepThrough()>
+    Private Sub InitializeComponent()
+        components = New ComponentModel.Container()
+        btnConnect = New Button()
+        lblStatus = New Label()
+        btnDisconnect = New Button()
+        GroupConnection = New GroupBox()
+        lblConnectionTimeValue = New Label()
+        lblConnectionTimeTitle = New Label()
+        lblPollingValue = New Label()
+        lblPollingTitle = New Label()
+        lblLastReadValue = New Label()
+        lblLastReadTitle = New Label()
+        lblPingValue = New Label()
+        lblPingTitle = New Label()
+        txtSlot = New TextBox()
+        txtRack = New TextBox()
+        lblSlot = New Label()
+        txtIP = New TextBox()
+        lblRack = New Label()
+        lblIP = New Label()
+        grpRead = New GroupBox()
+        lblOtoCalismaİzniValue = New Label()
+        lblPaletVarValue = New Label()
+        lblTipkoduValue = New Label()
+        lblSerinoValue = New Label()
+        lblOtoCalismaİzniText = New Label()
+        lblPaletVarTitle = New Label()
+        lblTipKoduTitle = New Label()
+        lblSeriNoTitle = New Label()
+        lblHariciValue = New Label()
+        lblHariciTitle = New Label()
+        lblRdifvarValue = New Label()
+        lblRfidVarTitle = New Label()
+        lblIsEmriValue = New Label()
+        lblIstEmriTitle = New Label()
+        lblPC_Baslangic_IstNoValue = New Label()
+        lblPC_Baslangic_IstNoTitle = New Label()
+        lblIstNoValue = New Label()
+        lblIstNoTitle = New Label()
+        lblHatNoValue = New Label()
+        lblHatNoTitle = New Label()
+        btnRead = New Button()
+        btnWrite = New Button()
+        grpWrite = New GroupBox()
+        txtWriteValue = New TextBox()
+        cmbWriteVariable = New ComboBox()
+        lblWriteValue = New Label()
+        lblWriteVariable = New Label()
+        plcTimer = New Timer(components)
+        lstLogs = New ListBox()
+        dgvAlarms = New DataGridView()
+        colTime = New DataGridViewTextBoxColumn()
+        colSeverity = New DataGridViewTextBoxColumn()
+        colTag = New DataGridViewTextBoxColumn()
+        colOld = New DataGridViewTextBoxColumn()
+        colNew = New DataGridViewTextBoxColumn()
+        cmbLogLevel = New ComboBox()
+        GroupConnection.SuspendLayout()
+        grpRead.SuspendLayout()
+        grpWrite.SuspendLayout()
+        CType(dgvAlarms, ComponentModel.ISupportInitialize).BeginInit()
+        SuspendLayout()
+        ' 
+        ' btnConnect
+        ' 
+        btnConnect.Location = New Point(22, 389)
+        btnConnect.Name = "btnConnect"
+        btnConnect.Size = New Size(75, 23)
+        btnConnect.TabIndex = 1
+        btnConnect.Text = "Connect"
+        btnConnect.UseVisualStyleBackColor = True
+        ' 
+        ' lblStatus
+        ' 
+        lblStatus.AutoSize = True
+        lblStatus.Location = New Point(31, 165)
+        lblStatus.Name = "lblStatus"
+        lblStatus.Size = New Size(144, 15)
+        lblStatus.TabIndex = 3
+        lblStatus.Text = "PLC Status : Disconnected"
+        ' 
+        ' btnDisconnect
+        ' 
+        btnDisconnect.Location = New Point(114, 388)
+        btnDisconnect.Name = "btnDisconnect"
+        btnDisconnect.Size = New Size(75, 23)
+        btnDisconnect.TabIndex = 5
+        btnDisconnect.Text = "Disconnect"
+        btnDisconnect.UseVisualStyleBackColor = True
+        ' 
+        ' GroupConnection
+        ' 
+        GroupConnection.Controls.Add(lblConnectionTimeValue)
+        GroupConnection.Controls.Add(lblConnectionTimeTitle)
+        GroupConnection.Controls.Add(lblPollingValue)
+        GroupConnection.Controls.Add(lblPollingTitle)
+        GroupConnection.Controls.Add(lblLastReadValue)
+        GroupConnection.Controls.Add(lblLastReadTitle)
+        GroupConnection.Controls.Add(lblPingValue)
+        GroupConnection.Controls.Add(lblPingTitle)
+        GroupConnection.Controls.Add(txtSlot)
+        GroupConnection.Controls.Add(btnConnect)
+        GroupConnection.Controls.Add(txtRack)
+        GroupConnection.Controls.Add(lblSlot)
+        GroupConnection.Controls.Add(txtIP)
+        GroupConnection.Controls.Add(btnDisconnect)
+        GroupConnection.Controls.Add(lblStatus)
+        GroupConnection.Controls.Add(lblRack)
+        GroupConnection.Controls.Add(lblIP)
+        GroupConnection.Location = New Point(1109, 21)
+        GroupConnection.Name = "GroupConnection"
+        GroupConnection.Size = New Size(218, 551)
+        GroupConnection.TabIndex = 10
+        GroupConnection.TabStop = False
+        GroupConnection.Text = "Plc Connection"
+        ' 
+        ' lblConnectionTimeValue
+        ' 
+        lblConnectionTimeValue.AutoSize = True
+        lblConnectionTimeValue.Location = New Point(140, 344)
+        lblConnectionTimeValue.Name = "lblConnectionTimeValue"
+        lblConnectionTimeValue.Size = New Size(49, 15)
+        lblConnectionTimeValue.TabIndex = 24
+        lblConnectionTimeValue.Text = "00:00:00"
+        ' 
+        ' lblConnectionTimeTitle
+        ' 
+        lblConnectionTimeTitle.AutoSize = True
+        lblConnectionTimeTitle.Location = New Point(22, 344)
+        lblConnectionTimeTitle.Name = "lblConnectionTimeTitle"
+        lblConnectionTimeTitle.Size = New Size(105, 15)
+        lblConnectionTimeTitle.TabIndex = 23
+        lblConnectionTimeTitle.Text = "Connection Time :"
+        ' 
+        ' lblPollingValue
+        ' 
+        lblPollingValue.AutoSize = True
+        lblPollingValue.Location = New Point(80, 304)
+        lblPollingValue.Name = "lblPollingValue"
+        lblPollingValue.Size = New Size(50, 15)
+        lblPollingValue.TabIndex = 22
+        lblPollingValue.Text = "1000 ms"
+        ' 
+        ' lblPollingTitle
+        ' 
+        lblPollingTitle.AutoSize = True
+        lblPollingTitle.Location = New Point(22, 304)
+        lblPollingTitle.Name = "lblPollingTitle"
+        lblPollingTitle.Size = New Size(50, 15)
+        lblPollingTitle.TabIndex = 21
+        lblPollingTitle.Text = "Polling :"
+        ' 
+        ' lblLastReadValue
+        ' 
+        lblLastReadValue.AutoSize = True
+        lblLastReadValue.Location = New Point(91, 263)
+        lblLastReadValue.Name = "lblLastReadValue"
+        lblLastReadValue.Size = New Size(17, 15)
+        lblLastReadValue.TabIndex = 20
+        lblLastReadValue.Text = "--"
+        ' 
+        ' lblLastReadTitle
+        ' 
+        lblLastReadTitle.AutoSize = True
+        lblLastReadTitle.Location = New Point(22, 263)
+        lblLastReadTitle.Name = "lblLastReadTitle"
+        lblLastReadTitle.Size = New Size(63, 15)
+        lblLastReadTitle.TabIndex = 19
+        lblLastReadTitle.Text = "Last Read :"
+        ' 
+        ' lblPingValue
+        ' 
+        lblPingValue.AutoSize = True
+        lblPingValue.Location = New Point(80, 223)
+        lblPingValue.Name = "lblPingValue"
+        lblPingValue.Size = New Size(17, 15)
+        lblPingValue.TabIndex = 18
+        lblPingValue.Text = "--"
+        ' 
+        ' lblPingTitle
+        ' 
+        lblPingTitle.AutoSize = True
+        lblPingTitle.Location = New Point(22, 223)
+        lblPingTitle.Name = "lblPingTitle"
+        lblPingTitle.Size = New Size(37, 15)
+        lblPingTitle.TabIndex = 17
+        lblPingTitle.Text = "Ping :"
+        ' 
+        ' txtSlot
+        ' 
+        txtSlot.Location = New Point(89, 111)
+        txtSlot.Name = "txtSlot"
+        txtSlot.Size = New Size(100, 23)
+        txtSlot.TabIndex = 16
+        txtSlot.Text = "1"
+        ' 
+        ' txtRack
+        ' 
+        txtRack.Location = New Point(89, 73)
+        txtRack.Name = "txtRack"
+        txtRack.Size = New Size(100, 23)
+        txtRack.TabIndex = 14
+        txtRack.Text = "0"
+        ' 
+        ' lblSlot
+        ' 
+        lblSlot.AutoSize = True
+        lblSlot.Location = New Point(22, 114)
+        lblSlot.Name = "lblSlot"
+        lblSlot.Size = New Size(27, 15)
+        lblSlot.TabIndex = 15
+        lblSlot.Text = "Slot"
+        ' 
+        ' txtIP
+        ' 
+        txtIP.Location = New Point(89, 41)
+        txtIP.Name = "txtIP"
+        txtIP.Size = New Size(100, 23)
+        txtIP.TabIndex = 12
+        txtIP.Text = "192.168.1.10"
+        ' 
+        ' lblRack
+        ' 
+        lblRack.AutoSize = True
+        lblRack.Location = New Point(22, 76)
+        lblRack.Name = "lblRack"
+        lblRack.Size = New Size(32, 15)
+        lblRack.TabIndex = 13
+        lblRack.Text = "Rack"
+        ' 
+        ' lblIP
+        ' 
+        lblIP.AutoSize = True
+        lblIP.Location = New Point(6, 44)
+        lblIP.Name = "lblIP"
+        lblIP.Size = New Size(62, 15)
+        lblIP.TabIndex = 11
+        lblIP.Text = "IP Address"
+        ' 
+        ' grpRead
+        ' 
+        grpRead.Controls.Add(lblOtoCalismaİzniValue)
+        grpRead.Controls.Add(lblPaletVarValue)
+        grpRead.Controls.Add(lblTipkoduValue)
+        grpRead.Controls.Add(lblSerinoValue)
+        grpRead.Controls.Add(lblOtoCalismaİzniText)
+        grpRead.Controls.Add(lblPaletVarTitle)
+        grpRead.Controls.Add(lblTipKoduTitle)
+        grpRead.Controls.Add(lblSeriNoTitle)
+        grpRead.Controls.Add(lblHariciValue)
+        grpRead.Controls.Add(lblHariciTitle)
+        grpRead.Controls.Add(lblRdifvarValue)
+        grpRead.Controls.Add(lblRfidVarTitle)
+        grpRead.Controls.Add(lblIsEmriValue)
+        grpRead.Controls.Add(lblIstEmriTitle)
+        grpRead.Controls.Add(lblPC_Baslangic_IstNoValue)
+        grpRead.Controls.Add(lblPC_Baslangic_IstNoTitle)
+        grpRead.Controls.Add(lblIstNoValue)
+        grpRead.Controls.Add(lblIstNoTitle)
+        grpRead.Controls.Add(lblHatNoValue)
+        grpRead.Controls.Add(lblHatNoTitle)
+        grpRead.Controls.Add(btnRead)
+        grpRead.Location = New Point(615, 21)
+        grpRead.Name = "grpRead"
+        grpRead.Size = New Size(430, 551)
+        grpRead.TabIndex = 11
+        grpRead.TabStop = False
+        grpRead.Text = "Plc Read "
+        ' 
+        ' lblOtoCalismaİzniValue
+        ' 
+        lblOtoCalismaİzniValue.BorderStyle = BorderStyle.FixedSingle
+        lblOtoCalismaİzniValue.Location = New Point(121, 431)
+        lblOtoCalismaİzniValue.Name = "lblOtoCalismaİzniValue"
+        lblOtoCalismaİzniValue.Size = New Size(233, 23)
+        lblOtoCalismaİzniValue.TabIndex = 21
+        lblOtoCalismaİzniValue.Text = "-"
+        lblOtoCalismaİzniValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblPaletVarValue
+        ' 
+        lblPaletVarValue.BorderStyle = BorderStyle.FixedSingle
+        lblPaletVarValue.Location = New Point(102, 389)
+        lblPaletVarValue.Name = "lblPaletVarValue"
+        lblPaletVarValue.Size = New Size(252, 23)
+        lblPaletVarValue.TabIndex = 20
+        lblPaletVarValue.Text = "-"
+        lblPaletVarValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblTipkoduValue
+        ' 
+        lblTipkoduValue.BorderStyle = BorderStyle.FixedSingle
+        lblTipkoduValue.Location = New Point(102, 344)
+        lblTipkoduValue.Name = "lblTipkoduValue"
+        lblTipkoduValue.Size = New Size(252, 23)
+        lblTipkoduValue.TabIndex = 19
+        lblTipkoduValue.Text = "-"
+        lblTipkoduValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblSerinoValue
+        ' 
+        lblSerinoValue.BorderStyle = BorderStyle.FixedSingle
+        lblSerinoValue.Location = New Point(102, 304)
+        lblSerinoValue.Name = "lblSerinoValue"
+        lblSerinoValue.Size = New Size(252, 30)
+        lblSerinoValue.TabIndex = 18
+        lblSerinoValue.Text = "-"
+        lblSerinoValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblOtoCalismaİzniText
+        ' 
+        lblOtoCalismaİzniText.AutoSize = True
+        lblOtoCalismaİzniText.Location = New Point(17, 435)
+        lblOtoCalismaİzniText.Name = "lblOtoCalismaİzniText"
+        lblOtoCalismaİzniText.Size = New Size(96, 15)
+        lblOtoCalismaİzniText.TabIndex = 17
+        lblOtoCalismaİzniText.Text = "OtoCalismaİzni : "
+        ' 
+        ' lblPaletVarTitle
+        ' 
+        lblPaletVarTitle.AutoSize = True
+        lblPaletVarTitle.Location = New Point(17, 389)
+        lblPaletVarTitle.Name = "lblPaletVarTitle"
+        lblPaletVarTitle.Size = New Size(55, 15)
+        lblPaletVarTitle.TabIndex = 16
+        lblPaletVarTitle.Text = "PaletVar :"
+        ' 
+        ' lblTipKoduTitle
+        ' 
+        lblTipKoduTitle.AutoSize = True
+        lblTipKoduTitle.Location = New Point(17, 344)
+        lblTipKoduTitle.Name = "lblTipKoduTitle"
+        lblTipKoduTitle.Size = New Size(63, 15)
+        lblTipKoduTitle.TabIndex = 14
+        lblTipKoduTitle.Text = "Tip_Kodu :"
+        ' 
+        ' lblSeriNoTitle
+        ' 
+        lblSeriNoTitle.AutoSize = True
+        lblSeriNoTitle.Location = New Point(17, 308)
+        lblSeriNoTitle.Name = "lblSeriNoTitle"
+        lblSeriNoTitle.Size = New Size(53, 15)
+        lblSeriNoTitle.TabIndex = 13
+        lblSeriNoTitle.Text = "Seri_No :"
+        ' 
+        ' lblHariciValue
+        ' 
+        lblHariciValue.BorderStyle = BorderStyle.FixedSingle
+        lblHariciValue.Location = New Point(102, 263)
+        lblHariciValue.Name = "lblHariciValue"
+        lblHariciValue.Size = New Size(252, 23)
+        lblHariciValue.TabIndex = 12
+        lblHariciValue.Text = "-"
+        lblHariciValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblHariciTitle
+        ' 
+        lblHariciTitle.AutoSize = True
+        lblHariciTitle.Location = New Point(17, 267)
+        lblHariciTitle.Name = "lblHariciTitle"
+        lblHariciTitle.Size = New Size(47, 15)
+        lblHariciTitle.TabIndex = 11
+        lblHariciTitle.Text = "Harici : "
+        ' 
+        ' lblRdifvarValue
+        ' 
+        lblRdifvarValue.BorderStyle = BorderStyle.FixedSingle
+        lblRdifvarValue.Location = New Point(102, 223)
+        lblRdifvarValue.Name = "lblRdifvarValue"
+        lblRdifvarValue.Size = New Size(252, 23)
+        lblRdifvarValue.TabIndex = 10
+        lblRdifvarValue.Text = "-"
+        lblRdifvarValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblRfidVarTitle
+        ' 
+        lblRfidVarTitle.AutoSize = True
+        lblRfidVarTitle.Location = New Point(17, 227)
+        lblRfidVarTitle.Name = "lblRfidVarTitle"
+        lblRfidVarTitle.Size = New Size(53, 15)
+        lblRfidVarTitle.TabIndex = 9
+        lblRfidVarTitle.Text = "RfidVar : "
+        ' 
+        ' lblIsEmriValue
+        ' 
+        lblIsEmriValue.BorderStyle = BorderStyle.FixedSingle
+        lblIsEmriValue.Location = New Point(102, 181)
+        lblIsEmriValue.Name = "lblIsEmriValue"
+        lblIsEmriValue.Size = New Size(252, 23)
+        lblIsEmriValue.TabIndex = 8
+        lblIsEmriValue.Text = "-"
+        lblIsEmriValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblIstEmriTitle
+        ' 
+        lblIstEmriTitle.AutoSize = True
+        lblIstEmriTitle.Location = New Point(17, 185)
+        lblIstEmriTitle.Name = "lblIstEmriTitle"
+        lblIstEmriTitle.Size = New Size(51, 15)
+        lblIstEmriTitle.TabIndex = 7
+        lblIstEmriTitle.Text = "Is Emri : "
+        ' 
+        ' lblPC_Baslangic_IstNoValue
+        ' 
+        lblPC_Baslangic_IstNoValue.BorderStyle = BorderStyle.FixedSingle
+        lblPC_Baslangic_IstNoValue.Location = New Point(121, 143)
+        lblPC_Baslangic_IstNoValue.Name = "lblPC_Baslangic_IstNoValue"
+        lblPC_Baslangic_IstNoValue.Size = New Size(233, 23)
+        lblPC_Baslangic_IstNoValue.TabIndex = 6
+        lblPC_Baslangic_IstNoValue.Text = "-"
+        lblPC_Baslangic_IstNoValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblPC_Baslangic_IstNoTitle
+        ' 
+        lblPC_Baslangic_IstNoTitle.AutoSize = True
+        lblPC_Baslangic_IstNoTitle.Location = New Point(6, 147)
+        lblPC_Baslangic_IstNoTitle.Name = "lblPC_Baslangic_IstNoTitle"
+        lblPC_Baslangic_IstNoTitle.Size = New Size(116, 15)
+        lblPC_Baslangic_IstNoTitle.TabIndex = 5
+        lblPC_Baslangic_IstNoTitle.Text = "PC_Baslangic_IstNo :"
+        ' 
+        ' lblIstNoValue
+        ' 
+        lblIstNoValue.BorderStyle = BorderStyle.FixedSingle
+        lblIstNoValue.Location = New Point(102, 107)
+        lblIstNoValue.Name = "lblIstNoValue"
+        lblIstNoValue.Size = New Size(252, 23)
+        lblIstNoValue.TabIndex = 4
+        lblIstNoValue.Text = "-"
+        lblIstNoValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblIstNoTitle
+        ' 
+        lblIstNoTitle.AutoSize = True
+        lblIstNoTitle.Location = New Point(17, 111)
+        lblIstNoTitle.Name = "lblIstNoTitle"
+        lblIstNoTitle.Size = New Size(47, 15)
+        lblIstNoTitle.TabIndex = 3
+        lblIstNoTitle.Text = "Ist No : "
+        ' 
+        ' lblHatNoValue
+        ' 
+        lblHatNoValue.BorderStyle = BorderStyle.FixedSingle
+        lblHatNoValue.Location = New Point(102, 65)
+        lblHatNoValue.Name = "lblHatNoValue"
+        lblHatNoValue.Size = New Size(252, 23)
+        lblHatNoValue.TabIndex = 2
+        lblHatNoValue.Text = "-"
+        lblHatNoValue.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' lblHatNoTitle
+        ' 
+        lblHatNoTitle.AutoSize = True
+        lblHatNoTitle.Location = New Point(17, 65)
+        lblHatNoTitle.Name = "lblHatNoTitle"
+        lblHatNoTitle.Size = New Size(51, 15)
+        lblHatNoTitle.TabIndex = 1
+        lblHatNoTitle.Text = "Hat No :"
+        ' 
+        ' btnRead
+        ' 
+        btnRead.Location = New Point(177, 489)
+        btnRead.Name = "btnRead"
+        btnRead.Size = New Size(75, 23)
+        btnRead.TabIndex = 0
+        btnRead.Text = "Read"
+        btnRead.UseVisualStyleBackColor = True
+        ' 
+        ' btnWrite
+        ' 
+        btnWrite.Location = New Point(143, 177)
+        btnWrite.Name = "btnWrite"
+        btnWrite.Size = New Size(75, 23)
+        btnWrite.TabIndex = 2
+        btnWrite.Text = "Write"
+        btnWrite.UseVisualStyleBackColor = True
+        ' 
+        ' grpWrite
+        ' 
+        grpWrite.Controls.Add(txtWriteValue)
+        grpWrite.Controls.Add(cmbWriteVariable)
+        grpWrite.Controls.Add(lblWriteValue)
+        grpWrite.Controls.Add(lblWriteVariable)
+        grpWrite.Controls.Add(btnWrite)
+        grpWrite.Location = New Point(218, 21)
+        grpWrite.Name = "grpWrite"
+        grpWrite.Size = New Size(345, 228)
+        grpWrite.TabIndex = 12
+        grpWrite.TabStop = False
+        grpWrite.Text = "PLC Write"
+        ' 
+        ' txtWriteValue
+        ' 
+        txtWriteValue.Location = New Point(118, 104)
+        txtWriteValue.Name = "txtWriteValue"
+        txtWriteValue.Size = New Size(100, 23)
+        txtWriteValue.TabIndex = 14
+        ' 
+        ' cmbWriteVariable
+        ' 
+        cmbWriteVariable.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbWriteVariable.FormattingEnabled = True
+        cmbWriteVariable.Items.AddRange(New Object() {"HatNo", "IstNo", "PC_Baslangic_IstNo", "IsEmri", "RfidVar", "Harici", "Seri_No", "Tip_Kodu", "PaletVar", "OtoCalismaIzni"})
+        cmbWriteVariable.Location = New Point(76, 44)
+        cmbWriteVariable.Name = "cmbWriteVariable"
+        cmbWriteVariable.Size = New Size(253, 23)
+        cmbWriteVariable.TabIndex = 13
+        ' 
+        ' lblWriteValue
+        ' 
+        lblWriteValue.AutoSize = True
+        lblWriteValue.Location = New Point(16, 107)
+        lblWriteValue.Name = "lblWriteValue"
+        lblWriteValue.Size = New Size(68, 15)
+        lblWriteValue.TabIndex = 1
+        lblWriteValue.Text = "New Value :"
+        ' 
+        ' lblWriteVariable
+        ' 
+        lblWriteVariable.AutoSize = True
+        lblWriteVariable.Location = New Point(16, 47)
+        lblWriteVariable.Name = "lblWriteVariable"
+        lblWriteVariable.Size = New Size(54, 15)
+        lblWriteVariable.TabIndex = 0
+        lblWriteVariable.Text = "Variable :"
+        ' 
+        ' plcTimer
+        ' 
+        plcTimer.Interval = 1000
+        ' 
+        ' lstLogs
+        ' 
+        lstLogs.FormattingEnabled = True
+        lstLogs.HorizontalScrollbar = True
+        lstLogs.Location = New Point(3, 318)
+        lstLogs.Name = "lstLogs"
+        lstLogs.Size = New Size(560, 424)
+        lstLogs.TabIndex = 13
+        ' 
+        ' dgvAlarms
+        ' 
+        dgvAlarms.AllowUserToAddRows = False
+        dgvAlarms.AllowUserToDeleteRows = False
+        dgvAlarms.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvAlarms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvAlarms.Columns.AddRange(New DataGridViewColumn() {colTime, colSeverity, colTag, colOld, colNew})
+        dgvAlarms.Location = New Point(615, 576)
+        dgvAlarms.MultiSelect = False
+        dgvAlarms.Name = "dgvAlarms"
+        dgvAlarms.ReadOnly = True
+        dgvAlarms.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+        dgvAlarms.Size = New Size(429, 166)
+        dgvAlarms.TabIndex = 14
+        ' 
+        ' colTime
+        ' 
+        colTime.HeaderText = "Time"
+        colTime.Name = "colTime"
+        colTime.ReadOnly = True
+        ' 
+        ' colSeverity
+        ' 
+        colSeverity.HeaderText = "Severity"
+        colSeverity.Name = "colSeverity"
+        colSeverity.ReadOnly = True
+        ' 
+        ' colTag
+        ' 
+        colTag.HeaderText = "Tag"
+        colTag.Name = "colTag"
+        colTag.ReadOnly = True
+        ' 
+        ' colOld
+        ' 
+        colOld.HeaderText = "Old Value"
+        colOld.Name = "colOld"
+        colOld.ReadOnly = True
+        ' 
+        ' colNew
+        ' 
+        colNew.HeaderText = "New Value"
+        colNew.Name = "colNew"
+        colNew.ReadOnly = True
+        ' 
+        ' cmbLogLevel
+        ' 
+        cmbLogLevel.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbLogLevel.FormattingEnabled = True
+        cmbLogLevel.Location = New Point(404, 257)
+        cmbLogLevel.Name = "cmbLogLevel"
+        cmbLogLevel.Size = New Size(138, 23)
+        cmbLogLevel.TabIndex = 15
+        ' 
+        ' Form1
+        ' 
+        AutoScaleDimensions = New SizeF(7.0F, 15.0F)
+        AutoScaleMode = AutoScaleMode.Font
+        BackColor = SystemColors.Control
+        ClientSize = New Size(1520, 818)
+        Controls.Add(cmbLogLevel)
+        Controls.Add(dgvAlarms)
+        Controls.Add(lstLogs)
+        Controls.Add(grpWrite)
+        Controls.Add(grpRead)
+        Controls.Add(GroupConnection)
+        Name = "Form1"
+        Text = "form1"
+        GroupConnection.ResumeLayout(False)
+        GroupConnection.PerformLayout()
+        grpRead.ResumeLayout(False)
+        grpRead.PerformLayout()
+        grpWrite.ResumeLayout(False)
+        grpWrite.PerformLayout()
+        CType(dgvAlarms, ComponentModel.ISupportInitialize).EndInit()
+        ResumeLayout(False)
+    End Sub
+    Friend WithEvents btnConnect As Button
+    Friend WithEvents lblStatus As Label
+    Friend WithEvents btnDisconnect As Button
+    Friend WithEvents GroupConnection As GroupBox
+    Friend WithEvents lblIP As Label
+    Friend WithEvents txtIP As TextBox
+    Friend WithEvents lblRack As Label
+    Friend WithEvents txtRack As TextBox
+    Friend WithEvents txtSlot As TextBox
+    Friend WithEvents lblSlot As Label
+    Friend WithEvents grpRead As GroupBox
+    Friend WithEvents btnRead As Button
+    Friend WithEvents btnWrite As Button
+    Friend WithEvents lblHatNoTitle As Label
+    Friend WithEvents lblHatNoValue As Label
+    Friend WithEvents lblIstNoTitle As Label
+    Friend WithEvents lblIstNoValue As Label
+    Friend WithEvents lblPC_Baslangic_IstNoTitle As Label
+    Friend WithEvents lblPC_Baslangic_IstNoValue As Label
+    Friend WithEvents lblIsEmriValue As Label
+    Friend WithEvents lblIstEmriTitle As Label
+    Friend WithEvents lblRfidVarTitle As Label
+    Friend WithEvents lblRdifvarValue As Label
+    Friend WithEvents lblHariciTitle As Label
+    Friend WithEvents lblHariciValue As Label
+    Friend WithEvents lblOtoCalismaİzniText As Label
+    Friend WithEvents lblPaletVarTitle As Label
+    Friend WithEvents lblOtoCalismaİzni As Label
+    Friend WithEvents lblTipKoduTitle As Label
+    Friend WithEvents lblSeriNoTitle As Label
+    Friend WithEvents lblSerinoValue As Label
+    Friend WithEvents lblTipkoduValue As Label
+    Friend WithEvents lblPaletVarValue As Label
+    Friend WithEvents lblOtoCalismaİzniValue As Label
+    Friend WithEvents grpWrite As GroupBox
+    Friend WithEvents lblWriteVariable As Label
+    Friend WithEvents cmbWriteVariable As ComboBox
+    Friend WithEvents txtWriteValue As TextBox
+    Friend WithEvents lblWriteValue As Label
+    Friend WithEvents plcTimer As Timer
+    Friend WithEvents lstLogs As ListBox
+    Friend WithEvents dgvAlarms As DataGridView
+    Friend WithEvents colTime As DataGridViewTextBoxColumn
+    Friend WithEvents colSeverity As DataGridViewTextBoxColumn
+    Friend WithEvents colTag As DataGridViewTextBoxColumn
+    Friend WithEvents colOld As DataGridViewTextBoxColumn
+    Friend WithEvents colNew As DataGridViewTextBoxColumn
+    Friend WithEvents lblPingValue As Label
+    Friend WithEvents lblPingTitle As Label
+    Friend WithEvents lblPollingValue As Label
+    Friend WithEvents lblPollingTitle As Label
+    Friend WithEvents lblLastReadValue As Label
+    Friend WithEvents lblLastReadTitle As Label
+    Friend WithEvents lblConnectionTimeValue As Label
+    Friend WithEvents lblConnectionTimeTitle As Label
+    Friend WithEvents cmbLogLevel As ComboBox
+
+
+End Class

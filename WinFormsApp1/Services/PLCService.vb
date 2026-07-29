@@ -1,0 +1,282 @@
+﻿Imports S7.Net
+Imports S7.Net.Types
+
+Public Class PLCService
+
+    Public ReadOnly alarmService As New AlarmService()
+    Public Event AlarmRaised(alarm As PLCAlarm)
+
+    Public Event Connected()
+    Public Event Disconnected()
+    Public Event TagWritten(tag As PLCTag)
+    Public Event ReadCompleted()
+    Public Event ErrorOccurred(message As String)
+
+    Private _plc As Plc
+
+    Public ReadOnly Property IsConnected As Boolean
+
+
+
+        Get
+            Return _plc IsNot Nothing AndAlso _plc.IsConnected
+        End Get
+    End Property
+
+    Public Function Connect(cpu As CpuType,
+                            ip As String,
+                            rack As Integer,
+                            slot As Integer) As Boolean
+
+        Try
+
+            _plc = New Plc(cpu, ip, rack, slot)
+
+            _plc.Open()
+
+            If _plc.IsConnected Then
+
+                RaiseEvent Connected()
+
+            End If
+
+
+            Return _plc.IsConnected
+
+        Catch ex As Exception
+
+            RaiseEvent ErrorOccurred(ex.Message)
+
+
+            MessageBox.Show(ex.ToString())
+
+            _plc = Nothing
+
+            Return False
+
+        End Try
+
+    End Function
+
+    Public Sub Disconnect()
+
+        Try
+
+            If _plc Is Nothing Then
+                Return
+            End If
+
+            If _plc.IsConnected Then
+                _plc.Close()
+                RaiseEvent Disconnected()
+            End If
+
+            _plc = Nothing
+
+        Catch
+
+            _plc = Nothing
+
+        End Try
+
+    End Sub
+
+    Private Sub EnsureConnected()
+
+        If Not IsConnected Then
+            Throw New InvalidOperationException("PLC is not connected.")
+        End If
+
+    End Sub
+
+    Public Function ReadInteger(address As String) As Short
+
+        EnsureConnected()
+
+        Return CType(_plc.Read(address), Short)
+
+    End Function
+
+    Public Function ReadBoolean(address As String) As Boolean
+
+        EnsureConnected()
+
+        Return CType(_plc.Read(address), Boolean)
+
+    End Function
+
+    Public Function ReadString(db As Integer,
+                               startByte As Integer,
+                               length As Integer) As String
+
+        EnsureConnected()
+
+        Return CType(
+            _plc.Read(
+                DataType.DataBlock,
+                db,
+                startByte,
+                VarType.String,
+                length),
+            String)
+
+    End Function
+
+
+
+    Public Function ReadTag(tag As PLCTag) As Object
+
+        Select Case tag.DataType
+
+            Case PLCTagDataType.IntegerType
+
+                Return ReadInteger(tag.Address)
+
+            Case PLCTagDataType.BooleanType
+
+                Return ReadBoolean(tag.Address)
+
+            Case PLCTagDataType.StringType
+
+                Return ReadString(tag.DB.Value,
+                              tag.StartByte.Value,
+                              tag.Length.Value)
+
+            Case Else
+
+                Throw New NotSupportedException("Unsupported PLC tag type.")
+
+        End Select
+
+    End Function
+
+
+
+    Public Sub WriteTag(tag As PLCTag, value As Object)
+
+        Select Case tag.DataType
+
+            Case PLCTagDataType.IntegerType
+
+                WriteInteger(tag.Address, CShort(value))
+
+            Case PLCTagDataType.BooleanType
+
+                WriteBoolean(tag.Address, CBool(value))
+
+
+            Case PLCTagDataType.StringType
+
+                WriteString(tag.DB.Value,
+              tag.StartByte.Value,
+              tag.Length.Value,
+              CStr(value))
+
+
+            Case Else
+
+                Throw New NotSupportedException("Unsupported PLC tag type.")
+
+        End Select
+        RaiseEvent TagWritten(tag)
+
+
+    End Sub
+
+
+    Public Sub ProcessWriteQueue(writeQueueService As WriteQueueService)
+
+        If Not writeQueueService.HasItems Then
+            Return
+        End If
+
+        Dim request As WriteRequest = writeQueueService.Dequeue()
+
+        If request Is Nothing Then
+            Return
+        End If
+
+        WriteTag(request.Tag, request.Value)
+
+    End Sub
+
+
+    Protected Overridable Sub OnAlarmRaised(alarm As PLCAlarm)
+
+        RaiseEvent AlarmRaised(alarm)
+
+    End Sub
+
+
+
+
+
+
+    Public Sub WriteInteger(address As String, value As Short)
+
+        EnsureConnected()
+
+        _plc.Write(address, value)
+
+    End Sub
+
+    Public Sub WriteBoolean(address As String, value As Boolean)
+
+        EnsureConnected()
+
+        _plc.Write(address, value)
+
+    End Sub
+
+    Public Sub WriteString(db As Integer,
+                           startByte As Integer,
+                           length As Integer,
+                           value As String)
+
+        EnsureConnected()
+
+        Dim data As New DataItem With {
+            .DataType = DataType.DataBlock,
+            .DB = db,
+            .StartByteAdr = startByte,
+            .VarType = VarType.String,
+            .Count = length,
+            .Value = value
+        }
+
+        _plc.Write(data)
+
+    End Sub
+
+
+    Public Sub ReadAllTags(tags As IEnumerable(Of PLCTag))
+
+        For Each tag As PLCTag In tags
+
+            Try
+
+                tag.PreviousValue = tag.Value
+                tag.Value = ReadTag(tag)
+
+            Catch ex As Exception
+
+                Throw New Exception($"Tag: {tag.Name} -> {ex.Message}")
+
+            End Try
+
+        Next
+        RaiseEvent ReadCompleted()
+    End Sub
+
+
+    Private Sub RaiseAlarm(tag As PLCTag)
+
+        Dim alarm As PLCAlarm = alarmService.CreateAlarm(tag)
+
+        OnAlarmRaised(alarm)
+
+    End Sub
+
+
+
+End Class

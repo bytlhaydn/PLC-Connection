@@ -1,0 +1,29 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+
+# User files
+*.user
+*.suo
+
+# Rider
+.idea/
+
+# Logs
+Logs/
+logs/
+
+# Build folders
+Debug/
+Release/
+
+# NuGet
+packages/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Cache
+*.cache 

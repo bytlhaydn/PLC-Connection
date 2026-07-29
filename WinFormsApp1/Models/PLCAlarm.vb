@@ -1,0 +1,13 @@
+﻿Public Class PLCAlarm
+
+    Public Property TagName As String
+
+    Public Property OldValue As Object
+
+    Public Property NewValue As Object
+
+    Public Property Time As DateTime
+
+    Public Property Severity As AlarmSeverity
+
+End Class
