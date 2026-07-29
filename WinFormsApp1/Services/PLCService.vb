@@ -11,8 +11,17 @@ Public Class PLCService
     Public Event TagWritten(tag As PLCTag)
     Public Event ReadCompleted()
     Public Event ErrorOccurred(message As String)
+    Public Event AlarmCleared(alarm As PLCAlarm)
+
+    Public Sub New()
+
+        AddHandler alarmService.AlarmRaised, AddressOf AlarmService_AlarmRaised
+        AddHandler alarmService.AlarmCleared, AddressOf AlarmService_AlarmCleared
+
+    End Sub
 
     Private _plc As Plc
+    Private _initialScanCompleted As Boolean = False
 
     Public ReadOnly Property IsConnected As Boolean
 
@@ -24,9 +33,9 @@ Public Class PLCService
     End Property
 
     Public Function Connect(cpu As CpuType,
-                            ip As String,
-                            rack As Integer,
-                            slot As Integer) As Boolean
+                                ip As String,
+                                rack As Integer,
+                                slot As Integer) As Boolean
 
         Try
 
@@ -70,7 +79,7 @@ Public Class PLCService
                 _plc.Close()
                 RaiseEvent Disconnected()
             End If
-
+            _initialScanCompleted = False
             _plc = Nothing
 
         Catch
@@ -106,19 +115,19 @@ Public Class PLCService
     End Function
 
     Public Function ReadString(db As Integer,
-                               startByte As Integer,
-                               length As Integer) As String
+                                   startByte As Integer,
+                                   length As Integer) As String
 
         EnsureConnected()
 
         Return CType(
-            _plc.Read(
-                DataType.DataBlock,
-                db,
-                startByte,
-                VarType.String,
-                length),
-            String)
+                _plc.Read(
+                    DataType.DataBlock,
+                    db,
+                    startByte,
+                    VarType.String,
+                    length),
+                String)
 
     End Function
 
@@ -139,8 +148,8 @@ Public Class PLCService
             Case PLCTagDataType.StringType
 
                 Return ReadString(tag.DB.Value,
-                              tag.StartByte.Value,
-                              tag.Length.Value)
+                                  tag.StartByte.Value,
+                                  tag.Length.Value)
 
             Case Else
 
@@ -168,9 +177,9 @@ Public Class PLCService
             Case PLCTagDataType.StringType
 
                 WriteString(tag.DB.Value,
-              tag.StartByte.Value,
-              tag.Length.Value,
-              CStr(value))
+                  tag.StartByte.Value,
+                  tag.Length.Value,
+                  CStr(value))
 
 
             Case Else
@@ -229,20 +238,20 @@ Public Class PLCService
     End Sub
 
     Public Sub WriteString(db As Integer,
-                           startByte As Integer,
-                           length As Integer,
-                           value As String)
+                               startByte As Integer,
+                               length As Integer,
+                               value As String)
 
         EnsureConnected()
 
         Dim data As New DataItem With {
-            .DataType = DataType.DataBlock,
-            .DB = db,
-            .StartByteAdr = startByte,
-            .VarType = VarType.String,
-            .Count = length,
-            .Value = value
-        }
+                .DataType = DataType.DataBlock,
+                .DB = db,
+                .StartByteAdr = startByte,
+                .VarType = VarType.String,
+                .Count = length,
+                .Value = value
+            }
 
         _plc.Write(data)
 
@@ -265,6 +274,9 @@ Public Class PLCService
             End Try
 
         Next
+
+        alarmService.CheckForAlarms(tags)
+
         RaiseEvent ReadCompleted()
     End Sub
 
@@ -274,6 +286,19 @@ Public Class PLCService
         Dim alarm As PLCAlarm = alarmService.CreateAlarm(tag)
 
         OnAlarmRaised(alarm)
+
+    End Sub
+
+
+    Private Sub AlarmService_AlarmRaised(alarm As PLCAlarm)
+
+        RaiseEvent AlarmRaised(alarm)
+
+    End Sub
+
+    Private Sub AlarmService_AlarmCleared(alarm As PLCAlarm)
+
+        RaiseEvent AlarmCleared(alarm)
 
     End Sub
 

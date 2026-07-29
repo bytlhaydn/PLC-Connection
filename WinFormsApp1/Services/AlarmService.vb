@@ -3,79 +3,156 @@
 Public Class AlarmService
 
     Public Event AlarmRaised(alarm As PLCAlarm)
+    Public Event AlarmCleared(alarm As PLCAlarm)
+
+    Private ReadOnly activeAlarms As New Dictionary(Of String, PLCAlarm)
+
+    Public ReadOnly Property CurrentAlarms As IReadOnlyCollection(Of PLCAlarm)
+        Get
+            Return activeAlarms.Values
+        End Get
+    End Property
+
+    Public ReadOnly Property ActiveAlarmCount As Integer
+        Get
+            Return activeAlarms.Count
+        End Get
+    End Property
+
+    Private ReadOnly severityRules As New Dictionary(Of String, AlarmSeverity) From {
+        {"HatNo", AlarmSeverity.Info},
+        {"IstNo", AlarmSeverity.Info},
+        {"PCBaslangicIstNo", AlarmSeverity.Info},
+        {"SeriNo", AlarmSeverity.Info},
+        {"TipKodu", AlarmSeverity.Info},
+        {"IsEmri", AlarmSeverity.Warning},
+        {"RfidVar", AlarmSeverity.Info},
+        {"Harici", AlarmSeverity.Warning},
+        {"OtoCalismaIzni", AlarmSeverity.Warning},
+        {"PaletVar", AlarmSeverity.Warning}
+    }
+
+    Private ReadOnly messageRules As New Dictionary(Of String, String) From {
+        {"PaletVar", "No pallet detected."},
+        {"OtoCalismaIzni", "Automatic operation is not permitted."},
+        {"Harici", "External mode is active."},
+        {"RfidVar", "RFID tag not detected."}
+    }
+
     Public Function DetermineSeverity(tag As PLCTag) As AlarmSeverity
 
-        Select Case tag.Name
+        Dim severity As AlarmSeverity
 
-            Case "HatNo"
-                Return AlarmSeverity.Info
+        If severityRules.TryGetValue(tag.Name, severity) Then
+            Return severity
+        End If
 
-            Case "IstNo"
-                Return AlarmSeverity.Info
-
-            Case "PCBaslangicIstNo"
-                Return AlarmSeverity.Info
-
-            Case "SeriNo"
-                Return AlarmSeverity.Info
-
-            Case "TipKodu"
-                Return AlarmSeverity.Info
-
-            Case "IsEmri"
-                Return AlarmSeverity.Warning
-
-            Case "RfidVar"
-                Return AlarmSeverity.Info
-
-            Case "Harici"
-                Return AlarmSeverity.Warning
-
-            Case "OtoCalismaIzni"
-                Return AlarmSeverity.Warning
-
-            Case "PaletVar"
-                Return AlarmSeverity.Warning
-
-            Case Else
-                Return AlarmSeverity.Info
-
-        End Select
+        Return AlarmSeverity.Info
 
     End Function
 
+    Private Function DetermineMessage(tag As PLCTag) As String
+
+        Dim message As String = String.Empty
+
+        If messageRules.TryGetValue(tag.Name, message) Then
+            Return message
+        End If
+
+        Return $"Alarm detected for tag '{tag.Name}'."
+
+    End Function
 
     Public Function CreateAlarm(tag As PLCTag) As PLCAlarm
 
         Return New PLCAlarm With {
-        .TagName = tag.Name,
-        .OldValue = tag.PreviousValue,
-        .NewValue = tag.Value,
-        .Time = System.DateTime.Now,
-        .Severity = DetermineSeverity(tag)
-    }
+            .TagName = tag.Name,
+            .Message = DetermineMessage(tag),
+            .OldValue = tag.PreviousValue,
+            .NewValue = tag.Value,
+            .Time = DateTime.Now,
+            .Severity = DetermineSeverity(tag)
+        }
 
     End Function
 
     Private Sub RaiseAlarm(tag As PLCTag)
 
+        If activeAlarms.ContainsKey(tag.Name) Then
+            Return
+        End If
+
         Dim alarm As PLCAlarm = CreateAlarm(tag)
+
+        activeAlarms.Add(tag.Name, alarm)
 
         OnAlarmRaised(alarm)
 
     End Sub
 
+    Private Sub ClearAlarm(tag As PLCTag)
 
+        If Not activeAlarms.ContainsKey(tag.Name) Then
+            Return
+        End If
+
+        Dim alarm As PLCAlarm = activeAlarms(tag.Name)
+
+        activeAlarms.Remove(tag.Name)
+
+        OnAlarmCleared(alarm)
+
+    End Sub
+
+    Private Function IsAlarmCondition(tag As PLCTag) As Boolean
+
+        If Not TypeOf tag.Value Is Boolean Then
+            Return False
+        End If
+
+        Dim value As Boolean = DirectCast(tag.Value, Boolean)
+
+        Select Case tag.Name
+
+            Case "PaletVar"
+                Return Not value
+
+            Case "OtoCalismaIzni"
+                Return Not value
+
+            Case "Harici"
+                Return value
+
+            Case "RfidVar"
+                Return Not value
+
+            Case Else
+                Return False
+
+        End Select
+
+    End Function
 
     Public Sub CheckForAlarms(tags As IEnumerable(Of PLCTag))
 
         For Each tag As PLCTag In tags
 
-            If tag.PreviousValue IsNot Nothing AndAlso
-   Not Equals(tag.PreviousValue, tag.Value) Then
+            ' İlk okuma ise alarm üretme
+            If tag.PreviousValue Is Nothing Then
 
+                tag.PreviousValue = tag.Value
+                Continue For
+
+            End If
+
+            If Equals(tag.PreviousValue, tag.Value) Then
+                Continue For
+            End If
+
+            If IsAlarmCondition(tag) Then
                 RaiseAlarm(tag)
-
+            Else
+                ClearAlarm(tag)
             End If
 
         Next
@@ -88,6 +165,10 @@ Public Class AlarmService
 
     End Sub
 
+    Protected Overridable Sub OnAlarmCleared(alarm As PLCAlarm)
 
+        RaiseEvent AlarmCleared(alarm)
+
+    End Sub
 
 End Class

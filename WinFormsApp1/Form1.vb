@@ -8,6 +8,7 @@ Public Class Form1
     Private connectionStartTime As System.DateTime?
     Private pingCounter As Integer = 0
     Private connectionCounter As Integer = 0
+    Private _initialScanCompleted As Boolean = False
     Private currentLogLevel As LogLevel? = Nothing
     Private ReadOnly settingsService As New SettingsService()
     Private ReadOnly plcService As New PLCService()
@@ -35,7 +36,8 @@ Public Class Form1
         txtRack.Text = settings.Rack.ToString()
         txtSlot.Text = settings.Slot.ToString()
 
-        AddHandler plcService.alarmService.AlarmRaised, AddressOf PlcService_AlarmRaised
+        AddHandler plcService.AlarmRaised, AddressOf PlcService_AlarmRaised
+        AddHandler plcService.AlarmCleared, AddressOf PlcService_AlarmCleared
         AddHandler pollingService.PollRequested, AddressOf PollingService_PollRequested
         AddHandler plcService.Connected, AddressOf PlcService_Connected
         AddHandler plcService.Disconnected, AddressOf PlcService_Disconnected
@@ -353,16 +355,22 @@ Public Class Form1
 
         alarms.Add(alarm)
 
+        Dim oldValue As String =
+    If(alarm.OldValue Is Nothing, "(null)", alarm.OldValue.ToString())
+
+        Dim newValue As String =
+    If(alarm.NewValue Is Nothing, "(null)", alarm.NewValue.ToString())
+
         loggingService.LogWarning(
-    $"ALARM : {alarm.TagName} changed from {alarm.OldValue} to {alarm.NewValue}")
+    $"ALARM : {alarm.TagName} changed from {oldValue} to {newValue}")
 
         dgvAlarms.Rows.Insert(
         0,
         alarm.Time.ToString("HH:mm:ss"),
         alarm.Severity.ToString(),
         alarm.TagName,
-        alarm.OldValue.ToString(),
-        alarm.NewValue.ToString())
+        oldValue,
+newValue)
 
         Dim row As DataGridViewRow = dgvAlarms.Rows(0)
 
@@ -380,6 +388,15 @@ Public Class Form1
         End Select
 
     End Sub
+
+
+    Private Sub PlcService_AlarmCleared(alarm As PLCAlarm)
+
+        loggingService.LogInfo(
+        $"ALARM CLEARED : {alarm.TagName}")
+
+    End Sub
+
 
     Private Sub btnWrite_Click(sender As Object, e As EventArgs) Handles btnWrite.Click
 

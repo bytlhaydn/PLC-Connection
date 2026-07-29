@@ -6,6 +6,8 @@
 
     Public Property NewValue As Object
 
+    Public Property Message As String
+
     Public Property Time As DateTime
 
     Public Property Severity As AlarmSeverity
