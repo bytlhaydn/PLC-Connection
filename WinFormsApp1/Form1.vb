@@ -2,7 +2,7 @@
 Imports S7.Net.Types
 Imports System.IO
 Imports System.Net.NetworkInformation
-
+Imports System.Media
 
 Public Class Form1
     Private connectionStartTime As System.DateTime?
@@ -387,6 +387,11 @@ newValue)
 
         End Select
 
+        lblAlarmStatus.Text = "Alarm Status : ACTIVE"
+        lblAlarmStatus.ForeColor = Color.Red
+        SystemSounds.Exclamation.Play()
+        lblActiveAlarmCount.Text = $"Active Alarms : {plcService.ActiveAlarmCount}"
+
     End Sub
 
 
@@ -394,6 +399,28 @@ newValue)
 
         loggingService.LogInfo(
         $"ALARM CLEARED : {alarm.TagName}")
+
+        For Each row As DataGridViewRow In dgvAlarms.Rows
+
+            If row.IsNewRow Then Continue For
+
+            If row.Cells(2).Value IsNot Nothing AndAlso
+           row.Cells(2).Value.ToString() = alarm.TagName Then
+
+                dgvAlarms.Rows.Remove(row)
+                Exit For
+
+            End If
+
+        Next
+        lblActiveAlarmCount.Text = $"Active Alarms : {plcService.ActiveAlarmCount}"
+        If dgvAlarms.Rows.Count = 0 Then
+
+            lblAlarmStatus.Text = "Alarm Status : NORMAL"
+            lblAlarmStatus.ForeColor = Color.Green
+
+        End If
+
 
     End Sub
 

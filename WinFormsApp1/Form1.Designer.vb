@@ -27,6 +27,7 @@ Partial Class Form1
         lblStatus = New Label()
         btnDisconnect = New Button()
         GroupConnection = New GroupBox()
+        lblAlarmStatus = New Label()
         lblConnectionTimeValue = New Label()
         lblConnectionTimeTitle = New Label()
         lblPollingValue = New Label()
@@ -78,6 +79,8 @@ Partial Class Form1
         colOld = New DataGridViewTextBoxColumn()
         colNew = New DataGridViewTextBoxColumn()
         cmbLogLevel = New ComboBox()
+        Label1 = New Label()
+        lblActiveAlarmCount = New Label()
         GroupConnection.SuspendLayout()
         grpRead.SuspendLayout()
         grpWrite.SuspendLayout()
@@ -86,7 +89,7 @@ Partial Class Form1
         ' 
         ' btnConnect
         ' 
-        btnConnect.Location = New Point(22, 389)
+        btnConnect.Location = New Point(22, 427)
         btnConnect.Name = "btnConnect"
         btnConnect.Size = New Size(75, 23)
         btnConnect.TabIndex = 1
@@ -96,7 +99,7 @@ Partial Class Form1
         ' lblStatus
         ' 
         lblStatus.AutoSize = True
-        lblStatus.Location = New Point(31, 165)
+        lblStatus.Location = New Point(22, 166)
         lblStatus.Name = "lblStatus"
         lblStatus.Size = New Size(144, 15)
         lblStatus.TabIndex = 3
@@ -104,7 +107,7 @@ Partial Class Form1
         ' 
         ' btnDisconnect
         ' 
-        btnDisconnect.Location = New Point(114, 388)
+        btnDisconnect.Location = New Point(127, 427)
         btnDisconnect.Name = "btnDisconnect"
         btnDisconnect.Size = New Size(75, 23)
         btnDisconnect.TabIndex = 5
@@ -113,6 +116,9 @@ Partial Class Form1
         ' 
         ' GroupConnection
         ' 
+        GroupConnection.Controls.Add(lblActiveAlarmCount)
+        GroupConnection.Controls.Add(Label1)
+        GroupConnection.Controls.Add(lblAlarmStatus)
         GroupConnection.Controls.Add(lblConnectionTimeValue)
         GroupConnection.Controls.Add(lblConnectionTimeTitle)
         GroupConnection.Controls.Add(lblPollingValue)
@@ -137,10 +143,21 @@ Partial Class Form1
         GroupConnection.TabStop = False
         GroupConnection.Text = "Plc Connection"
         ' 
+        ' lblAlarmStatus
+        ' 
+        lblAlarmStatus.AutoSize = True
+        lblAlarmStatus.Font = New Font("Bernard MT Condensed", 9.0F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lblAlarmStatus.ForeColor = Color.Green
+        lblAlarmStatus.Location = New Point(22, 204)
+        lblAlarmStatus.Name = "lblAlarmStatus"
+        lblAlarmStatus.Size = New Size(112, 15)
+        lblAlarmStatus.TabIndex = 22
+        lblAlarmStatus.Text = "Alarm Status : NORMAL"
+        ' 
         ' lblConnectionTimeValue
         ' 
         lblConnectionTimeValue.AutoSize = True
-        lblConnectionTimeValue.Location = New Point(140, 344)
+        lblConnectionTimeValue.Location = New Point(140, 389)
         lblConnectionTimeValue.Name = "lblConnectionTimeValue"
         lblConnectionTimeValue.Size = New Size(49, 15)
         lblConnectionTimeValue.TabIndex = 24
@@ -149,7 +166,7 @@ Partial Class Form1
         ' lblConnectionTimeTitle
         ' 
         lblConnectionTimeTitle.AutoSize = True
-        lblConnectionTimeTitle.Location = New Point(22, 344)
+        lblConnectionTimeTitle.Location = New Point(22, 389)
         lblConnectionTimeTitle.Name = "lblConnectionTimeTitle"
         lblConnectionTimeTitle.Size = New Size(105, 15)
         lblConnectionTimeTitle.TabIndex = 23
@@ -158,7 +175,7 @@ Partial Class Form1
         ' lblPollingValue
         ' 
         lblPollingValue.AutoSize = True
-        lblPollingValue.Location = New Point(80, 304)
+        lblPollingValue.Location = New Point(93, 352)
         lblPollingValue.Name = "lblPollingValue"
         lblPollingValue.Size = New Size(50, 15)
         lblPollingValue.TabIndex = 22
@@ -167,7 +184,7 @@ Partial Class Form1
         ' lblPollingTitle
         ' 
         lblPollingTitle.AutoSize = True
-        lblPollingTitle.Location = New Point(22, 304)
+        lblPollingTitle.Location = New Point(22, 352)
         lblPollingTitle.Name = "lblPollingTitle"
         lblPollingTitle.Size = New Size(50, 15)
         lblPollingTitle.TabIndex = 21
@@ -176,7 +193,7 @@ Partial Class Form1
         ' lblLastReadValue
         ' 
         lblLastReadValue.AutoSize = True
-        lblLastReadValue.Location = New Point(91, 263)
+        lblLastReadValue.Location = New Point(110, 312)
         lblLastReadValue.Name = "lblLastReadValue"
         lblLastReadValue.Size = New Size(17, 15)
         lblLastReadValue.TabIndex = 20
@@ -185,7 +202,7 @@ Partial Class Form1
         ' lblLastReadTitle
         ' 
         lblLastReadTitle.AutoSize = True
-        lblLastReadTitle.Location = New Point(22, 263)
+        lblLastReadTitle.Location = New Point(22, 312)
         lblLastReadTitle.Name = "lblLastReadTitle"
         lblLastReadTitle.Size = New Size(63, 15)
         lblLastReadTitle.TabIndex = 19
@@ -194,7 +211,7 @@ Partial Class Form1
         ' lblPingValue
         ' 
         lblPingValue.AutoSize = True
-        lblPingValue.Location = New Point(80, 223)
+        lblPingValue.Location = New Point(89, 282)
         lblPingValue.Name = "lblPingValue"
         lblPingValue.Size = New Size(17, 15)
         lblPingValue.TabIndex = 18
@@ -203,7 +220,7 @@ Partial Class Form1
         ' lblPingTitle
         ' 
         lblPingTitle.AutoSize = True
-        lblPingTitle.Location = New Point(22, 223)
+        lblPingTitle.Location = New Point(22, 282)
         lblPingTitle.Name = "lblPingTitle"
         lblPingTitle.Size = New Size(37, 15)
         lblPingTitle.TabIndex = 17
@@ -614,6 +631,25 @@ Partial Class Form1
         cmbLogLevel.Size = New Size(138, 23)
         cmbLogLevel.TabIndex = 15
         ' 
+        ' Label1
+        ' 
+        Label1.AutoSize = True
+        Label1.Location = New Point(3, 19)
+        Label1.Name = "Label1"
+        Label1.Size = New Size(41, 15)
+        Label1.TabIndex = 25
+        Label1.Text = "Label1"
+        ' 
+        ' lblActiveAlarmCount
+        ' 
+        lblActiveAlarmCount.AutoSize = True
+        lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lblActiveAlarmCount.Location = New Point(22, 236)
+        lblActiveAlarmCount.Name = "lblActiveAlarmCount"
+        lblActiveAlarmCount.Size = New Size(78, 13)
+        lblActiveAlarmCount.TabIndex = 26
+        lblActiveAlarmCount.Text = "Active alarms : 0"
+        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7.0F, 15.0F)
@@ -693,6 +729,9 @@ Partial Class Form1
     Friend WithEvents lblConnectionTimeValue As Label
     Friend WithEvents lblConnectionTimeTitle As Label
     Friend WithEvents cmbLogLevel As ComboBox
+    Friend WithEvents lblAlarmStatus As Label
+    Friend WithEvents lblActiveAlarmCount As Label
+    Friend WithEvents Label1 As Label
 
 
 End Class

@@ -4,6 +4,8 @@ Imports S7.Net.Types
 Public Class PLCService
 
     Public ReadOnly alarmService As New AlarmService()
+
+
     Public Event AlarmRaised(alarm As PLCAlarm)
 
     Public Event Connected()
@@ -12,6 +14,12 @@ Public Class PLCService
     Public Event ReadCompleted()
     Public Event ErrorOccurred(message As String)
     Public Event AlarmCleared(alarm As PLCAlarm)
+
+    Public ReadOnly Property ActiveAlarmCount As Integer
+        Get
+            Return alarmService.ActiveAlarmCount
+        End Get
+    End Property
 
     Public Sub New()
 
