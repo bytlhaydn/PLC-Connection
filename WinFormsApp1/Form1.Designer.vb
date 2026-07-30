@@ -27,6 +27,8 @@ Partial Class Form1
         lblStatus = New Label()
         btnDisconnect = New Button()
         GroupConnection = New GroupBox()
+        lblHealthStatus = New Label()
+        lblHealthTitle = New Label()
         lblActiveAlarmCount = New Label()
         lblAlarmStatus = New Label()
         lblConnectionTimeValue = New Label()
@@ -87,16 +89,26 @@ Partial Class Form1
         colHistoryTag = New DataGridViewTextBoxColumn()
         colHistoryOldValue = New DataGridViewTextBoxColumn()
         colHistoryNewValue = New DataGridViewTextBoxColumn()
+        pnlMenu = New Panel()
+        btnSettings = New Label()
+        btnLogs = New Label()
+        btnAlarms = New Label()
+        btnDiagnostics = New Label()
+        btnPLCMonitor = New Label()
+        btnDashboard = New Label()
+        lblTitle = New Label()
+        pnlContent = New Panel()
         GroupConnection.SuspendLayout()
         grpRead.SuspendLayout()
         grpWrite.SuspendLayout()
         CType(dgvAlarms, ComponentModel.ISupportInitialize).BeginInit()
         CType(dgvTagHistory, ComponentModel.ISupportInitialize).BeginInit()
+        pnlMenu.SuspendLayout()
         SuspendLayout()
         ' 
         ' btnConnect
         ' 
-        btnConnect.Location = New Point(22, 427)
+        btnConnect.Location = New Point(25, 480)
         btnConnect.Name = "btnConnect"
         btnConnect.Size = New Size(75, 23)
         btnConnect.TabIndex = 1
@@ -114,7 +126,7 @@ Partial Class Form1
         ' 
         ' btnDisconnect
         ' 
-        btnDisconnect.Location = New Point(127, 427)
+        btnDisconnect.Location = New Point(133, 480)
         btnDisconnect.Name = "btnDisconnect"
         btnDisconnect.Size = New Size(75, 23)
         btnDisconnect.TabIndex = 5
@@ -123,6 +135,8 @@ Partial Class Form1
         ' 
         ' GroupConnection
         ' 
+        GroupConnection.Controls.Add(lblHealthStatus)
+        GroupConnection.Controls.Add(lblHealthTitle)
         GroupConnection.Controls.Add(lblActiveAlarmCount)
         GroupConnection.Controls.Add(lblAlarmStatus)
         GroupConnection.Controls.Add(lblConnectionTimeValue)
@@ -133,8 +147,8 @@ Partial Class Form1
         GroupConnection.Controls.Add(lblLastReadTitle)
         GroupConnection.Controls.Add(lblPingValue)
         GroupConnection.Controls.Add(lblPingTitle)
-        GroupConnection.Controls.Add(txtSlot)
         GroupConnection.Controls.Add(btnConnect)
+        GroupConnection.Controls.Add(txtSlot)
         GroupConnection.Controls.Add(txtRack)
         GroupConnection.Controls.Add(lblSlot)
         GroupConnection.Controls.Add(txtIP)
@@ -147,13 +161,32 @@ Partial Class Form1
         GroupConnection.Size = New Size(218, 551)
         GroupConnection.TabIndex = 10
         GroupConnection.TabStop = False
-        GroupConnection.Text = "Plc Connection"
+        GroupConnection.Text = "PLC Diagnostics"
+        ' 
+        ' lblHealthStatus
+        ' 
+        lblHealthStatus.AutoSize = True
+        lblHealthStatus.ForeColor = Color.Green
+        lblHealthStatus.Location = New Point(110, 262)
+        lblHealthStatus.Name = "lblHealthStatus"
+        lblHealthStatus.Size = New Size(51, 15)
+        lblHealthStatus.TabIndex = 20
+        lblHealthStatus.Text = " Healthy"
+        ' 
+        ' lblHealthTitle
+        ' 
+        lblHealthTitle.AutoSize = True
+        lblHealthTitle.Location = New Point(22, 262)
+        lblHealthTitle.Name = "lblHealthTitle"
+        lblHealthTitle.Size = New Size(89, 15)
+        lblHealthTitle.TabIndex = 20
+        lblHealthTitle.Text = "System Health :"
         ' 
         ' lblActiveAlarmCount
         ' 
         lblActiveAlarmCount.AutoSize = True
         lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        lblActiveAlarmCount.Location = New Point(22, 236)
+        lblActiveAlarmCount.Location = New Point(25, 233)
         lblActiveAlarmCount.Name = "lblActiveAlarmCount"
         lblActiveAlarmCount.Size = New Size(78, 13)
         lblActiveAlarmCount.TabIndex = 26
@@ -173,7 +206,7 @@ Partial Class Form1
         ' lblConnectionTimeValue
         ' 
         lblConnectionTimeValue.AutoSize = True
-        lblConnectionTimeValue.Location = New Point(140, 389)
+        lblConnectionTimeValue.Location = New Point(140, 445)
         lblConnectionTimeValue.Name = "lblConnectionTimeValue"
         lblConnectionTimeValue.Size = New Size(49, 15)
         lblConnectionTimeValue.TabIndex = 24
@@ -182,7 +215,7 @@ Partial Class Form1
         ' lblConnectionTimeTitle
         ' 
         lblConnectionTimeTitle.AutoSize = True
-        lblConnectionTimeTitle.Location = New Point(22, 389)
+        lblConnectionTimeTitle.Location = New Point(22, 445)
         lblConnectionTimeTitle.Name = "lblConnectionTimeTitle"
         lblConnectionTimeTitle.Size = New Size(105, 15)
         lblConnectionTimeTitle.TabIndex = 23
@@ -191,7 +224,7 @@ Partial Class Form1
         ' lblPollingValue
         ' 
         lblPollingValue.AutoSize = True
-        lblPollingValue.Location = New Point(93, 352)
+        lblPollingValue.Location = New Point(98, 422)
         lblPollingValue.Name = "lblPollingValue"
         lblPollingValue.Size = New Size(50, 15)
         lblPollingValue.TabIndex = 22
@@ -200,7 +233,7 @@ Partial Class Form1
         ' lblPollingTitle
         ' 
         lblPollingTitle.AutoSize = True
-        lblPollingTitle.Location = New Point(22, 352)
+        lblPollingTitle.Location = New Point(22, 422)
         lblPollingTitle.Name = "lblPollingTitle"
         lblPollingTitle.Size = New Size(50, 15)
         lblPollingTitle.TabIndex = 21
@@ -209,7 +242,7 @@ Partial Class Form1
         ' lblLastReadValue
         ' 
         lblLastReadValue.AutoSize = True
-        lblLastReadValue.Location = New Point(110, 312)
+        lblLastReadValue.Location = New Point(110, 397)
         lblLastReadValue.Name = "lblLastReadValue"
         lblLastReadValue.Size = New Size(17, 15)
         lblLastReadValue.TabIndex = 20
@@ -218,7 +251,7 @@ Partial Class Form1
         ' lblLastReadTitle
         ' 
         lblLastReadTitle.AutoSize = True
-        lblLastReadTitle.Location = New Point(22, 312)
+        lblLastReadTitle.Location = New Point(22, 397)
         lblLastReadTitle.Name = "lblLastReadTitle"
         lblLastReadTitle.Size = New Size(63, 15)
         lblLastReadTitle.TabIndex = 19
@@ -227,7 +260,7 @@ Partial Class Form1
         ' lblPingValue
         ' 
         lblPingValue.AutoSize = True
-        lblPingValue.Location = New Point(89, 282)
+        lblPingValue.Location = New Point(83, 368)
         lblPingValue.Name = "lblPingValue"
         lblPingValue.Size = New Size(17, 15)
         lblPingValue.TabIndex = 18
@@ -236,7 +269,7 @@ Partial Class Form1
         ' lblPingTitle
         ' 
         lblPingTitle.AutoSize = True
-        lblPingTitle.Location = New Point(22, 282)
+        lblPingTitle.Location = New Point(22, 368)
         lblPingTitle.Name = "lblPingTitle"
         lblPingTitle.Size = New Size(37, 15)
         lblPingTitle.TabIndex = 17
@@ -696,12 +729,141 @@ Partial Class Form1
         colHistoryNewValue.HeaderText = "New Value"
         colHistoryNewValue.Name = "colHistoryNewValue"
         ' 
+        ' pnlMenu
+        ' 
+        pnlMenu.BackColor = SystemColors.ControlDarkDark
+        pnlMenu.Controls.Add(btnSettings)
+        pnlMenu.Controls.Add(btnLogs)
+        pnlMenu.Controls.Add(btnAlarms)
+        pnlMenu.Controls.Add(btnDiagnostics)
+        pnlMenu.Controls.Add(btnPLCMonitor)
+        pnlMenu.Controls.Add(btnDashboard)
+        pnlMenu.Controls.Add(lblTitle)
+        pnlMenu.Dock = DockStyle.Left
+        pnlMenu.Location = New Point(0, 0)
+        pnlMenu.Name = "pnlMenu"
+        pnlMenu.Size = New Size(240, 818)
+        pnlMenu.TabIndex = 20
+        ' 
+        ' btnSettings
+        ' 
+        btnSettings.BackColor = Color.DimGray
+        btnSettings.Cursor = Cursors.Hand
+        btnSettings.Dock = DockStyle.Top
+        btnSettings.FlatStyle = FlatStyle.Flat
+        btnSettings.Font = New Font("Segoe UI", 10.0F)
+        btnSettings.ForeColor = Color.White
+        btnSettings.Location = New Point(0, 290)
+        btnSettings.Name = "btnSettings"
+        btnSettings.Padding = New Padding(20, 10, 0, 0)
+        btnSettings.Size = New Size(240, 50)
+        btnSettings.TabIndex = 6
+        btnSettings.Text = "⚙  Settings"
+        ' 
+        ' btnLogs
+        ' 
+        btnLogs.BackColor = Color.DimGray
+        btnLogs.Cursor = Cursors.Hand
+        btnLogs.Dock = DockStyle.Top
+        btnLogs.FlatStyle = FlatStyle.Flat
+        btnLogs.Font = New Font("Segoe UI", 10.0F)
+        btnLogs.ForeColor = Color.White
+        btnLogs.Location = New Point(0, 240)
+        btnLogs.Name = "btnLogs"
+        btnLogs.Padding = New Padding(20, 10, 0, 0)
+        btnLogs.Size = New Size(240, 50)
+        btnLogs.TabIndex = 5
+        btnLogs.Text = "📋  Logs"
+        ' 
+        ' btnAlarms
+        ' 
+        btnAlarms.BackColor = Color.DimGray
+        btnAlarms.Cursor = Cursors.Hand
+        btnAlarms.Dock = DockStyle.Top
+        btnAlarms.FlatStyle = FlatStyle.Flat
+        btnAlarms.Font = New Font("Segoe UI", 10.0F)
+        btnAlarms.ForeColor = Color.White
+        btnAlarms.Location = New Point(0, 190)
+        btnAlarms.Name = "btnAlarms"
+        btnAlarms.Padding = New Padding(20, 10, 0, 0)
+        btnAlarms.Size = New Size(240, 50)
+        btnAlarms.TabIndex = 4
+        btnAlarms.Text = "🚨  Alarms"
+        ' 
+        ' btnDiagnostics
+        ' 
+        btnDiagnostics.BackColor = Color.DimGray
+        btnDiagnostics.Dock = DockStyle.Top
+        btnDiagnostics.FlatStyle = FlatStyle.Flat
+        btnDiagnostics.Font = New Font("Segoe UI", 10.0F)
+        btnDiagnostics.ForeColor = Color.White
+        btnDiagnostics.Location = New Point(0, 140)
+        btnDiagnostics.Name = "btnDiagnostics"
+        btnDiagnostics.Padding = New Padding(20, 10, 0, 0)
+        btnDiagnostics.Size = New Size(240, 50)
+        btnDiagnostics.TabIndex = 3
+        btnDiagnostics.Text = "📊 Diagnostics"
+        ' 
+        ' btnPLCMonitor
+        ' 
+        btnPLCMonitor.BackColor = Color.DimGray
+        btnPLCMonitor.Cursor = Cursors.Hand
+        btnPLCMonitor.Dock = DockStyle.Top
+        btnPLCMonitor.FlatStyle = FlatStyle.Flat
+        btnPLCMonitor.Font = New Font("Segoe UI", 10.0F)
+        btnPLCMonitor.ForeColor = Color.White
+        btnPLCMonitor.Location = New Point(0, 90)
+        btnPLCMonitor.Name = "btnPLCMonitor"
+        btnPLCMonitor.Padding = New Padding(20, 10, 0, 0)
+        btnPLCMonitor.Size = New Size(240, 50)
+        btnPLCMonitor.TabIndex = 2
+        btnPLCMonitor.Text = "🖥️ PLC Monitor"
+        ' 
+        ' btnDashboard
+        ' 
+        btnDashboard.BackColor = Color.DimGray
+        btnDashboard.Dock = DockStyle.Top
+        btnDashboard.FlatStyle = FlatStyle.Flat
+        btnDashboard.Font = New Font("Segoe UI", 10.0F)
+        btnDashboard.ForeColor = Color.White
+        btnDashboard.Location = New Point(0, 40)
+        btnDashboard.Name = "btnDashboard"
+        btnDashboard.Padding = New Padding(20, 10, 0, 0)
+        btnDashboard.Size = New Size(240, 50)
+        btnDashboard.TabIndex = 0
+        btnDashboard.Text = "🏠  Dashboard"
+        ' 
+        ' lblTitle
+        ' 
+        lblTitle.AutoSize = True
+        lblTitle.Dock = DockStyle.Top
+        lblTitle.Font = New Font("Segoe UI", 16.0F)
+        lblTitle.ForeColor = Color.White
+        lblTitle.Location = New Point(0, 0)
+        lblTitle.Name = "lblTitle"
+        lblTitle.Padding = New Padding(20, 10, 0, 0)
+        lblTitle.Size = New Size(221, 40)
+        lblTitle.TabIndex = 1
+        lblTitle.Text = "PLC Diagnostic Tool"
+        lblTitle.TextAlign = ContentAlignment.MiddleCenter
+        ' 
+        ' pnlContent
+        ' 
+        pnlContent.BackColor = Color.WhiteSmoke
+        pnlContent.Dock = DockStyle.Fill
+        pnlContent.Location = New Point(240, 0)
+        pnlContent.Name = "pnlContent"
+        pnlContent.Size = New Size(1280, 818)
+        pnlContent.TabIndex = 21
+        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7.0F, 15.0F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.Control
         ClientSize = New Size(1520, 818)
+        Controls.Add(pnlContent)
+        Controls.Add(pnlMenu)
         Controls.Add(dgvTagHistory)
         Controls.Add(lblTagHistory)
         Controls.Add(lblAlarmHistory)
@@ -711,7 +873,9 @@ Partial Class Form1
         Controls.Add(grpWrite)
         Controls.Add(grpRead)
         Controls.Add(GroupConnection)
+        MinimumSize = New Size(1400, 800)
         Name = "Form1"
+        StartPosition = FormStartPosition.CenterScreen
         Text = "form1"
         GroupConnection.ResumeLayout(False)
         GroupConnection.PerformLayout()
@@ -721,6 +885,8 @@ Partial Class Form1
         grpWrite.PerformLayout()
         CType(dgvAlarms, ComponentModel.ISupportInitialize).EndInit()
         CType(dgvTagHistory, ComponentModel.ISupportInitialize).EndInit()
+        pnlMenu.ResumeLayout(False)
+        pnlMenu.PerformLayout()
         ResumeLayout(False)
         PerformLayout()
     End Sub
@@ -782,7 +948,7 @@ Partial Class Form1
     Friend WithEvents cmbLogLevel As ComboBox
     Friend WithEvents lblAlarmStatus As Label
     Friend WithEvents lblActiveAlarmCount As Label
-    Friend WithEvents Label1 As Label
+    Friend WithEvents lblHealthTitle As Label
     Friend WithEvents lblAlarmHistory As Label
     Friend WithEvents lblTagHistory As Label
     Friend WithEvents dgvTagHistory As DataGridView
@@ -790,6 +956,16 @@ Partial Class Form1
     Friend WithEvents colHistoryTag As DataGridViewTextBoxColumn
     Friend WithEvents colHistoryOldValue As DataGridViewTextBoxColumn
     Friend WithEvents colHistoryNewValue As DataGridViewTextBoxColumn
+    Friend WithEvents lblHealthStatus As Label
+    Friend WithEvents pnlMenu As Panel
+    Friend WithEvents pnlContent As Panel
+    Friend WithEvents lblTitle As Label
+    Friend WithEvents btnDashboard As Label
+    Friend WithEvents btnDiagnostics As Label
+    Friend WithEvents btnPLCMonitor As Label
+    Friend WithEvents btnSettings As Label
+    Friend WithEvents btnLogs As Label
+    Friend WithEvents btnAlarms As Label
 
 
 End Class

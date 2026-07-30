@@ -21,6 +21,7 @@ Public Class Form1
 
 
 
+
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
         AddHandler loggingService.LogGenerated, AddressOf OnLogGenerated
@@ -63,6 +64,8 @@ Public Class Form1
 
 
         UpdateConnectionUI(False)
+
+        LoadPage(New DashboardControl())
 
     End Sub
 
@@ -244,6 +247,9 @@ Public Class Form1
 
             connectionStartTime = System.DateTime.Now
             pollingService.Start()
+
+            UpdateHealthStatus()
+
             MessageBox.Show("PLC connected successfully.")
 
         Else
@@ -285,6 +291,8 @@ Public Class Form1
             MessageBox.Show(ex.Message)
 
         End Try
+        UpdateHealthStatus()
+
 
     End Sub
 
@@ -459,78 +467,7 @@ Public Class Form1
 
 
 
-    Private Sub PlcService_AlarmRaised(alarm As PLCAlarm)
 
-        alarms.Add(alarm)
-
-        Dim oldValue As String =
-    If(alarm.OldValue Is Nothing, "(null)", alarm.OldValue.ToString())
-
-        Dim newValue As String =
-    If(alarm.NewValue Is Nothing, "(null)", alarm.NewValue.ToString())
-
-        loggingService.LogWarning(
-    $"ALARM : {alarm.TagName} changed from {oldValue} to {newValue}")
-
-        dgvAlarms.Rows.Insert(
-        0,
-        alarm.Time.ToString("HH:mm:ss"),
-        alarm.Severity.ToString(),
-        alarm.TagName,
-        oldValue,
-newValue)
-
-        Dim row As DataGridViewRow = dgvAlarms.Rows(0)
-
-        Select Case alarm.Severity
-
-            Case AlarmSeverity.Info
-                row.DefaultCellStyle.BackColor = Color.LightGreen
-
-            Case AlarmSeverity.Warning
-                row.DefaultCellStyle.BackColor = Color.Khaki
-
-            Case AlarmSeverity.Error
-                row.DefaultCellStyle.BackColor = Color.LightCoral
-
-        End Select
-
-        lblAlarmStatus.Text = "Alarm Status : ACTIVE"
-        lblAlarmStatus.ForeColor = Color.Red
-        SystemSounds.Exclamation.Play()
-        lblActiveAlarmCount.Text = $"Active Alarms : {plcService.ActiveAlarmCount}"
-
-    End Sub
-
-
-    Private Sub PlcService_AlarmCleared(alarm As PLCAlarm)
-
-        loggingService.LogInfo(
-        $"ALARM CLEARED : {alarm.TagName}")
-
-        For Each row As DataGridViewRow In dgvAlarms.Rows
-
-            If row.IsNewRow Then Continue For
-
-            If row.Cells(2).Value IsNot Nothing AndAlso
-           row.Cells(2).Value.ToString() = alarm.TagName Then
-
-                dgvAlarms.Rows.Remove(row)
-                Exit For
-
-            End If
-
-        Next
-        lblActiveAlarmCount.Text = $"Active Alarms : {plcService.ActiveAlarmCount}"
-        If dgvAlarms.Rows.Count = 0 Then
-
-            lblAlarmStatus.Text = "Alarm Status : NORMAL"
-            lblAlarmStatus.ForeColor = Color.Green
-
-        End If
-
-
-    End Sub
 
 
     Private Sub btnWrite_Click(sender As Object, e As EventArgs) Handles btnWrite.Click
@@ -934,6 +871,156 @@ newValue)
     End Sub
 
 
+
+
+    Private Sub UpdateHealthStatus()
+
+        If Not plcService.IsConnected Then
+
+            lblHealthStatus.Text = "Critical"
+            lblHealthStatus.ForeColor = Color.Red
+            Return
+
+        End If
+
+        If plcService.ActiveAlarmCount > 0 Then
+
+            lblHealthStatus.Text = "Warning"
+            lblHealthStatus.ForeColor = Color.DarkOrange
+            Return
+
+        End If
+
+        lblHealthStatus.Text = "Healthy"
+        lblHealthStatus.ForeColor = Color.Green
+
+    End Sub
+
+
+
+    Private Sub PlcService_AlarmRaised(alarm As PLCAlarm)
+
+        alarms.Add(alarm)
+
+        Dim oldValue As String =
+            If(alarm.OldValue Is Nothing, "(null)", alarm.OldValue.ToString())
+
+        Dim newValue As String =
+            If(alarm.NewValue Is Nothing, "(null)", alarm.NewValue.ToString())
+
+        loggingService.LogWarning(
+            $"ALARM : {alarm.TagName} changed from {oldValue} to {newValue}")
+
+        dgvAlarms.Rows.Insert(
+            0,
+            alarm.Time.ToString("HH:mm:ss"),
+            alarm.Severity.ToString(),
+            alarm.TagName,
+            oldValue,
+            newValue)
+
+        Dim row As DataGridViewRow = dgvAlarms.Rows(0)
+
+        Select Case alarm.Severity
+            Case AlarmSeverity.Info
+                row.DefaultCellStyle.BackColor = Color.LightGreen
+
+            Case AlarmSeverity.Warning
+                row.DefaultCellStyle.BackColor = Color.Khaki
+
+            Case AlarmSeverity.Error
+                row.DefaultCellStyle.BackColor = Color.LightCoral
+        End Select
+
+        lblAlarmStatus.Text = "Alarm Status : ACTIVE"
+        lblAlarmStatus.ForeColor = Color.Red
+        SystemSounds.Exclamation.Play()
+
+        lblActiveAlarmCount.Text = $"Active Alarms : {plcService.ActiveAlarmCount}"
+
+        UpdateHealthStatus()
+
+    End Sub
+
+
+    Private Sub PlcService_AlarmCleared(alarm As PLCAlarm)
+
+        loggingService.LogInfo(
+            $"ALARM CLEARED : {alarm.TagName}")
+
+        For Each row As DataGridViewRow In dgvAlarms.Rows
+
+            If row.IsNewRow Then Continue For
+
+            If row.Cells(2).Value IsNot Nothing AndAlso
+               row.Cells(2).Value.ToString() = alarm.TagName Then
+
+                dgvAlarms.Rows.Remove(row)
+                Exit For
+
+            End If
+
+        Next
+
+        lblActiveAlarmCount.Text = $"Active Alarms : {plcService.ActiveAlarmCount}"
+
+        If dgvAlarms.Rows.Count = 0 Then
+
+            lblAlarmStatus.Text = "Alarm Status : NORMAL"
+            lblAlarmStatus.ForeColor = Color.Green
+
+        End If
+
+        UpdateHealthStatus()
+
+    End Sub
+
+
+    Private Sub LoadPage(page As UserControl)
+
+        pnlContent.Controls.Clear()
+
+        page.Dock = DockStyle.Fill
+
+        pnlContent.Controls.Add(page)
+
+    End Sub
+
+    Private Sub btnDashboard_Click(sender As Object, e As EventArgs) Handles btnDashboard.Click
+
+        LoadPage(New DashboardControl())
+
+    End Sub
+
+    Private Sub btnPLCMonitor_Click(sender As Object, e As EventArgs) Handles btnPLCMonitor.Click
+
+        LoadPage(New PLCMonitorControl())
+
+    End Sub
+
+    Private Sub btnDiagnostics_Click(sender As Object, e As EventArgs) Handles btnDiagnostics.Click
+
+        LoadPage(New DiagnosticsControl())
+
+    End Sub
+
+    Private Sub btnSettings_Click(sender As Object, e As EventArgs) Handles btnSettings.Click
+
+        LoadPage(New SettingsControl())
+
+    End Sub
+
+    Private Sub btnAlarms_Click(sender As Object, e As EventArgs) Handles btnAlarms.Click
+
+        LoadPage(New AlarmControl())
+
+    End Sub
+
+    Private Sub btnLogs_Click(sender As Object, e As EventArgs) Handles btnLogs.Click
+
+        LoadPage(New LogsControl())
+
+    End Sub
 End Class
 
 

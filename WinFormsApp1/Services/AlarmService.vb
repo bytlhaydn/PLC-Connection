@@ -133,6 +133,8 @@ Public Class AlarmService
 
     End Function
 
+
+
     Public Sub CheckForAlarms(tags As IEnumerable(Of PLCTag))
 
         For Each tag As PLCTag In tags
