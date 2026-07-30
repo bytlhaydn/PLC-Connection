@@ -68,6 +68,10 @@ Public Class Form1
 
     Private Sub btnConnect_Click(sender As Object, e As EventArgs) Handles btnConnect.Click
 
+        If Not ValidateSettings() Then
+            Return
+        End If
+
         Dim settings As New PLCSettings With {
         .IpAddress = txtIP.Text,
         .Rack = Integer.Parse(txtRack.Text),
@@ -81,6 +85,99 @@ Public Class Form1
         ConnectToPLC()
 
     End Sub
+
+
+    Private Function ValidateSettings() As Boolean
+
+        If String.IsNullOrWhiteSpace(txtIP.Text) Then
+            MessageBox.Show("IP Address cannot be empty.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            txtIP.Focus()
+            Return False
+        End If
+
+        Dim ip As Net.IPAddress = Nothing
+
+        If Not Net.IPAddress.TryParse(txtIP.Text, ip) Then
+            MessageBox.Show("Invalid IP Address.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            txtIP.Focus()
+            Return False
+        End If
+
+        Dim rack As Integer
+
+        If Not Integer.TryParse(txtRack.Text, rack) Then
+            MessageBox.Show("Rack must be numeric.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            txtRack.Focus()
+            Return False
+        End If
+
+        If rack < 0 Then
+            MessageBox.Show("Rack cannot be negative.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            txtRack.Focus()
+            Return False
+        End If
+
+        Dim slot As Integer
+
+        If Not Integer.TryParse(txtSlot.Text, slot) Then
+            MessageBox.Show("Slot must be numeric.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            txtSlot.Focus()
+            Return False
+        End If
+
+        If slot < 0 Then
+            MessageBox.Show("Slot cannot be negative.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            txtSlot.Focus()
+            Return False
+        End If
+
+        Dim polling As Integer
+
+        If Not Integer.TryParse(lblPollingValue.Text.Replace(" ms", ""), polling) Then
+            MessageBox.Show("Polling Interval is invalid.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            Return False
+        End If
+
+        If polling < 100 OrElse polling > 60000 Then
+            MessageBox.Show("Polling Interval must be between 100 and 60000 ms.",
+                        "Validation",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning)
+
+            Return False
+        End If
+
+        Return True
+
+    End Function
 
     Private Sub btnDisconnect_Click(sender As Object, e As EventArgs) Handles btnDisconnect.Click
 
