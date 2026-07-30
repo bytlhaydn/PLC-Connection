@@ -1,6 +1,6 @@
 ﻿Imports S7.Net
 Imports S7.Net.Types
-
+Imports System.Net.NetworkInformation
 Public Class PLCService
 
     Public ReadOnly alarmService As New AlarmService()
@@ -15,6 +15,7 @@ Public Class PLCService
     Public Event ErrorOccurred(message As String)
     Public Event AlarmCleared(alarm As PLCAlarm)
     Public Event TagChanged(change As TagChange)
+    Public Event PingUpdated(ping As String)
 
     Public ReadOnly Property ActiveAlarmCount As Integer
         Get
@@ -24,14 +25,26 @@ Public Class PLCService
 
     Public Sub New()
 
-        AddHandler alarmService.AlarmRaised, AddressOf AlarmService_AlarmRaised
-        AddHandler alarmService.AlarmCleared, AddressOf AlarmService_AlarmCleared
+        AddHandler alarmService.AlarmRaised,
+        AddressOf AlarmService_AlarmRaised
+
+        AddHandler alarmService.AlarmCleared,
+        AddressOf AlarmService_AlarmCleared
+
+        _pingTimer.Interval = 1000
+
+        AddHandler _pingTimer.Tick,
+               AddressOf PingTimer_Tick
 
     End Sub
 
     Private _plc As Plc
+
     Private _initialScanCompleted As Boolean = False
     Private firstReadCompleted As Boolean = False
+    Private ReadOnly _pingTimer As New System.Windows.Forms.Timer()
+
+    Private _plcIp As String
 
     Public ReadOnly Property IsConnected As Boolean
 
@@ -50,10 +63,13 @@ Public Class PLCService
         Try
 
             _plc = New Plc(cpu, ip, rack, slot)
+            _plcIp = ip
 
             _plc.Open()
 
             If _plc.IsConnected Then
+
+                _pingTimer.Start()
 
                 RaiseEvent Connected()
 
@@ -86,8 +102,13 @@ Public Class PLCService
             End If
 
             If _plc.IsConnected Then
+
+                _pingTimer.Stop()
+
                 _plc.Close()
+
                 RaiseEvent Disconnected()
+
             End If
             _initialScanCompleted = False
             _plc = Nothing
@@ -172,6 +193,8 @@ Public Class PLCService
 
 
     Public Sub WriteTag(tag As PLCTag, value As Object)
+        MessageBox.Show(
+    $"Writing : {tag.Name} = {value}")
 
         Select Case tag.DataType
 
@@ -334,6 +357,37 @@ Public Class PLCService
     Private Sub AlarmService_AlarmCleared(alarm As PLCAlarm)
 
         RaiseEvent AlarmCleared(alarm)
+
+    End Sub
+
+    Private Sub PingTimer_Tick(sender As Object,
+                           e As EventArgs)
+
+        Try
+
+            If String.IsNullOrWhiteSpace(_plcIp) Then Return
+
+            Using ping As New Ping()
+
+                Dim reply As PingReply = ping.Send(_plcIp, 1000)
+
+                If reply.Status = IPStatus.Success Then
+
+                    RaiseEvent PingUpdated($"{reply.RoundtripTime} ms")
+
+                Else
+
+                    RaiseEvent PingUpdated(reply.Status.ToString())
+
+                End If
+
+            End Using
+
+        Catch
+
+            RaiseEvent PingUpdated("--")
+
+        End Try
 
     End Sub
 

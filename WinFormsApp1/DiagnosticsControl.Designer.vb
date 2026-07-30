@@ -23,10 +23,14 @@ Partial Class DiagnosticsControl
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         GroupConnection = New GroupBox()
-        lblHealthStatus = New Label()
+        lblActiveAlarmCountValue = New Label()
+        lblActiveAlarmCountTitle = New Label()
+        lblAlarmStatusValue = New Label()
+        lblAlarmStatusTitle = New Label()
+        lblPLCStatusValue = New Label()
+        lblPLCStatusTitle = New Label()
+        lblHealthValue = New Label()
         lblHealthTitle = New Label()
-        lblActiveAlarmCount = New Label()
-        lblAlarmStatus = New Label()
         lblConnectionTimeValue = New Label()
         lblConnectionTimeTitle = New Label()
         lblPollingValue = New Label()
@@ -35,16 +39,19 @@ Partial Class DiagnosticsControl
         lblLastReadTitle = New Label()
         lblPingValue = New Label()
         lblPingTitle = New Label()
-        lblStatus = New Label()
         GroupConnection.SuspendLayout()
         SuspendLayout()
         ' 
         ' GroupConnection
         ' 
-        GroupConnection.Controls.Add(lblHealthStatus)
+        GroupConnection.Controls.Add(lblActiveAlarmCountValue)
+        GroupConnection.Controls.Add(lblActiveAlarmCountTitle)
+        GroupConnection.Controls.Add(lblAlarmStatusValue)
+        GroupConnection.Controls.Add(lblAlarmStatusTitle)
+        GroupConnection.Controls.Add(lblPLCStatusValue)
+        GroupConnection.Controls.Add(lblPLCStatusTitle)
+        GroupConnection.Controls.Add(lblHealthValue)
         GroupConnection.Controls.Add(lblHealthTitle)
-        GroupConnection.Controls.Add(lblActiveAlarmCount)
-        GroupConnection.Controls.Add(lblAlarmStatus)
         GroupConnection.Controls.Add(lblConnectionTimeValue)
         GroupConnection.Controls.Add(lblConnectionTimeTitle)
         GroupConnection.Controls.Add(lblPollingValue)
@@ -53,7 +60,6 @@ Partial Class DiagnosticsControl
         GroupConnection.Controls.Add(lblLastReadTitle)
         GroupConnection.Controls.Add(lblPingValue)
         GroupConnection.Controls.Add(lblPingTitle)
-        GroupConnection.Controls.Add(lblStatus)
         GroupConnection.Location = New Point(449, 102)
         GroupConnection.Name = "GroupConnection"
         GroupConnection.Size = New Size(224, 317)
@@ -61,15 +67,69 @@ Partial Class DiagnosticsControl
         GroupConnection.TabStop = False
         GroupConnection.Text = "PLC Diagnostics"
         ' 
-        ' lblHealthStatus
+        ' lblActiveAlarmCountValue
         ' 
-        lblHealthStatus.AutoSize = True
-        lblHealthStatus.ForeColor = Color.Green
-        lblHealthStatus.Location = New Point(101, 137)
-        lblHealthStatus.Name = "lblHealthStatus"
-        lblHealthStatus.Size = New Size(51, 15)
-        lblHealthStatus.TabIndex = 20
-        lblHealthStatus.Text = " Healthy"
+        lblActiveAlarmCountValue.AutoSize = True
+        lblActiveAlarmCountValue.Location = New Point(101, 101)
+        lblActiveAlarmCountValue.Name = "lblActiveAlarmCountValue"
+        lblActiveAlarmCountValue.Size = New Size(13, 15)
+        lblActiveAlarmCountValue.TabIndex = 30
+        lblActiveAlarmCountValue.Text = "0"
+        ' 
+        ' lblActiveAlarmCountTitle
+        ' 
+        lblActiveAlarmCountTitle.AutoSize = True
+        lblActiveAlarmCountTitle.Location = New Point(6, 101)
+        lblActiveAlarmCountTitle.Name = "lblActiveAlarmCountTitle"
+        lblActiveAlarmCountTitle.Size = New Size(84, 15)
+        lblActiveAlarmCountTitle.TabIndex = 29
+        lblActiveAlarmCountTitle.Text = "Active alarms :"
+        ' 
+        ' lblAlarmStatusValue
+        ' 
+        lblAlarmStatusValue.AutoSize = True
+        lblAlarmStatusValue.Location = New Point(92, 69)
+        lblAlarmStatusValue.Name = "lblAlarmStatusValue"
+        lblAlarmStatusValue.Size = New Size(57, 15)
+        lblAlarmStatusValue.TabIndex = 28
+        lblAlarmStatusValue.Text = "NORMAL"
+        ' 
+        ' lblAlarmStatusTitle
+        ' 
+        lblAlarmStatusTitle.AutoSize = True
+        lblAlarmStatusTitle.Location = New Point(6, 69)
+        lblAlarmStatusTitle.Name = "lblAlarmStatusTitle"
+        lblAlarmStatusTitle.Size = New Size(80, 15)
+        lblAlarmStatusTitle.TabIndex = 27
+        lblAlarmStatusTitle.Text = "Alarm Status :"
+        ' 
+        ' lblPLCStatusValue
+        ' 
+        lblPLCStatusValue.AutoSize = True
+        lblPLCStatusValue.Location = New Point(81, 31)
+        lblPLCStatusValue.Name = "lblPLCStatusValue"
+        lblPLCStatusValue.Size = New Size(79, 15)
+        lblPLCStatusValue.TabIndex = 26
+        lblPLCStatusValue.Text = "Disconnected"
+        ' 
+        ' lblPLCStatusTitle
+        ' 
+        lblPLCStatusTitle.AutoSize = True
+        lblPLCStatusTitle.Location = New Point(6, 31)
+        lblPLCStatusTitle.Name = "lblPLCStatusTitle"
+        lblPLCStatusTitle.Size = New Size(69, 15)
+        lblPLCStatusTitle.TabIndex = 25
+        lblPLCStatusTitle.Text = "PLC Status :"
+        ' 
+        ' lblHealthValue
+        ' 
+        lblHealthValue.AutoSize = True
+        lblHealthValue.ForeColor = Color.Green
+        lblHealthValue.Location = New Point(101, 137)
+        lblHealthValue.Name = "lblHealthValue"
+        lblHealthValue.Size = New Size(51, 15)
+        lblHealthValue.TabIndex = 20
+        lblHealthValue.Text = " Healthy"
         ' 
         ' lblHealthTitle
         ' 
@@ -79,27 +139,6 @@ Partial Class DiagnosticsControl
         lblHealthTitle.Size = New Size(89, 15)
         lblHealthTitle.TabIndex = 20
         lblHealthTitle.Text = "System Health :"
-        ' 
-        ' lblActiveAlarmCount
-        ' 
-        lblActiveAlarmCount.AutoSize = True
-        lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        lblActiveAlarmCount.Location = New Point(6, 105)
-        lblActiveAlarmCount.Name = "lblActiveAlarmCount"
-        lblActiveAlarmCount.Size = New Size(78, 13)
-        lblActiveAlarmCount.TabIndex = 26
-        lblActiveAlarmCount.Text = "Active alarms : 0"
-        ' 
-        ' lblAlarmStatus
-        ' 
-        lblAlarmStatus.AutoSize = True
-        lblAlarmStatus.Font = New Font("Bernard MT Condensed", 9F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        lblAlarmStatus.ForeColor = Color.Green
-        lblAlarmStatus.Location = New Point(6, 67)
-        lblAlarmStatus.Name = "lblAlarmStatus"
-        lblAlarmStatus.Size = New Size(112, 15)
-        lblAlarmStatus.TabIndex = 22
-        lblAlarmStatus.Text = "Alarm Status : NORMAL"
         ' 
         ' lblConnectionTimeValue
         ' 
@@ -173,15 +212,6 @@ Partial Class DiagnosticsControl
         lblPingTitle.TabIndex = 17
         lblPingTitle.Text = "Ping :"
         ' 
-        ' lblStatus
-        ' 
-        lblStatus.AutoSize = True
-        lblStatus.Location = New Point(6, 33)
-        lblStatus.Name = "lblStatus"
-        lblStatus.Size = New Size(144, 15)
-        lblStatus.TabIndex = 3
-        lblStatus.Text = "PLC Status : Disconnected"
-        ' 
         ' DiagnosticsControl
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -196,10 +226,8 @@ Partial Class DiagnosticsControl
     End Sub
 
     Friend WithEvents GroupConnection As GroupBox
-    Friend WithEvents lblHealthStatus As Label
+    Friend WithEvents lblHealthValue As Label
     Friend WithEvents lblHealthTitle As Label
-    Friend WithEvents lblActiveAlarmCount As Label
-    Friend WithEvents lblAlarmStatus As Label
     Friend WithEvents lblConnectionTimeValue As Label
     Friend WithEvents lblConnectionTimeTitle As Label
     Friend WithEvents lblPollingValue As Label
@@ -208,6 +236,11 @@ Partial Class DiagnosticsControl
     Friend WithEvents lblLastReadTitle As Label
     Friend WithEvents lblPingValue As Label
     Friend WithEvents lblPingTitle As Label
-    Friend WithEvents lblStatus As Label
+    Friend WithEvents lblPLCStatusValue As Label
+    Friend WithEvents lblPLCStatusTitle As Label
+    Friend WithEvents lblAlarmStatusValue As Label
+    Friend WithEvents lblAlarmStatusTitle As Label
+    Friend WithEvents lblActiveAlarmCountValue As Label
+    Friend WithEvents lblActiveAlarmCountTitle As Label
 
 End Class

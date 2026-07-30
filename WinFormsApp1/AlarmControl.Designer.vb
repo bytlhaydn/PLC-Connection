@@ -22,29 +22,30 @@ Partial Class AlarmControl
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        grpActiveAlarms = New DataGridView()
+        dgvAlarms = New DataGridView()
         colTime = New DataGridViewTextBoxColumn()
         colSeverity = New DataGridViewTextBoxColumn()
         colTag = New DataGridViewTextBoxColumn()
         colOld = New DataGridViewTextBoxColumn()
         colNew = New DataGridViewTextBoxColumn()
-        CType(grpActiveAlarms, ComponentModel.ISupportInitialize).BeginInit()
+        colStatus = New DataGridViewTextBoxColumn()
+        CType(dgvAlarms, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
-        ' grpActiveAlarms
+        ' dgvAlarms
         ' 
-        grpActiveAlarms.AllowUserToAddRows = False
-        grpActiveAlarms.AllowUserToDeleteRows = False
-        grpActiveAlarms.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-        grpActiveAlarms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        grpActiveAlarms.Columns.AddRange(New DataGridViewColumn() {colTime, colSeverity, colTag, colOld, colNew})
-        grpActiveAlarms.Location = New Point(614, 296)
-        grpActiveAlarms.MultiSelect = False
-        grpActiveAlarms.Name = "grpActiveAlarms"
-        grpActiveAlarms.ReadOnly = True
-        grpActiveAlarms.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        grpActiveAlarms.Size = New Size(429, 166)
-        grpActiveAlarms.TabIndex = 15
+        dgvAlarms.AllowUserToAddRows = False
+        dgvAlarms.AllowUserToDeleteRows = False
+        dgvAlarms.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvAlarms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvAlarms.Columns.AddRange(New DataGridViewColumn() {colTime, colSeverity, colTag, colOld, colNew, colStatus})
+        dgvAlarms.Location = New Point(614, 296)
+        dgvAlarms.MultiSelect = False
+        dgvAlarms.Name = "dgvAlarms"
+        dgvAlarms.ReadOnly = True
+        dgvAlarms.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+        dgvAlarms.Size = New Size(429, 166)
+        dgvAlarms.TabIndex = 15
         ' 
         ' colTime
         ' 
@@ -76,23 +77,30 @@ Partial Class AlarmControl
         colNew.Name = "colNew"
         colNew.ReadOnly = True
         ' 
+        ' colStatus
+        ' 
+        colStatus.HeaderText = "Status"
+        colStatus.Name = "colStatus"
+        colStatus.ReadOnly = True
+        ' 
         ' AlarmControl
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = Color.WhiteSmoke
-        Controls.Add(grpActiveAlarms)
+        Controls.Add(dgvAlarms)
         Name = "AlarmControl"
         Size = New Size(1656, 759)
-        CType(grpActiveAlarms, ComponentModel.ISupportInitialize).EndInit()
+        CType(dgvAlarms, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 
-    Friend WithEvents grpActiveAlarms As DataGridView
+    Friend WithEvents dgvAlarms As DataGridView
     Friend WithEvents colTime As DataGridViewTextBoxColumn
     Friend WithEvents colSeverity As DataGridViewTextBoxColumn
     Friend WithEvents colTag As DataGridViewTextBoxColumn
     Friend WithEvents colOld As DataGridViewTextBoxColumn
     Friend WithEvents colNew As DataGridViewTextBoxColumn
+    Friend WithEvents colStatus As DataGridViewTextBoxColumn
 
 End Class

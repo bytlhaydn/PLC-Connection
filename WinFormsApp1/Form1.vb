@@ -17,12 +17,36 @@ Public Class Form1
     Private ReadOnly pollingService As New PollingService()
     Private ReadOnly writeQueueService As New WriteQueueService()
     Private ReadOnly allLogs As New List(Of LogEntry)
+    Private dashboardPage As DashboardControl
+    Private plcMonitorPage As PLCMonitorControl
+    Private diagnosticsPage As DiagnosticsControl
+    Private alarmPage As AlarmControl
+    Private logsPage As LogsControl
+    Private settingsPage As SettingsControl
 
 
 
 
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
+        dashboardPage = New DashboardControl()
+
+        plcMonitorPage = New PLCMonitorControl(
+    plcService,
+    writeQueueService,
+    loggingService,
+    settingsService)
+
+        diagnosticsPage = New DiagnosticsControl(
+    plcService,
+    pollingService,
+    loggingService)
+        alarmPage = New AlarmControl(plcService)
+
+        logsPage = New LogsControl()
+
+        settingsPage = New SettingsControl()
 
         AddHandler loggingService.LogGenerated, AddressOf OnLogGenerated
         loggingService.StartNewSession()
@@ -49,6 +73,8 @@ Public Class Form1
         AddHandler pollingService.Started, AddressOf PollingService_Started
         AddHandler pollingService.Stopped, AddressOf PollingService_Stopped
         AddHandler plcService.TagChanged, AddressOf PlcService_TagChanged
+        AddHandler plcService.PingUpdated,
+           AddressOf PlcService_PingUpdated
 
         cmbLogLevel.Items.Clear()
 
@@ -65,7 +91,7 @@ Public Class Form1
 
         UpdateConnectionUI(False)
 
-        LoadPage(New DashboardControl())
+        LoadPage(dashboardPage)
 
     End Sub
 
@@ -324,18 +350,7 @@ Public Class Form1
 
 
 
-    Private Sub btnRead_Click(sender As Object, e As EventArgs) Handles btnRead.Click
 
-        If Not plcService.IsConnected Then
-
-            MessageBox.Show("PLC is not connected.")
-            Return
-
-        End If
-
-        ReadPLCData()
-
-    End Sub
 
     Private Sub ReadPLCData()
 
@@ -739,7 +754,7 @@ Public Class Form1
 
 
     Private Async Sub PollingService_PollRequested()
-
+        MessageBox.Show("Polling Tick")
         Try
 
             Await Task.Run(
@@ -763,13 +778,22 @@ Public Class Form1
 
         loggingService.LogInfo("PLC Connected")
 
+        diagnosticsPage.PLCConnected()
+
     End Sub
 
     Private Sub PlcService_Disconnected()
 
         loggingService.LogInfo("PLC Disconnected")
 
+        diagnosticsPage.PLCDisconnected()
+
     End Sub
+    Private Sub PlcService_PingUpdated(ping As String)
+
+        diagnosticsPage.UpdatePingValue(ping)
+
+    End Sub 
 
     Private Sub PlcService_TagWritten(tag As PLCTag)
 
@@ -780,7 +804,7 @@ Public Class Form1
 
     Private Sub PlcService_ReadCompleted()
 
-        ' Reserved for Debug Logging
+        diagnosticsPage.PLCReadCompleted()
 
     End Sub
 
@@ -939,7 +963,7 @@ Public Class Form1
         lblActiveAlarmCount.Text = $"Active Alarms : {plcService.ActiveAlarmCount}"
 
         UpdateHealthStatus()
-
+        diagnosticsPage.AlarmRaised()
     End Sub
 
 
@@ -973,10 +997,17 @@ Public Class Form1
 
         UpdateHealthStatus()
 
+        diagnosticsPage.AlarmCleared()
     End Sub
 
 
     Private Sub LoadPage(page As UserControl)
+
+        If pnlContent.Controls.Contains(page) Then
+            Return
+        End If
+
+        pnlContent.SuspendLayout()
 
         pnlContent.Controls.Clear()
 
@@ -984,41 +1015,43 @@ Public Class Form1
 
         pnlContent.Controls.Add(page)
 
+        pnlContent.ResumeLayout()
+
     End Sub
 
     Private Sub btnDashboard_Click(sender As Object, e As EventArgs) Handles btnDashboard.Click
 
-        LoadPage(New DashboardControl())
+        LoadPage(dashboardPage)
 
     End Sub
 
     Private Sub btnPLCMonitor_Click(sender As Object, e As EventArgs) Handles btnPLCMonitor.Click
 
-        LoadPage(New PLCMonitorControl())
+        LoadPage(plcMonitorPage)
 
     End Sub
 
     Private Sub btnDiagnostics_Click(sender As Object, e As EventArgs) Handles btnDiagnostics.Click
 
-        LoadPage(New DiagnosticsControl())
+        LoadPage(diagnosticsPage)
 
     End Sub
 
     Private Sub btnSettings_Click(sender As Object, e As EventArgs) Handles btnSettings.Click
 
-        LoadPage(New SettingsControl())
+        LoadPage(settingsPage)
 
     End Sub
 
     Private Sub btnAlarms_Click(sender As Object, e As EventArgs) Handles btnAlarms.Click
 
-        LoadPage(New AlarmControl())
+        LoadPage(alarmPage)
 
     End Sub
 
     Private Sub btnLogs_Click(sender As Object, e As EventArgs) Handles btnLogs.Click
 
-        LoadPage(New LogsControl())
+        LoadPage(logsPage)
 
     End Sub
 End Class
