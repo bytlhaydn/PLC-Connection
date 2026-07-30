@@ -20,6 +20,7 @@ Public Class Form1
 
 
 
+
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
         AddHandler loggingService.LogGenerated, AddressOf OnLogGenerated
@@ -27,7 +28,7 @@ Public Class Form1
 
         loggingService.LogInfo("Application Started")
 
-        Dim settings As PLCSettings = settingsService.Load()
+        Dim settings = settingsService.Load()
 
         lblPollingValue.Text = settings.PollingInterval & " ms"
         pollingService.Interval = settings.PollingInterval
@@ -35,7 +36,7 @@ Public Class Form1
         txtIP.Text = settings.IpAddress
         txtRack.Text = settings.Rack.ToString()
         txtSlot.Text = settings.Slot.ToString()
-
+        lblPollingValue.Text = settings.PollingInterval.ToString() & " ms"
         AddHandler plcService.AlarmRaised, AddressOf PlcService_AlarmRaised
         AddHandler plcService.AlarmCleared, AddressOf PlcService_AlarmCleared
         AddHandler pollingService.PollRequested, AddressOf PollingService_PollRequested
@@ -46,7 +47,7 @@ Public Class Form1
         AddHandler plcService.ErrorOccurred, AddressOf PlcService_ErrorOccurred
         AddHandler pollingService.Started, AddressOf PollingService_Started
         AddHandler pollingService.Stopped, AddressOf PollingService_Stopped
-
+        AddHandler plcService.TagChanged, AddressOf PlcService_TagChanged
 
         cmbLogLevel.Items.Clear()
 
@@ -66,6 +67,16 @@ Public Class Form1
     End Sub
 
     Private Sub btnConnect_Click(sender As Object, e As EventArgs) Handles btnConnect.Click
+
+        Dim settings As New PLCSettings With {
+        .IpAddress = txtIP.Text,
+        .Rack = Integer.Parse(txtRack.Text),
+        .Slot = Integer.Parse(txtSlot.Text),
+        .CpuType = "S71200",
+        .PollingInterval = Integer.Parse(lblPollingValue.Text.Replace(" ms", ""))
+    }
+
+        settingsService.Save(settings)
 
         ConnectToPLC()
 
@@ -799,6 +810,28 @@ newValue)
 
         If lstLogs.Items.Count > 0 Then
             lstLogs.TopIndex = lstLogs.Items.Count - 1
+        End If
+
+    End Sub
+
+
+    Private Sub PlcService_TagChanged(change As TagChange)
+
+        If InvokeRequired Then
+            Invoke(Sub() PlcService_TagChanged(change))
+            Return
+        End If
+
+        dgvTagHistory.Rows.Insert(
+            0,
+            change.Time.ToString("HH:mm:ss"),
+            change.TagName,
+            change.OldValue,
+            change.NewValue
+        )
+
+        If dgvTagHistory.Rows.Count > 100 Then
+            dgvTagHistory.Rows.RemoveAt(dgvTagHistory.Rows.Count - 1)
         End If
 
     End Sub

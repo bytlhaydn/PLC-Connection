@@ -27,6 +27,7 @@ Partial Class Form1
         lblStatus = New Label()
         btnDisconnect = New Button()
         GroupConnection = New GroupBox()
+        lblActiveAlarmCount = New Label()
         lblAlarmStatus = New Label()
         lblConnectionTimeValue = New Label()
         lblConnectionTimeTitle = New Label()
@@ -79,12 +80,18 @@ Partial Class Form1
         colOld = New DataGridViewTextBoxColumn()
         colNew = New DataGridViewTextBoxColumn()
         cmbLogLevel = New ComboBox()
-        Label1 = New Label()
-        lblActiveAlarmCount = New Label()
+        lblAlarmHistory = New Label()
+        lblTagHistory = New Label()
+        dgvTagHistory = New DataGridView()
+        colHistoryTime = New DataGridViewTextBoxColumn()
+        colHistoryTag = New DataGridViewTextBoxColumn()
+        colHistoryOldValue = New DataGridViewTextBoxColumn()
+        colHistoryNewValue = New DataGridViewTextBoxColumn()
         GroupConnection.SuspendLayout()
         grpRead.SuspendLayout()
         grpWrite.SuspendLayout()
         CType(dgvAlarms, ComponentModel.ISupportInitialize).BeginInit()
+        CType(dgvTagHistory, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' btnConnect
@@ -117,7 +124,6 @@ Partial Class Form1
         ' GroupConnection
         ' 
         GroupConnection.Controls.Add(lblActiveAlarmCount)
-        GroupConnection.Controls.Add(Label1)
         GroupConnection.Controls.Add(lblAlarmStatus)
         GroupConnection.Controls.Add(lblConnectionTimeValue)
         GroupConnection.Controls.Add(lblConnectionTimeTitle)
@@ -136,12 +142,22 @@ Partial Class Form1
         GroupConnection.Controls.Add(lblStatus)
         GroupConnection.Controls.Add(lblRack)
         GroupConnection.Controls.Add(lblIP)
-        GroupConnection.Location = New Point(1109, 21)
+        GroupConnection.Location = New Point(1300, 21)
         GroupConnection.Name = "GroupConnection"
         GroupConnection.Size = New Size(218, 551)
         GroupConnection.TabIndex = 10
         GroupConnection.TabStop = False
         GroupConnection.Text = "Plc Connection"
+        ' 
+        ' lblActiveAlarmCount
+        ' 
+        lblActiveAlarmCount.AutoSize = True
+        lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lblActiveAlarmCount.Location = New Point(22, 236)
+        lblActiveAlarmCount.Name = "lblActiveAlarmCount"
+        lblActiveAlarmCount.Size = New Size(78, 13)
+        lblActiveAlarmCount.TabIndex = 26
+        lblActiveAlarmCount.Text = "Active alarms : 0"
         ' 
         ' lblAlarmStatus
         ' 
@@ -300,9 +316,9 @@ Partial Class Form1
         grpRead.Controls.Add(lblHatNoValue)
         grpRead.Controls.Add(lblHatNoTitle)
         grpRead.Controls.Add(btnRead)
-        grpRead.Location = New Point(615, 21)
+        grpRead.Location = New Point(349, 12)
         grpRead.Name = "grpRead"
-        grpRead.Size = New Size(430, 551)
+        grpRead.Size = New Size(430, 560)
         grpRead.TabIndex = 11
         grpRead.TabStop = False
         grpRead.Text = "Plc Read "
@@ -522,7 +538,7 @@ Partial Class Form1
         grpWrite.Controls.Add(lblWriteValue)
         grpWrite.Controls.Add(lblWriteVariable)
         grpWrite.Controls.Add(btnWrite)
-        grpWrite.Location = New Point(218, 21)
+        grpWrite.Location = New Point(3, 12)
         grpWrite.Name = "grpWrite"
         grpWrite.Size = New Size(345, 228)
         grpWrite.TabIndex = 12
@@ -572,9 +588,9 @@ Partial Class Form1
         ' 
         lstLogs.FormattingEnabled = True
         lstLogs.HorizontalScrollbar = True
-        lstLogs.Location = New Point(3, 318)
+        lstLogs.Location = New Point(3, 244)
         lstLogs.Name = "lstLogs"
-        lstLogs.Size = New Size(560, 424)
+        lstLogs.Size = New Size(345, 424)
         lstLogs.TabIndex = 13
         ' 
         ' dgvAlarms
@@ -584,7 +600,7 @@ Partial Class Form1
         dgvAlarms.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         dgvAlarms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
         dgvAlarms.Columns.AddRange(New DataGridViewColumn() {colTime, colSeverity, colTag, colOld, colNew})
-        dgvAlarms.Location = New Point(615, 576)
+        dgvAlarms.Location = New Point(785, 36)
         dgvAlarms.MultiSelect = False
         dgvAlarms.Name = "dgvAlarms"
         dgvAlarms.ReadOnly = True
@@ -626,29 +642,59 @@ Partial Class Form1
         ' 
         cmbLogLevel.DropDownStyle = ComboBoxStyle.DropDownList
         cmbLogLevel.FormattingEnabled = True
-        cmbLogLevel.Location = New Point(404, 257)
+        cmbLogLevel.Location = New Point(210, 244)
         cmbLogLevel.Name = "cmbLogLevel"
         cmbLogLevel.Size = New Size(138, 23)
         cmbLogLevel.TabIndex = 15
         ' 
-        ' Label1
+        ' lblAlarmHistory
         ' 
-        Label1.AutoSize = True
-        Label1.Location = New Point(3, 19)
-        Label1.Name = "Label1"
-        Label1.Size = New Size(41, 15)
-        Label1.TabIndex = 25
-        Label1.Text = "Label1"
+        lblAlarmHistory.AutoSize = True
+        lblAlarmHistory.Location = New Point(963, 9)
+        lblAlarmHistory.Name = "lblAlarmHistory"
+        lblAlarmHistory.Size = New Size(78, 15)
+        lblAlarmHistory.TabIndex = 16
+        lblAlarmHistory.Text = "Active Alarm "
         ' 
-        ' lblActiveAlarmCount
+        ' lblTagHistory
         ' 
-        lblActiveAlarmCount.AutoSize = True
-        lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
-        lblActiveAlarmCount.Location = New Point(22, 236)
-        lblActiveAlarmCount.Name = "lblActiveAlarmCount"
-        lblActiveAlarmCount.Size = New Size(78, 13)
-        lblActiveAlarmCount.TabIndex = 26
-        lblActiveAlarmCount.Text = "Active alarms : 0"
+        lblTagHistory.AutoSize = True
+        lblTagHistory.Location = New Point(947, 235)
+        lblTagHistory.Name = "lblTagHistory"
+        lblTagHistory.Size = New Size(111, 15)
+        lblTagHistory.TabIndex = 17
+        lblTagHistory.Text = "Tag Change History"
+        ' 
+        ' dgvTagHistory
+        ' 
+        dgvTagHistory.AllowUserToAddRows = False
+        dgvTagHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvTagHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvTagHistory.Columns.AddRange(New DataGridViewColumn() {colHistoryTime, colHistoryTag, colHistoryOldValue, colHistoryNewValue})
+        dgvTagHistory.Location = New Point(785, 265)
+        dgvTagHistory.Name = "dgvTagHistory"
+        dgvTagHistory.Size = New Size(429, 206)
+        dgvTagHistory.TabIndex = 19
+        ' 
+        ' colHistoryTime
+        ' 
+        colHistoryTime.HeaderText = "Time"
+        colHistoryTime.Name = "colHistoryTime"
+        ' 
+        ' colHistoryTag
+        ' 
+        colHistoryTag.HeaderText = "Tag"
+        colHistoryTag.Name = "colHistoryTag"
+        ' 
+        ' colHistoryOldValue
+        ' 
+        colHistoryOldValue.HeaderText = "Old Value"
+        colHistoryOldValue.Name = "colHistoryOldValue"
+        ' 
+        ' colHistoryNewValue
+        ' 
+        colHistoryNewValue.HeaderText = "New Value"
+        colHistoryNewValue.Name = "colHistoryNewValue"
         ' 
         ' Form1
         ' 
@@ -656,6 +702,9 @@ Partial Class Form1
         AutoScaleMode = AutoScaleMode.Font
         BackColor = SystemColors.Control
         ClientSize = New Size(1520, 818)
+        Controls.Add(dgvTagHistory)
+        Controls.Add(lblTagHistory)
+        Controls.Add(lblAlarmHistory)
         Controls.Add(cmbLogLevel)
         Controls.Add(dgvAlarms)
         Controls.Add(lstLogs)
@@ -671,7 +720,9 @@ Partial Class Form1
         grpWrite.ResumeLayout(False)
         grpWrite.PerformLayout()
         CType(dgvAlarms, ComponentModel.ISupportInitialize).EndInit()
+        CType(dgvTagHistory, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
+        PerformLayout()
     End Sub
     Friend WithEvents btnConnect As Button
     Friend WithEvents lblStatus As Label
@@ -732,6 +783,13 @@ Partial Class Form1
     Friend WithEvents lblAlarmStatus As Label
     Friend WithEvents lblActiveAlarmCount As Label
     Friend WithEvents Label1 As Label
+    Friend WithEvents lblAlarmHistory As Label
+    Friend WithEvents lblTagHistory As Label
+    Friend WithEvents dgvTagHistory As DataGridView
+    Friend WithEvents colHistoryTime As DataGridViewTextBoxColumn
+    Friend WithEvents colHistoryTag As DataGridViewTextBoxColumn
+    Friend WithEvents colHistoryOldValue As DataGridViewTextBoxColumn
+    Friend WithEvents colHistoryNewValue As DataGridViewTextBoxColumn
 
 
 End Class

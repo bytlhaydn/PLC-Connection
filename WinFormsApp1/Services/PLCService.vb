@@ -14,6 +14,7 @@ Public Class PLCService
     Public Event ReadCompleted()
     Public Event ErrorOccurred(message As String)
     Public Event AlarmCleared(alarm As PLCAlarm)
+    Public Event TagChanged(change As TagChange)
 
     Public ReadOnly Property ActiveAlarmCount As Integer
         Get
@@ -30,6 +31,7 @@ Public Class PLCService
 
     Private _plc As Plc
     Private _initialScanCompleted As Boolean = False
+    Private firstReadCompleted As Boolean = False
 
     Public ReadOnly Property IsConnected As Boolean
 
@@ -272,8 +274,25 @@ Public Class PLCService
 
             Try
 
-                tag.PreviousValue = tag.Value
-                tag.Value = ReadTag(tag)
+                Dim oldValue = tag.Value
+
+                Dim newValue = ReadTag(tag)
+
+                tag.PreviousValue = oldValue
+                tag.Value = newValue
+
+                If firstReadCompleted AndAlso Not Equals(oldValue, newValue) Then
+
+                    Dim change As New TagChange With {
+        .Time = System.DateTime.Now,
+        .TagName = tag.Name,
+        .OldValue = oldValue,
+        .NewValue = newValue
+    }
+
+                    RaiseEvent TagChanged(change)
+
+                End If
 
             Catch ex As Exception
 
@@ -283,7 +302,15 @@ Public Class PLCService
 
         Next
 
-        alarmService.CheckForAlarms(tags)
+        If Not firstReadCompleted Then
+
+            firstReadCompleted = True
+
+        Else
+
+            alarmService.CheckForAlarms(tags)
+
+        End If
 
         RaiseEvent ReadCompleted()
     End Sub
