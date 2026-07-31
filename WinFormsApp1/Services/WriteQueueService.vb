@@ -3,6 +3,7 @@
 Public Class WriteQueueService
 
     Private ReadOnly queue As New Queue(Of WriteRequest)
+    Private ReadOnly queueLock As New Object()
 
     Public ReadOnly Property Count As Integer
         Get
@@ -40,7 +41,9 @@ Public Class WriteQueueService
 
     Public Sub Clear()
 
-        queue.Clear()
+        SyncLock queueLock
+            queue.Clear()
+        End SyncLock
 
     End Sub
 

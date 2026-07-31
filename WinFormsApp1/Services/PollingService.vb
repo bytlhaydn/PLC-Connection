@@ -79,6 +79,33 @@ Public Class PollingService
     End Sub
 
     '-------------------------------
+    ' Request Immediate Poll
+    '-------------------------------
+    Public Sub RequestImmediatePoll()
+
+        If isStopping Then
+            Return
+        End If
+
+        If isPolling Then
+            Return
+        End If
+
+        Try
+
+            isPolling = True
+
+            RaiseEvent PollRequested()
+
+        Finally
+
+            isPolling = False
+
+        End Try
+
+    End Sub
+
+    '-------------------------------
     ' Timer Tick
     '-------------------------------
     Private Sub PollTimer_Tick(sender As Object, e As EventArgs)

@@ -193,8 +193,7 @@ Public Class PLCService
 
 
     Public Sub WriteTag(tag As PLCTag, value As Object)
-        MessageBox.Show(
-    $"Writing : {tag.Name} = {value}")
+
 
         Select Case tag.DataType
 

@@ -6,12 +6,14 @@ Public Class PLCMonitorControl
     Private ReadOnly _writeQueueService As WriteQueueService
     Private ReadOnly _loggingService As LoggingService
     Private ReadOnly _settingsService As SettingsService
+    Private ReadOnly _pollingService As PollingService
 
     Public Sub New(
     plcService As PLCService,
     writeQueueService As WriteQueueService,
     loggingService As LoggingService,
-    settingsService As SettingsService)
+    settingsService As SettingsService,
+    pollingService As PollingService)
 
         InitializeComponent()
 
@@ -19,6 +21,7 @@ Public Class PLCMonitorControl
         _writeQueueService = writeQueueService
         _loggingService = loggingService
         _settingsService = settingsService
+        _pollingService = pollingService
 
     End Sub
 
@@ -280,6 +283,9 @@ Public Class PLCMonitorControl
 
         _writeQueueService.Enqueue(request)
 
+        ' Request the polling pipeline to process the queued write
+        _pollingService.RequestImmediatePoll()
+
         _loggingService.LogInfo(
             $"WRITE QUEUED : {tag.Name} = {value}")
 
@@ -361,6 +367,8 @@ Public Class PLCMonitorControl
         If connected Then
 
             UpdateConnectionButtons(True)
+
+            ReadPLCData()
 
             MessageBox.Show("PLC connected successfully.")
 

@@ -36,7 +36,8 @@ Public Class Form1
     plcService,
     writeQueueService,
     loggingService,
-    settingsService)
+    settingsService,
+    pollingService)
 
         diagnosticsPage = New DiagnosticsControl(
     plcService,
@@ -686,9 +687,11 @@ Public Class Form1
         Dim request As New WriteRequest(tag, value)
 
         writeQueueService.Enqueue(request)
-
         loggingService.LogInfo(
     $"WRITE QUEUED : {tag.Name} = {value}")
+
+        ' Request an immediate poll so the queued write will be processed
+        pollingService.RequestImmediatePoll()
 
     End Sub
 
@@ -754,7 +757,7 @@ Public Class Form1
 
 
     Private Async Sub PollingService_PollRequested()
-        MessageBox.Show("Polling Tick")
+
         Try
 
             Await Task.Run(
@@ -778,6 +781,9 @@ Public Class Form1
 
         loggingService.LogInfo("PLC Connected")
 
+        pollingService.Start()
+        ReadPLCData()
+
         diagnosticsPage.PLCConnected()
 
     End Sub
@@ -793,7 +799,7 @@ Public Class Form1
 
         diagnosticsPage.UpdatePingValue(ping)
 
-    End Sub 
+    End Sub
 
     Private Sub PlcService_TagWritten(tag As PLCTag)
 

@@ -185,7 +185,7 @@ Partial Class Form1
         ' lblActiveAlarmCount
         ' 
         lblActiveAlarmCount.AutoSize = True
-        lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0)
+        lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
         lblActiveAlarmCount.Location = New Point(25, 233)
         lblActiveAlarmCount.Name = "lblActiveAlarmCount"
         lblActiveAlarmCount.Size = New Size(78, 13)
@@ -195,7 +195,7 @@ Partial Class Form1
         ' lblAlarmStatus
         ' 
         lblAlarmStatus.AutoSize = True
-        lblAlarmStatus.Font = New Font("Bernard MT Condensed", 9.0F, FontStyle.Regular, GraphicsUnit.Point, 0)
+        lblAlarmStatus.Font = New Font("Bernard MT Condensed", 9.0F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
         lblAlarmStatus.ForeColor = Color.Green
         lblAlarmStatus.Location = New Point(22, 204)
         lblAlarmStatus.Name = "lblAlarmStatus"
