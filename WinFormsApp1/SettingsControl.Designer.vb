@@ -63,6 +63,9 @@ Partial Class SettingsControl
         btnBrowseDevices = New Button()
         btnBrowseProgramBlocks = New Button()
         btnBrowseDataBlocks = New Button()
+        btnBrowseDbMembers = New Button()
+        btnImportFromTia = New Button()
+        btnPreviewSynchronization = New Button()
         grpConnection.SuspendLayout()
         CType(numRack, ComponentModel.ISupportInitialize).BeginInit()
         CType(numSlot, ComponentModel.ISupportInitialize).BeginInit()
@@ -563,6 +566,44 @@ Partial Class SettingsControl
         btnBrowseDataBlocks.Text = "Browse Data Blocks"
         btnBrowseDataBlocks.UseVisualStyleBackColor = True
         '
+        ' btnBrowseDbMembers
+        '
+        ' Temporary diagnostic button for Sprint 13.6 (Browse Data Block
+        ' Members) - not part of the permanent Settings UI.
+        btnBrowseDbMembers.Font = New Font("Segoe UI", 9.0F)
+        btnBrowseDbMembers.Location = New Point(190, 630)
+        btnBrowseDbMembers.Name = "btnBrowseDbMembers"
+        btnBrowseDbMembers.Size = New Size(160, 34)
+        btnBrowseDbMembers.TabIndex = 15
+        btnBrowseDbMembers.Text = "Browse DB Members"
+        btnBrowseDbMembers.UseVisualStyleBackColor = True
+        '
+        ' btnImportFromTia
+        '
+        ' Temporary diagnostic button for Sprint 13.7 (Import Data Block
+        ' Members into TagRepository) - not part of the permanent Settings
+        ' UI.
+        btnImportFromTia.Font = New Font("Segoe UI", 9.0F)
+        btnImportFromTia.Location = New Point(360, 630)
+        btnImportFromTia.Name = "btnImportFromTia"
+        btnImportFromTia.Size = New Size(160, 34)
+        btnImportFromTia.TabIndex = 16
+        btnImportFromTia.Text = "Import from TIA"
+        btnImportFromTia.UseVisualStyleBackColor = True
+        '
+        ' btnPreviewSynchronization
+        '
+        ' Temporary diagnostic button for Sprint 13.8 (Preview &
+        ' Incremental Synchronization) - not part of the permanent
+        ' Settings UI.
+        btnPreviewSynchronization.Font = New Font("Segoe UI", 9.0F)
+        btnPreviewSynchronization.Location = New Point(530, 630)
+        btnPreviewSynchronization.Name = "btnPreviewSynchronization"
+        btnPreviewSynchronization.Size = New Size(180, 34)
+        btnPreviewSynchronization.TabIndex = 17
+        btnPreviewSynchronization.Text = "Preview Synchronization"
+        btnPreviewSynchronization.UseVisualStyleBackColor = True
+        '
         ' SettingsControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -583,6 +624,9 @@ Partial Class SettingsControl
         Controls.Add(btnBrowseDevices)
         Controls.Add(btnBrowseProgramBlocks)
         Controls.Add(btnBrowseDataBlocks)
+        Controls.Add(btnBrowseDbMembers)
+        Controls.Add(btnImportFromTia)
+        Controls.Add(btnPreviewSynchronization)
         Name = "SettingsControl"
         Size = New Size(1614, 761)
         grpConnection.ResumeLayout(False)
@@ -647,5 +691,8 @@ Partial Class SettingsControl
     Friend WithEvents btnBrowseDevices As Button
     Friend WithEvents btnBrowseProgramBlocks As Button
     Friend WithEvents btnBrowseDataBlocks As Button
+    Friend WithEvents btnBrowseDbMembers As Button
+    Friend WithEvents btnImportFromTia As Button
+    Friend WithEvents btnPreviewSynchronization As Button
 
 End Class

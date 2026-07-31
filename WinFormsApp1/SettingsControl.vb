@@ -6,6 +6,11 @@ Public Class SettingsControl
     Private ReadOnly _plcService As PLCService
     Private ReadOnly _pollingService As PollingService
 
+    ' Sprint 13.7: needed only so the temporary "Import from TIA" button
+    ' can call TIAProjectService.ImportDataBlockMembers(repository) - this
+    ' control never reads or writes tags any other way.
+    Private ReadOnly _tagRepository As TagRepository
+
     ' Temporary diagnostic-only field (Sprint 13.1/13.2) backing the Test
     ' TIA Connection / Open TIA Project / Close Project buttons. One
     ' instance for this control's lifetime, so a project opened via one
@@ -19,13 +24,15 @@ Public Class SettingsControl
     Public Sub New(
         settingsService As SettingsService,
         plcService As PLCService,
-        pollingService As PollingService)
+        pollingService As PollingService,
+        tagRepository As TagRepository)
 
         InitializeComponent()
 
         _settingsService = settingsService
         _plcService = plcService
         _pollingService = pollingService
+        _tagRepository = tagRepository
 
         cmbCpuType.Items.Clear()
         cmbCpuType.Items.Add("S7-1200")
@@ -603,6 +610,130 @@ Public Class SettingsControl
                 "Data Block enumeration failed." & vbCrLf & vbCrLf &
                 $"Reason: {ex.Message}",
                 "Browse Data Blocks",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error)
+
+        End Try
+
+    End Sub
+
+    ' Temporary diagnostic button for Sprint 13.6 (Browse Data Block
+    ' Members). GetDataBlockMembers() already verifies TiaPortal
+    ' initialized, a project open, and PLC software locatable, reporting
+    ' any failure as a plain Exception - this handler just displays the
+    ' summary, then the read-only DataBlockMemberBrowserForm if at least
+    ' one member was found.
+    Private Sub btnBrowseDbMembers_Click(sender As Object, e As EventArgs) Handles btnBrowseDbMembers.Click
+
+        Try
+
+            Dim report As TIADataBlockMemberReport = _tiaProjectService.GetDataBlockMembers()
+
+            MessageBox.Show(
+                "DB Member Enumeration Complete" & vbCrLf & vbCrLf &
+                $"Data Blocks: {report.DataBlockCount}" & vbCrLf &
+                $"Members: {report.MemberCount}",
+                "Browse DB Members",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information)
+
+            If report.Members.Count > 0 Then
+
+                Using browserForm As New DataBlockMemberBrowserForm(report.Members)
+
+                    browserForm.ShowDialog(Me)
+
+                End Using
+
+            End If
+
+        Catch ex As Exception
+
+            MessageBox.Show(
+                "DB member enumeration failed." & vbCrLf & vbCrLf &
+                $"Reason: {ex.Message}",
+                "Browse DB Members",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error)
+
+        End Try
+
+    End Sub
+
+    ' Temporary diagnostic button for Sprint 13.7 (Import Data Block
+    ' Members). ImportDataBlockMembers() already verifies TiaPortal
+    ' initialized, a project open, and PLC software locatable, reporting
+    ' any failure as a plain Exception; valid members are added directly
+    ' to _tagRepository. Summary format matches CsvTagImporter's (Sprint
+    ' 12.1) Imported/Skipped/Validation errors MessageBox.
+    Private Sub btnImportFromTia_Click(sender As Object, e As EventArgs) Handles btnImportFromTia.Click
+
+        Try
+
+            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository)
+
+            MessageBox.Show(
+                "Import completed." & vbCrLf & vbCrLf &
+                $"Imported: {result.ImportedCount}" & vbCrLf &
+                $"Skipped: {result.SkippedCount}" & vbCrLf &
+                $"Validation errors: {result.Errors.Count}",
+                "Import from TIA",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information)
+
+        Catch ex As Exception
+
+            MessageBox.Show(
+                "Import failed." & vbCrLf & vbCrLf &
+                $"Reason: {ex.Message}",
+                "Import from TIA",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error)
+
+        End Try
+
+    End Sub
+
+    ' Temporary diagnostic button for Sprint 13.8 (Preview & Incremental
+    ' Synchronization). Reuses the existing GetDataBlockMembers() (Sprint
+    ' 13.6) to gather current TIA data, then hands the result to
+    ' TIASynchronizationService.Compare() - this handler never touches
+    ' TagRepository or Siemens types directly, and never modifies
+    ' anything; it only displays the comparison.
+    Private Sub btnPreviewSynchronization_Click(sender As Object, e As EventArgs) Handles btnPreviewSynchronization.Click
+
+        Try
+
+            Dim memberReport As TIADataBlockMemberReport = _tiaProjectService.GetDataBlockMembers()
+
+            Dim syncReport As TIASynchronizationReport = TIASynchronizationService.Compare(memberReport, _tagRepository)
+
+            MessageBox.Show(
+                "Synchronization Preview" & vbCrLf & vbCrLf &
+                $"New: {syncReport.NewCount}" & vbCrLf &
+                $"Existing: {syncReport.ExistingCount}" & vbCrLf &
+                $"Changed: {syncReport.ChangedCount}" & vbCrLf &
+                $"Invalid: {syncReport.InvalidCount}",
+                "Preview Synchronization",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information)
+
+            If syncReport.Entries.Count > 0 Then
+
+                Using previewForm As New SynchronizationPreviewForm(syncReport.Entries)
+
+                    previewForm.ShowDialog(Me)
+
+                End Using
+
+            End If
+
+        Catch ex As Exception
+
+            MessageBox.Show(
+                "Synchronization preview failed." & vbCrLf & vbCrLf &
+                $"Reason: {ex.Message}",
+                "Preview Synchronization",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 

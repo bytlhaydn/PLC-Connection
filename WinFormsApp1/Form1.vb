@@ -69,7 +69,7 @@ Public Class Form1
 
         tagManagerPage = New TagManagerControl(tagRepository)
 
-        settingsPage = New SettingsControl(settingsService, plcService, pollingService)
+        settingsPage = New SettingsControl(settingsService, plcService, pollingService, tagRepository)
 
         AddHandler loggingService.LogGenerated, AddressOf OnLogGenerated
         loggingService.StartNewSession()

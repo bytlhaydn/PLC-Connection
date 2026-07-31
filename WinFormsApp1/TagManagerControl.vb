@@ -95,6 +95,18 @@ Public Class TagManagerControl
 
     End Sub
 
+    ' Was enabled but never wired to anything (Sprint 11.6 made search/
+    ' filter live-update automatically, so no Refresh logic existed yet).
+    ' Needed now that a tag can be added to the repository from outside
+    ' this control entirely - SettingsControl's "Import from TIA" button
+    ' (Sprint 13.7) - so the grid has an explicit way to pick up tags
+    ' added elsewhere without the user having to touch search/filter.
+    Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+
+        PopulateFromRepository()
+
+    End Sub
+
     Private Sub cmbFilterGroup_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterGroup.SelectedIndexChanged
 
         PopulateFromRepository()

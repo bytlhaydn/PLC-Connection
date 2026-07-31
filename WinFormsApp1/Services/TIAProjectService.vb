@@ -1,21 +1,19 @@
 Imports System.IO
 
 ' TIA Openness foundation layer (Sprint 13.1), project open/close
-' (Sprint 13.2), device enumeration (Sprint 13.3), and PLC software /
-' program block enumeration (Sprint 13.4). Owns the one TiaPortal instance
-' and the one Project instance this application ever creates, and is the
-' ONLY class in the project allowed to reference the Siemens.Engineering
-' namespace - every other file (UI or otherwise) talks to this service
-' through plain .NET types (TIAPortalMode, TIAConnectionResult,
-' TIAProjectInfo, TIADeviceInfo/TIADeviceReport,
-' TIAProgramBlockInfo/TIAProgramBlockReport) and never sees a Siemens type
-' or a Siemens exception.
-'
-' Deliberately does not yet expose GetDataBlocks/ImportTags - those are
-' future sprints. The shape of this class (owned _tiaPortal and
-' _currentProject fields, synchronous methods, IDisposable) is meant to
-' let those be added later as more methods on this same service without
-' restructuring what already exists here.
+' (Sprint 13.2), device enumeration (Sprint 13.3), PLC software / program
+' block enumeration (Sprint 13.4), Data Block and Data Block member
+' enumeration (Sprints 13.5/13.6), and Data Block member import
+' (Sprint 13.7). Owns the one TiaPortal instance and the one Project
+' instance this application ever creates, and is the ONLY class in the
+' project allowed to reference the Siemens.Engineering namespace - every
+' other file (UI or otherwise) talks to this service through plain .NET
+' types (TIAPortalMode, TIAConnectionResult, TIAProjectInfo,
+' TIADeviceInfo/TIADeviceReport, TIAProgramBlockInfo/TIAProgramBlockReport,
+' TIADataBlockInfo/TIADataBlockReport,
+' TIADataBlockMemberInfo/TIADataBlockMemberReport, and the existing Tag/
+' TagRepository/TagValidator/ImportResult types) and never sees a Siemens
+' type or a Siemens exception.
 Public Class TIAProjectService
     Implements IDisposable
 
@@ -609,6 +607,373 @@ Public Class TIAProjectService
         End Try
 
     End Function
+
+    ' Enumerates every member (leaf variable) inside every Data Block in
+    ' the open project's PLC software. Reuses FindPlcSoftware() and
+    ' CollectAllBlockEntries() unchanged from Sprints 13.4/13.5, and
+    ' filters to DataBlock the same way GetDataBlocks() does - the Data
+    ' Block discovery/traversal is never duplicated here.
+    Public Function GetDataBlockMembers() As TIADataBlockMemberReport
+
+        LoggingService.Instance.LogInfo("DB member enumeration started.", "TIAProjectService")
+
+        If _tiaPortal Is Nothing Then
+
+            Dim message As String = "Cannot enumerate data block members - TIA Openness has not been initialized."
+            LoggingService.Instance.LogError(message, "TIAProjectService")
+            Throw New InvalidOperationException(message)
+
+        End If
+
+        If _currentProject Is Nothing Then
+
+            Dim message As String = "Cannot enumerate data block members - no TIA project is currently open."
+            LoggingService.Instance.LogError(message, "TIAProjectService")
+            Throw New InvalidOperationException(message)
+
+        End If
+
+        Try
+
+            Dim plcSoftware As Siemens.Engineering.SW.PlcSoftware = FindPlcSoftware()
+
+            If plcSoftware Is Nothing Then
+
+                Dim message As String = "Cannot enumerate data block members - no PLC software was found in the open project."
+                LoggingService.Instance.LogError(message, "TIAProjectService")
+                Throw New InvalidOperationException(message)
+
+            End If
+
+            Dim report As New TIADataBlockMemberReport()
+
+            For Each entry As KeyValuePair(Of Siemens.Engineering.SW.Blocks.PlcBlock, Boolean) In CollectAllBlockEntries(plcSoftware)
+
+                Dim dataBlock As Siemens.Engineering.SW.Blocks.DataBlock = TryCast(entry.Key, Siemens.Engineering.SW.Blocks.DataBlock)
+
+                If dataBlock Is Nothing Then
+                    Continue For
+                End If
+
+                report.DataBlockCount += 1
+
+                Dim dataBlockName As String = TryGetBlockName(dataBlock)
+                Dim dataBlockNumber As Integer? = TryGetBlockNumber(dataBlock)
+                Dim topLevelMembers As Siemens.Engineering.SW.Blocks.Interface.MemberComposition = TryGetInterfaceMembers(dataBlock)
+
+                If topLevelMembers IsNot Nothing Then
+                    CollectMembersFromComposition(dataBlockName, dataBlockNumber, topLevelMembers, String.Empty, report)
+                End If
+
+            Next
+
+            LoggingService.Instance.LogInfo(
+                $"DB member enumeration completed ({report.DataBlockCount} Data Block(s), {report.MemberCount} member(s)).",
+                "TIAProjectService")
+
+            Return report
+
+        Catch ex As Siemens.Engineering.EngineeringException
+
+            LoggingService.Instance.LogError($"DB member enumeration failed: {ex.Message}", "TIAProjectService")
+            Throw New InvalidOperationException($"Failed to enumerate data block members: {ex.Message}", ex)
+
+        Catch ex As Exception
+
+            LoggingService.Instance.LogError($"DB member enumeration failed: {ex.Message}", "TIAProjectService")
+            Throw New InvalidOperationException($"Failed to enumerate data block members: {ex.Message}", ex)
+
+        End Try
+
+    End Function
+
+    Private Function TryGetInterfaceMembers(dataBlock As Siemens.Engineering.SW.Blocks.DataBlock) As Siemens.Engineering.SW.Blocks.Interface.MemberComposition
+
+        Try
+            Return dataBlock.Interface.Members
+        Catch
+            Return Nothing
+        End Try
+
+    End Function
+
+    ' Recurses through one Data Block's interface members. parentPath
+    ' carries the dotted hierarchy built up so far ("Motor", then
+    ' "Motor.Status", ...) so every leaf member's MemberName preserves its
+    ' full struct path, per the sprint's example (Motor.Status.Run).
+    ' Arrays are never expanded and never recursed into, even if the
+    ' Siemens API would otherwise expose element/sub-members for them -
+    ' each declared array becomes exactly one TIADataBlockMemberInfo.
+    Private Sub CollectMembersFromComposition(dataBlockName As String,
+                                               dataBlockNumber As Integer?,
+                                               members As Siemens.Engineering.SW.Blocks.Interface.MemberComposition,
+                                               parentPath As String,
+                                               report As TIADataBlockMemberReport)
+
+        For Each member As Siemens.Engineering.SW.Blocks.Interface.Member In members
+
+            Dim memberName As String = TryGetMemberName(member)
+            Dim fullPath As String = If(String.IsNullOrEmpty(parentPath), memberName, $"{parentPath}.{memberName}")
+
+            Dim dataTypeName As String = TryGetMemberAttributeString(member, "DataTypeName")
+            Dim isArray As Boolean = IsArrayDataType(dataTypeName)
+
+            Dim nestedMembers As Siemens.Engineering.SW.Blocks.Interface.MemberComposition =
+                If(isArray, Nothing, TryGetNestedMembers(member))
+
+            If nestedMembers IsNot Nothing AndAlso nestedMembers.Count > 0 Then
+
+                ' Struct/UDT-typed member - walk its own Members
+                ' composition recursively instead of treating it as a
+                ' leaf, per "If the Siemens API exposes nested
+                ' structures, walk them recursively."
+                CollectMembersFromComposition(dataBlockName, dataBlockNumber, nestedMembers, fullPath, report)
+
+            Else
+
+                report.Members.Add(New TIADataBlockMemberInfo With {
+                    .DataBlockName = dataBlockName,
+                    .DataBlockNumber = dataBlockNumber,
+                    .MemberName = fullPath,
+                    .DataType = dataTypeName,
+                    .Offset = TryGetMemberAttributeString(member, "Offset"),
+                    .Comment = TryGetMemberAttributeString(member, "Comment"),
+                    .IsArray = isArray
+                })
+
+                report.MemberCount += 1
+
+            End If
+
+        Next
+
+    End Sub
+
+    Private Function TryGetMemberName(member As Siemens.Engineering.SW.Blocks.Interface.Member) As String
+
+        Try
+            Return member.Name
+        Catch
+            Return String.Empty
+        End Try
+
+    End Function
+
+    ' Member exposes DataTypeName/Offset/Comment (and everything else)
+    ' only through the generic attribute API - there are no typed
+    ' properties for them. A member whose attribute doesn't apply (e.g. no
+    ' Comment was ever entered) throws here, caught and turned into an
+    ' empty string so one missing attribute never fails the whole
+    ' enumeration.
+    Private Function TryGetMemberAttributeString(member As Siemens.Engineering.SW.Blocks.Interface.Member, attributeName As String) As String
+
+        Try
+
+            Dim value As Object = member.GetAttribute(attributeName)
+
+            Return If(value Is Nothing, String.Empty, value.ToString())
+
+        Catch
+
+            Return String.Empty
+
+        End Try
+
+    End Function
+
+    ' A struct/UDT-typed member exposes its own sub-members through the
+    ' generic IEngineeringObject.GetComposition("Members") call rather
+    ' than a typed property (Member itself has no public "Members"
+    ' getter - only PlcBlockInterface does). A plain scalar member has no
+    ' such composition and this throws, which is caught here and treated
+    ' as "this member is a leaf."
+    Private Function TryGetNestedMembers(member As Siemens.Engineering.SW.Blocks.Interface.Member) As Siemens.Engineering.SW.Blocks.Interface.MemberComposition
+
+        Try
+
+            Dim engineeringObject As Siemens.Engineering.IEngineeringObject = member
+            Dim composition As Siemens.Engineering.IEngineeringCompositionOrObject = engineeringObject.GetComposition("Members")
+
+            Return TryCast(composition, Siemens.Engineering.SW.Blocks.Interface.MemberComposition)
+
+        Catch
+
+            Return Nothing
+
+        End Try
+
+    End Function
+
+    ' TIA's textual DataTypeName for an array-typed member always starts
+    ' with "Array[" (e.g. "Array[0..9] of Int") - no separate boolean flag
+    ' is exposed, so this is derived from the type name already fetched
+    ' above rather than a second lookup.
+    Private Function IsArrayDataType(dataTypeName As String) As Boolean
+
+        Return Not String.IsNullOrEmpty(dataTypeName) AndAlso
+               dataTypeName.IndexOf("Array[", StringComparison.OrdinalIgnoreCase) >= 0
+
+    End Function
+
+    ' Sprint 13.7: converts Data Block members into Tag objects and adds
+    ' the valid ones to the given repository. Reuses FindPlcSoftware() and
+    ' CollectAllBlockEntries() unchanged from Sprints 13.4-13.6 for
+    ' discovery, and TagValidator.Validate(...) unchanged from
+    ' TagEditorForm/CsvTagImporter for validation - no lookup or
+    ' validation logic is duplicated here. Only members whose Siemens data
+    ' type maps onto a flat S7 address (Bool/Byte/Int/DInt/Real) are
+    ' importable; anything else (String, Array, Struct/UDT, or a member
+    ' whose Offset/Number can't be read) is skipped and recorded in
+    ' ImportResult.Errors, exactly like CsvTagImporter treats a malformed
+    ' row - one skip never aborts the whole import.
+    Public Function ImportDataBlockMembers(repository As TagRepository) As ImportResult
+
+        LoggingService.Instance.LogInfo("TIA Data Block member import started.", "TIAProjectService")
+
+        If _tiaPortal Is Nothing Then
+
+            Dim message As String = "Cannot import data block members - TIA Openness has not been initialized."
+            LoggingService.Instance.LogError(message, "TIAProjectService")
+            Throw New InvalidOperationException(message)
+
+        End If
+
+        If _currentProject Is Nothing Then
+
+            Dim message As String = "Cannot import data block members - no TIA project is currently open."
+            LoggingService.Instance.LogError(message, "TIAProjectService")
+            Throw New InvalidOperationException(message)
+
+        End If
+
+        Try
+
+            Dim plcSoftware As Siemens.Engineering.SW.PlcSoftware = FindPlcSoftware()
+
+            If plcSoftware Is Nothing Then
+
+                Dim message As String = "Cannot import data block members - no PLC software was found in the open project."
+                LoggingService.Instance.LogError(message, "TIAProjectService")
+                Throw New InvalidOperationException(message)
+
+            End If
+
+            Dim result As New ImportResult()
+
+            For Each entry As KeyValuePair(Of Siemens.Engineering.SW.Blocks.PlcBlock, Boolean) In CollectAllBlockEntries(plcSoftware)
+
+                Dim dataBlock As Siemens.Engineering.SW.Blocks.DataBlock = TryCast(entry.Key, Siemens.Engineering.SW.Blocks.DataBlock)
+
+                If dataBlock Is Nothing Then
+                    Continue For
+                End If
+
+                Dim dbName As String = TryGetBlockName(dataBlock)
+                Dim dbNumber As Integer? = TryGetBlockNumber(dataBlock)
+                Dim topLevelMembers As Siemens.Engineering.SW.Blocks.Interface.MemberComposition = TryGetInterfaceMembers(dataBlock)
+
+                If Not dbNumber.HasValue OrElse topLevelMembers Is Nothing Then
+
+                    result.SkippedCount += 1
+                    result.Errors.Add($"Data Block '{dbName}': block number or interface unavailable - skipped.")
+                    Continue For
+
+                End If
+
+                CollectImportableTags(dbNumber.Value, dbName, topLevelMembers, String.Empty, repository, result)
+
+            Next
+
+            LoggingService.Instance.LogInfo(
+                $"TIA Data Block member import completed (Imported: {result.ImportedCount}, Skipped: {result.SkippedCount}).",
+                "TIAProjectService")
+
+            Return result
+
+        Catch ex As Siemens.Engineering.EngineeringException
+
+            LoggingService.Instance.LogError($"TIA Data Block member import failed: {ex.Message}", "TIAProjectService")
+            Throw New InvalidOperationException($"Failed to import data block members: {ex.Message}", ex)
+
+        Catch ex As Exception
+
+            LoggingService.Instance.LogError($"TIA Data Block member import failed: {ex.Message}", "TIAProjectService")
+            Throw New InvalidOperationException($"Failed to import data block members: {ex.Message}", ex)
+
+        End Try
+
+    End Function
+
+    ' Same tree-walk shape as CollectMembersFromComposition (Sprint 13.6) -
+    ' struct members recurse, arrays never expand/recurse - but instead of
+    ' building a display model, each leaf becomes a candidate Tag that is
+    ' validated and, if valid, added to the repository immediately.
+    Private Sub CollectImportableTags(dbNumber As Integer,
+                                       dataBlockName As String,
+                                       members As Siemens.Engineering.SW.Blocks.Interface.MemberComposition,
+                                       parentPath As String,
+                                       repository As TagRepository,
+                                       result As ImportResult)
+
+        For Each member As Siemens.Engineering.SW.Blocks.Interface.Member In members
+
+            Dim memberName As String = TryGetMemberName(member)
+            Dim fullPath As String = If(String.IsNullOrEmpty(parentPath), memberName, $"{parentPath}.{memberName}")
+
+            Dim dataTypeName As String = TryGetMemberAttributeString(member, "DataTypeName")
+            Dim isArray As Boolean = IsArrayDataType(dataTypeName)
+
+            Dim nestedMembers As Siemens.Engineering.SW.Blocks.Interface.MemberComposition =
+                If(isArray, Nothing, TryGetNestedMembers(member))
+
+            If nestedMembers IsNot Nothing AndAlso nestedMembers.Count > 0 Then
+
+                CollectImportableTags(dbNumber, dataBlockName, nestedMembers, fullPath, repository, result)
+
+            Else
+
+                Dim address As String = Nothing
+                Dim mappedDataType As String = Nothing
+
+                If isArray OrElse Not S7AddressBuilder.TryBuildAddress(dbNumber, TryGetMemberAttributeString(member, "Offset"), dataTypeName, address, mappedDataType) Then
+
+                    result.SkippedCount += 1
+                    result.Errors.Add($"{dataBlockName}.{fullPath}: data type '{dataTypeName}' has no simple S7 address - skipped.")
+                    Continue For
+
+                End If
+
+                Dim tag As New Tag With {
+                    .Name = S7AddressBuilder.BuildTagName(dataBlockName, fullPath),
+                    .Address = address,
+                    .DataType = mappedDataType,
+                    .Group = dataBlockName,
+                    .Description = TryGetMemberAttributeString(member, "Comment"),
+                    .Enabled = True
+                }
+
+                ' Same validation call TagEditorForm/CsvTagImporter use -
+                ' editingId:=Nothing because every imported member is
+                ' always a new tag, never an edit.
+                Dim validation As ValidationResult = TagValidator.Validate(tag, repository, editingId:=Nothing)
+
+                If validation.IsValid Then
+
+                    repository.Add(tag)
+                    result.ImportedCount += 1
+
+                Else
+
+                    result.SkippedCount += 1
+                    result.Errors.Add($"{dataBlockName}.{fullPath}: {validation.ErrorMessage}")
+
+                End If
+
+            End If
+
+        Next
+
+    End Sub
 
     ' Locates PLC software via the official SoftwareContainer service
     ' rather than any hardcoded DeviceItem index/position - walks every
