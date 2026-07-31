@@ -91,6 +91,7 @@ Partial Class Form1
         colHistoryNewValue = New DataGridViewTextBoxColumn()
         pnlMenu = New Panel()
         btnSettings = New Label()
+        btnTagManager = New Label()
         btnLogs = New Label()
         btnAlarms = New Label()
         btnDiagnostics = New Label()
@@ -733,6 +734,7 @@ Partial Class Form1
         ' 
         pnlMenu.BackColor = SystemColors.ControlDarkDark
         pnlMenu.Controls.Add(btnSettings)
+        pnlMenu.Controls.Add(btnTagManager)
         pnlMenu.Controls.Add(btnLogs)
         pnlMenu.Controls.Add(btnAlarms)
         pnlMenu.Controls.Add(btnDiagnostics)
@@ -753,13 +755,28 @@ Partial Class Form1
         btnSettings.FlatStyle = FlatStyle.Flat
         btnSettings.Font = New Font("Segoe UI", 10.0F)
         btnSettings.ForeColor = Color.White
-        btnSettings.Location = New Point(0, 290)
+        btnSettings.Location = New Point(0, 340)
         btnSettings.Name = "btnSettings"
         btnSettings.Padding = New Padding(20, 10, 0, 0)
         btnSettings.Size = New Size(240, 50)
-        btnSettings.TabIndex = 6
+        btnSettings.TabIndex = 7
         btnSettings.Text = "⚙  Settings"
-        ' 
+        '
+        ' btnTagManager
+        '
+        btnTagManager.BackColor = Color.DimGray
+        btnTagManager.Cursor = Cursors.Hand
+        btnTagManager.Dock = DockStyle.Top
+        btnTagManager.FlatStyle = FlatStyle.Flat
+        btnTagManager.Font = New Font("Segoe UI", 10.0F)
+        btnTagManager.ForeColor = Color.White
+        btnTagManager.Location = New Point(0, 290)
+        btnTagManager.Name = "btnTagManager"
+        btnTagManager.Padding = New Padding(20, 10, 0, 0)
+        btnTagManager.Size = New Size(240, 50)
+        btnTagManager.TabIndex = 6
+        btnTagManager.Text = "🏷  Tag Manager"
+        '
         ' btnLogs
         ' 
         btnLogs.BackColor = Color.DimGray
@@ -964,6 +981,7 @@ Partial Class Form1
     Friend WithEvents btnDiagnostics As Label
     Friend WithEvents btnPLCMonitor As Label
     Friend WithEvents btnSettings As Label
+    Friend WithEvents btnTagManager As Label
     Friend WithEvents btnLogs As Label
     Friend WithEvents btnAlarms As Label
 

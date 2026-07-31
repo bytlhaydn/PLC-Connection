@@ -22,6 +22,9 @@
     <Reference Include="peksSiemens">
       <HintPath>..\..\..\..\Desktop\peksSiemens.dll</HintPath>
     </Reference>
+    <Reference Include="Siemens.Engineering">
+      <HintPath>C:\Program Files\Siemens\Automation\Portal V18\PublicAPI\V18\Siemens.Engineering.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>

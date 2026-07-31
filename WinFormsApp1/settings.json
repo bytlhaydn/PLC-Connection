@@ -3,5 +3,15 @@
   "Rack": 0,
   "Slot": 1,
   "CpuType": "S71200",
-  "PollingInterval": 1000
+  "PollingInterval": 1000,
+  "CommunicationTimeoutMs": 3000,
+  "AutoConnectOnStartup": false,
+  "ReconnectAutomatically": false,
+  "PingBeforeConnecting": true,
+  "MaxReconnectAttempts": 3,
+  "ReconnectDelaySeconds": 5,
+  "EnableKeepAlive": true,
+  "MaxLogEntries": 1000,
+  "MaxAlarmHistory": 500,
+  "ConfirmBeforeDisconnect": true
 }

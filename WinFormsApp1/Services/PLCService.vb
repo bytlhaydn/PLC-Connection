@@ -1,5 +1,6 @@
 ﻿Imports S7.Net
 Imports S7.Net.Types
+Imports System.Diagnostics
 Imports System.Net.NetworkInformation
 Public Class PLCService
 
@@ -23,6 +24,21 @@ Public Class PLCService
         End Get
     End Property
 
+    ' Single source of truth for turning PLCSettings.CpuType (the string
+    ' stored in settings.json, e.g. "S71200"/"S71500") into the S7.Net enum,
+    ' so every real connection path (manual Connect, Auto Connect, Automatic
+    ' Reconnect, Test Connection) agrees on the same mapping instead of each
+    ' one hardcoding CpuType.S71200.
+    Public Shared Function ParseCpuType(cpuTypeString As String) As CpuType
+
+        If String.Equals(cpuTypeString, "S71500", StringComparison.OrdinalIgnoreCase) Then
+            Return CpuType.S71500
+        End If
+
+        Return CpuType.S71200
+
+    End Function
+
     Public Sub New()
 
         AddHandler alarmService.AlarmRaised,
@@ -40,11 +56,52 @@ Public Class PLCService
 
     Private _plc As Plc
 
+    ' S7.Net's Plc is not documented as safe for concurrent Read/Write/Open/
+    ' Close calls. Polling runs on a background thread while manual Connect/
+    ' Read/Write button clicks run on the UI thread, so without this lock
+    ' two calls could interleave on the same TCP connection, desync the S7
+    ' protocol, and leave one side blocked waiting for a response that
+    ' never comes - which, if that side is the UI thread, is an indefinite
+    ' UI freeze.
+    Private ReadOnly _plcLock As New Object()
+
     Private _initialScanCompleted As Boolean = False
     Private firstReadCompleted As Boolean = False
     Private ReadOnly _pingTimer As New System.Windows.Forms.Timer()
+    Private _keepAliveEnabled As Boolean = True
 
     Private _plcIp As String
+    Private _cpuType As CpuType
+    Private _lastLatencyMs As Long?
+
+    ' Network quality statistics. Populated exclusively from the two
+    ' measurement points that already existed (_pingTimer's ICMP ping, and
+    ' the read-cycle Stopwatch in ReadAllTags) - no new timer, no new PLC
+    ' or network call is introduced anywhere below. Reset once per
+    ' successful Connect() so the numbers reflect the current session.
+    Private _pingSuccessCount As Integer
+    Private _pingFailureCount As Integer
+    Private _pingSumMs As Long
+    Private _pingMinMs As Long?
+    Private _pingMaxMs As Long?
+    Private _lastPingMs As Long?
+
+    Private _latencySuccessCount As Integer
+    Private _latencySumMs As Long
+    Private _latencyMinMs As Long?
+    Private _latencyMaxMs As Long?
+
+    ' Caller-agnostic connection-attempt accounting: every single call to
+    ' Connect(), from any caller, increments exactly one of these two -
+    ' guaranteed accurate (unlike inferring outcomes from events after the
+    ' fact) because it's updated at the one place that actually knows the
+    ' result. Which *kind* of attempt it was (manual/auto-start/reconnect)
+    ' is recorded via LastConnectReason for whoever handles the Connected
+    ' event to categorize (DiagnosticsControl, in Sprint 10.4).
+    Private _totalConnectionAttempts As Integer
+    Private _successfulConnectionCount As Integer
+    Private _failedConnectionCount As Integer
+    Private _lastConnectReason As ConnectReason = ConnectReason.Manual
 
     Public ReadOnly Property IsConnected As Boolean
 
@@ -55,23 +112,212 @@ Public Class PLCService
         End Get
     End Property
 
+    ' Display-only. Lets the Diagnostics status indicator show what it's
+    ' actually connected to without duplicating this state anywhere else.
+    Public ReadOnly Property IpAddress As String
+        Get
+            Return _plcIp
+        End Get
+    End Property
+
+    Public ReadOnly Property CpuTypeDisplay As String
+        Get
+            Return If(_cpuType = CpuType.S71500, "S7-1500", "S7-1200")
+        End Get
+    End Property
+
+    ' The rest of these are display-only too, all reading straight from the
+    ' live S7.Net Plc object (or the flags already used to configure it) so
+    ' there's exactly one source of truth - nothing here is stored twice.
+    Public ReadOnly Property Rack As Integer?
+        Get
+            Return If(_plc IsNot Nothing, CType(_plc.Rack, Integer?), Nothing)
+        End Get
+    End Property
+
+    Public ReadOnly Property Slot As Integer?
+        Get
+            Return If(_plc IsNot Nothing, CType(_plc.Slot, Integer?), Nothing)
+        End Get
+    End Property
+
+    Public ReadOnly Property ReadTimeoutMs As Integer?
+        Get
+            Return If(_plc IsNot Nothing, CType(_plc.ReadTimeout, Integer?), Nothing)
+        End Get
+    End Property
+
+    Public ReadOnly Property WriteTimeoutMs As Integer?
+        Get
+            Return If(_plc IsNot Nothing, CType(_plc.WriteTimeout, Integer?), Nothing)
+        End Get
+    End Property
+
+    Public ReadOnly Property KeepAliveEnabled As Boolean
+        Get
+            Return _keepAliveEnabled
+        End Get
+    End Property
+
+    ' Measured by timing the existing ReadAllTags cycle (see below) - not a
+    ' separate probe, so this adds no new PLC communication.
+    Public ReadOnly Property LastCommunicationLatencyMs As Long?
+        Get
+            Return _lastLatencyMs
+        End Get
+    End Property
+
+    Public ReadOnly Property AverageLatencyMs As Double?
+        Get
+            Return If(_latencySuccessCount > 0,
+                      CType(Math.Round(_latencySumMs / CDbl(_latencySuccessCount), 1), Double?),
+                      Nothing)
+        End Get
+    End Property
+
+    Public ReadOnly Property MinLatencyMs As Long?
+        Get
+            Return _latencyMinMs
+        End Get
+    End Property
+
+    Public ReadOnly Property MaxLatencyMs As Long?
+        Get
+            Return _latencyMaxMs
+        End Get
+    End Property
+
+    ' Numeric counterpart to the PingUpdated event (which only carries a
+    ' pre-formatted display string) - same measurement, just also kept as a
+    ' number so quality thresholds and statistics can use it.
+    Public ReadOnly Property LastPingMs As Long?
+        Get
+            Return _lastPingMs
+        End Get
+    End Property
+
+    Public ReadOnly Property AveragePingMs As Double?
+        Get
+            Return If(_pingSuccessCount > 0,
+                      CType(Math.Round(_pingSumMs / CDbl(_pingSuccessCount), 1), Double?),
+                      Nothing)
+        End Get
+    End Property
+
+    Public ReadOnly Property MinPingMs As Long?
+        Get
+            Return _pingMinMs
+        End Get
+    End Property
+
+    Public ReadOnly Property MaxPingMs As Long?
+        Get
+            Return _pingMaxMs
+        End Get
+    End Property
+
+    Public ReadOnly Property PingSuccessCount As Integer
+        Get
+            Return _pingSuccessCount
+        End Get
+    End Property
+
+    Public ReadOnly Property PingFailureCount As Integer
+        Get
+            Return _pingFailureCount
+        End Get
+    End Property
+
+    ' failures / (successes + failures) * 100, i.e. the fraction of Keep
+    ' Alive pings in this session that did not get a reply.
+    Public ReadOnly Property PacketLossPercent As Double
+        Get
+            Dim total As Integer = _pingSuccessCount + _pingFailureCount
+
+            If total = 0 Then
+                Return 0
+            End If
+
+            Return Math.Round((_pingFailureCount / CDbl(total)) * 100.0, 1)
+
+        End Get
+    End Property
+
+    Public ReadOnly Property TotalConnectionAttempts As Integer
+        Get
+            Return _totalConnectionAttempts
+        End Get
+    End Property
+
+    Public ReadOnly Property SuccessfulConnectionCount As Integer
+        Get
+            Return _successfulConnectionCount
+        End Get
+    End Property
+
+    Public ReadOnly Property FailedConnectionCount As Integer
+        Get
+            Return _failedConnectionCount
+        End Get
+    End Property
+
+    ' Which kind of attempt the most recent Connect() call was - read by
+    ' whoever handles the Connected event to attribute the success to the
+    ' right counter (Manual / Automatic Startup / Automatic Reconnect).
+    Public ReadOnly Property LastConnectReason As ConnectReason
+        Get
+            Return _lastConnectReason
+        End Get
+    End Property
+
     Public Function Connect(cpu As CpuType,
                                 ip As String,
                                 rack As Integer,
-                                slot As Integer) As Boolean
+                                slot As Integer,
+                                Optional timeoutMs As Integer = 5000,
+                                Optional enableKeepAlive As Boolean = True,
+                                Optional reason As ConnectReason = ConnectReason.Manual) As Boolean
+
+        _totalConnectionAttempts += 1
+        _lastConnectReason = reason
 
         Try
 
             _plc = New Plc(cpu, ip, rack, slot)
+            _plc.ReadTimeout = timeoutMs
+            _plc.WriteTimeout = timeoutMs
             _plcIp = ip
+            _cpuType = cpu
+            _keepAliveEnabled = enableKeepAlive
 
-            _plc.Open()
+            SyncLock _plcLock
+                _plc.Open()
+            End SyncLock
 
             If _plc.IsConnected Then
 
-                _pingTimer.Start()
+                _successfulConnectionCount += 1
+
+                ResetNetworkStatistics()
+
+                If _keepAliveEnabled Then
+                    _pingTimer.Start()
+                End If
 
                 RaiseEvent Connected()
+
+            Else
+
+                _failedConnectionCount += 1
+
+                ' Open() returned without throwing, but the PLC never
+                ' actually reported a connected state - this is just as
+                ' real a connection failure as the exception case below,
+                ' so it's reported the same way: raise ErrorOccurred and
+                ' let the existing PlcService_ErrorOccurred handler forward
+                ' it to RecordCommunicationError. No separate counter is
+                ' introduced here.
+                RaiseEvent ErrorOccurred("PLC connection failed: Open() completed without an exception, but the PLC did not report a connected state.")
 
             End If
 
@@ -80,10 +326,15 @@ Public Class PLCService
 
         Catch ex As Exception
 
+            ' No MessageBox here: Connect() can now be invoked from a
+            ' background thread (e.g. the Settings page's Test Connection),
+            ' and a modal dialog from a non-UI thread is exactly the
+            ' pattern that was previously found to stack unowned dialogs
+            ' and freeze the app. Callers get the failure via the False
+            ' return value and via ErrorOccurred (already logged by Form1).
+            _failedConnectionCount += 1
+
             RaiseEvent ErrorOccurred(ex.Message)
-
-
-            MessageBox.Show(ex.ToString())
 
             _plc = Nothing
 
@@ -92,6 +343,23 @@ Public Class PLCService
         End Try
 
     End Function
+
+    Private Sub ResetNetworkStatistics()
+
+        _pingSuccessCount = 0
+        _pingFailureCount = 0
+        _pingSumMs = 0
+        _pingMinMs = Nothing
+        _pingMaxMs = Nothing
+        _lastPingMs = Nothing
+
+        _latencySuccessCount = 0
+        _latencySumMs = 0
+        _latencyMinMs = Nothing
+        _latencyMaxMs = Nothing
+        _lastLatencyMs = Nothing
+
+    End Sub
 
     Public Sub Disconnect()
 
@@ -105,7 +373,9 @@ Public Class PLCService
 
                 _pingTimer.Stop()
 
-                _plc.Close()
+                SyncLock _plcLock
+                    _plc.Close()
+                End SyncLock
 
                 RaiseEvent Disconnected()
 
@@ -133,7 +403,9 @@ Public Class PLCService
 
         EnsureConnected()
 
-        Return CType(_plc.Read(address), Short)
+        SyncLock _plcLock
+            Return CType(_plc.Read(address), Short)
+        End SyncLock
 
     End Function
 
@@ -141,7 +413,9 @@ Public Class PLCService
 
         EnsureConnected()
 
-        Return CType(_plc.Read(address), Boolean)
+        SyncLock _plcLock
+            Return CType(_plc.Read(address), Boolean)
+        End SyncLock
 
     End Function
 
@@ -151,14 +425,16 @@ Public Class PLCService
 
         EnsureConnected()
 
-        Return CType(
-                _plc.Read(
-                    DataType.DataBlock,
-                    db,
-                    startByte,
-                    VarType.String,
-                    length),
-                String)
+        SyncLock _plcLock
+            Return CType(
+                    _plc.Read(
+                        DataType.DataBlock,
+                        db,
+                        startByte,
+                        VarType.String,
+                        length),
+                    String)
+        End SyncLock
 
     End Function
 
@@ -257,7 +533,9 @@ Public Class PLCService
 
         EnsureConnected()
 
-        _plc.Write(address, value)
+        SyncLock _plcLock
+            _plc.Write(address, value)
+        End SyncLock
 
     End Sub
 
@@ -265,7 +543,9 @@ Public Class PLCService
 
         EnsureConnected()
 
-        _plc.Write(address, value)
+        SyncLock _plcLock
+            _plc.Write(address, value)
+        End SyncLock
 
     End Sub
 
@@ -285,12 +565,18 @@ Public Class PLCService
                 .Value = value
             }
 
-        _plc.Write(data)
+        SyncLock _plcLock
+            _plc.Write(data)
+        End SyncLock
 
     End Sub
 
 
     Public Sub ReadAllTags(tags As IEnumerable(Of PLCTag))
+
+        ' Timing the existing read loop - not an extra PLC call - is how
+        ' LastCommunicationLatencyMs is measured.
+        Dim stopwatch As Stopwatch = Stopwatch.StartNew()
 
         For Each tag As PLCTag In tags
 
@@ -324,15 +610,24 @@ Public Class PLCService
 
         Next
 
+        stopwatch.Stop()
+
+        Dim elapsedMs As Long = stopwatch.ElapsedMilliseconds
+        _lastLatencyMs = elapsedMs
+        _latencySuccessCount += 1
+        _latencySumMs += elapsedMs
+        _latencyMinMs = If(_latencyMinMs.HasValue, Math.Min(_latencyMinMs.Value, elapsedMs), elapsedMs)
+        _latencyMaxMs = If(_latencyMaxMs.HasValue, Math.Max(_latencyMaxMs.Value, elapsedMs), elapsedMs)
+
         If Not firstReadCompleted Then
 
             firstReadCompleted = True
 
-        Else
-
-            alarmService.CheckForAlarms(tags)
-
         End If
+
+        ' Alarm evaluation is the caller's responsibility (ExecuteAlarmTask),
+        ' so CheckForAlarms runs exactly once per read cycle instead of once
+        ' here plus once more in the caller.
 
         RaiseEvent ReadCompleted()
     End Sub
@@ -359,8 +654,16 @@ Public Class PLCService
 
     End Sub
 
-    Private Sub PingTimer_Tick(sender As Object,
+    Private Async Sub PingTimer_Tick(sender As Object,
                            e As EventArgs)
+
+        ' System.Windows.Forms.Timer.Tick always fires on the UI thread.
+        ' Ping.Send() is a blocking network call with up to a 1000ms
+        ' timeout, so calling it here used to stall the entire UI (menu,
+        ' page switching, everything) for up to a full second, every
+        ' second, whenever the PLC/network was slow to answer ICMP.
+        ' SendPingAsync lets the UI thread keep pumping messages while
+        ' the ping is in flight.
 
         Try
 
@@ -368,14 +671,16 @@ Public Class PLCService
 
             Using ping As New Ping()
 
-                Dim reply As PingReply = ping.Send(_plcIp, 1000)
+                Dim reply As PingReply = Await ping.SendPingAsync(_plcIp, 1000)
 
                 If reply.Status = IPStatus.Success Then
 
+                    RecordPingSuccess(reply.RoundtripTime)
                     RaiseEvent PingUpdated($"{reply.RoundtripTime} ms")
 
                 Else
 
+                    RecordPingFailure()
                     RaiseEvent PingUpdated(reply.Status.ToString())
 
                 End If
@@ -384,9 +689,27 @@ Public Class PLCService
 
         Catch
 
+            RecordPingFailure()
             RaiseEvent PingUpdated("--")
 
         End Try
+
+    End Sub
+
+    Private Sub RecordPingSuccess(roundtripMs As Long)
+
+        _pingSuccessCount += 1
+        _pingSumMs += roundtripMs
+        _lastPingMs = roundtripMs
+        _pingMinMs = If(_pingMinMs.HasValue, Math.Min(_pingMinMs.Value, roundtripMs), roundtripMs)
+        _pingMaxMs = If(_pingMaxMs.HasValue, Math.Max(_pingMaxMs.Value, roundtripMs), roundtripMs)
+
+    End Sub
+
+    Private Sub RecordPingFailure()
+
+        _pingFailureCount += 1
+        _lastPingMs = Nothing
 
     End Sub
 

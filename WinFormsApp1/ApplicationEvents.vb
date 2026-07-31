@@ -29,7 +29,7 @@ Namespace My
     e As UnhandledExceptionEventArgs) _
     Handles Me.UnhandledException
 
-            LoggingService.Instance.LogException(e.Exception)
+            LoggingService.Instance.LogException(e.Exception, "Application")
 
             MessageBox.Show(
         e.Exception.Message,

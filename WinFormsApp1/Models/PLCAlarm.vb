@@ -12,4 +12,8 @@
 
     Public Property Severity As AlarmSeverity
 
+    Public Property Status As AlarmStatus = AlarmStatus.Active
+
+    Public Property ClearedTime As DateTime?
+
 End Class

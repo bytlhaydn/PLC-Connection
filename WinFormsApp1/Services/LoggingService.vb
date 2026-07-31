@@ -8,11 +8,12 @@ Public Class LoggingService
     End Sub
     Public Event LogGenerated(entry As LogEntry)
 
-    Private Sub WriteLog(level As LogLevel, message As String)
+    Private Sub WriteLog(level As LogLevel, message As String, source As String)
 
         Dim log As New LogEntry With {
     .Time = DateTime.Now,
     .Severity = level,
+    .Source = source,
     .Message = message
 }
         WriteToFile(log)
@@ -20,20 +21,20 @@ Public Class LoggingService
 
     End Sub
 
-    Public Sub LogInfo(message As String)
-        WriteLog(LogLevel.Info, message)
+    Public Sub LogInfo(message As String, Optional source As String = "System")
+        WriteLog(LogLevel.Info, message, source)
     End Sub
 
-    Public Sub LogWarning(message As String)
-        WriteLog(LogLevel.Warning, message)
+    Public Sub LogWarning(message As String, Optional source As String = "System")
+        WriteLog(LogLevel.Warning, message, source)
     End Sub
 
-    Public Sub LogError(message As String)
-        WriteLog(LogLevel.Error, message)
+    Public Sub LogError(message As String, Optional source As String = "System")
+        WriteLog(LogLevel.Error, message, source)
     End Sub
 
-    Public Sub LogDebug(message As String)
-        WriteLog(LogLevel.Debug, message)
+    Public Sub LogDebug(message As String, Optional source As String = "System")
+        WriteLog(LogLevel.Debug, message, source)
     End Sub
 
     Private Sub WriteToFile(log As LogEntry)
@@ -54,7 +55,7 @@ Public Class LoggingService
                 Path.Combine(logFolder, fileName)
 
             Dim line As String =
-                $"{log.Time:yyyy-MM-dd HH:mm:ss.fff} [{log.Severity}] {log.Message}"
+                $"{log.Time:yyyy-MM-dd HH:mm:ss.fff} [{log.Severity}] ({log.Source}) {log.Message}"
 
             File.AppendAllText(
                 filePath,
@@ -104,7 +105,7 @@ Public Class LoggingService
 
     End Sub
 
-    Public Sub LogException(ex As Exception)
+    Public Sub LogException(ex As Exception, Optional source As String = "System")
 
         Dim sb As New StringBuilder()
 
@@ -117,7 +118,7 @@ Public Class LoggingService
         sb.AppendLine(ex.StackTrace)
         sb.AppendLine("================================")
 
-        LogError(sb.ToString())
+        LogError(sb.ToString(), source)
 
     End Sub
 

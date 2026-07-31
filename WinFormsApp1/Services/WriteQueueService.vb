@@ -7,14 +7,18 @@ Public Class WriteQueueService
 
     Public ReadOnly Property Count As Integer
         Get
-            Return queue.Count
+            SyncLock queueLock
+                Return queue.Count
+            End SyncLock
         End Get
     End Property
 
     Public ReadOnly Property HasItems As Boolean
 
         Get
-            Return queue.Count > 0
+            SyncLock queueLock
+                Return queue.Count > 0
+            End SyncLock
         End Get
 
     End Property
@@ -23,17 +27,27 @@ Public Class WriteQueueService
 
     Public Sub Enqueue(request As WriteRequest)
 
-        queue.Enqueue(request)
+        ' Enqueue runs on the UI thread (a button click); Dequeue runs on
+        ' the polling background thread. Queue(Of T) is not thread-safe
+        ' for concurrent access, so every touch goes through queueLock -
+        ' the field already existed but previously only Clear() used it.
+        SyncLock queueLock
+            queue.Enqueue(request)
+        End SyncLock
 
     End Sub
 
     Public Function Dequeue() As WriteRequest
 
-        If queue.Count = 0 Then
-            Return Nothing
-        End If
+        SyncLock queueLock
 
-        Return queue.Dequeue()
+            If queue.Count = 0 Then
+                Return Nothing
+            End If
+
+            Return queue.Dequeue()
+
+        End SyncLock
 
     End Function
 

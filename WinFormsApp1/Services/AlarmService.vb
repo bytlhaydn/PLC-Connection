@@ -7,15 +7,25 @@ Public Class AlarmService
 
     Private ReadOnly activeAlarms As New Dictionary(Of String, PLCAlarm)
 
+    ' CheckForAlarms can be invoked from more than one thread at the same
+    ' time (background polling cycle vs. a manual Read/Write triggered from
+    ' the UI), and activeAlarms is a plain Dictionary, so every access to it
+    ' must be serialized to avoid corrupting alarm state or losing a Clear.
+    Private ReadOnly activeAlarmsLock As New Object()
+
     Public ReadOnly Property CurrentAlarms As IReadOnlyCollection(Of PLCAlarm)
         Get
-            Return activeAlarms.Values
+            SyncLock activeAlarmsLock
+                Return New List(Of PLCAlarm)(activeAlarms.Values)
+            End SyncLock
         End Get
     End Property
 
     Public ReadOnly Property ActiveAlarmCount As Integer
         Get
-            Return activeAlarms.Count
+            SyncLock activeAlarmsLock
+                Return activeAlarms.Count
+            End SyncLock
         End Get
     End Property
 
@@ -71,20 +81,28 @@ Public Class AlarmService
             .OldValue = tag.PreviousValue,
             .NewValue = tag.Value,
             .Time = DateTime.Now,
-            .Severity = DetermineSeverity(tag)
+            .Severity = DetermineSeverity(tag),
+            .Status = AlarmStatus.Active,
+            .ClearedTime = Nothing
         }
 
     End Function
 
     Private Sub RaiseAlarm(tag As PLCTag)
 
-        If activeAlarms.ContainsKey(tag.Name) Then
-            Return
-        End If
+        Dim alarm As PLCAlarm = Nothing
 
-        Dim alarm As PLCAlarm = CreateAlarm(tag)
+        SyncLock activeAlarmsLock
 
-        activeAlarms.Add(tag.Name, alarm)
+            If activeAlarms.ContainsKey(tag.Name) Then
+                Return
+            End If
+
+            alarm = CreateAlarm(tag)
+
+            activeAlarms.Add(tag.Name, alarm)
+
+        End SyncLock
 
         OnAlarmRaised(alarm)
 
@@ -92,13 +110,22 @@ Public Class AlarmService
 
     Private Sub ClearAlarm(tag As PLCTag)
 
-        If Not activeAlarms.ContainsKey(tag.Name) Then
-            Return
-        End If
+        Dim alarm As PLCAlarm = Nothing
 
-        Dim alarm As PLCAlarm = activeAlarms(tag.Name)
+        SyncLock activeAlarmsLock
 
-        activeAlarms.Remove(tag.Name)
+            If Not activeAlarms.ContainsKey(tag.Name) Then
+                Return
+            End If
+
+            alarm = activeAlarms(tag.Name)
+
+            activeAlarms.Remove(tag.Name)
+
+        End SyncLock
+
+        alarm.Status = AlarmStatus.Cleared
+        alarm.ClearedTime = DateTime.Now
 
         OnAlarmCleared(alarm)
 

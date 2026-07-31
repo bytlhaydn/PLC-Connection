@@ -2,11 +2,20 @@
 
 Public Class PLCMonitorControl
 
+    ' PLCMonitorControl deliberately has no reference to DiagnosticsControl
+    ' (see Form1.PlcService_ErrorOccurred for the same reasoning applied to
+    ' PLCService's own events). This event is the same kind of bridge, just
+    ' for this page's own independent Read button/pipeline: Form1 subscribes
+    ' to it and forwards the exception to DiagnosticsControl.RecordCommunicationError.
+    Public Event ReadFailed(ex As Exception)
+
     Private ReadOnly _plcService As PLCService
     Private ReadOnly _writeQueueService As WriteQueueService
     Private ReadOnly _loggingService As LoggingService
     Private ReadOnly _settingsService As SettingsService
     Private ReadOnly _pollingService As PollingService
+
+    Private _connectionLost As Boolean = False
 
     Public Sub New(
     plcService As PLCService,
@@ -112,11 +121,25 @@ Public Class PLCMonitorControl
             ExecuteAlarmTask()
             ExecuteUiUpdateTask()
 
+            If _connectionLost Then
+
+                _loggingService.LogInfo("Connection restored.", "PLCService")
+                _connectionLost = False
+
+            End If
+
         Catch ex As Exception
 
-            _loggingService.LogException(ex)
+            If Not _connectionLost Then
+
+                _loggingService.LogError($"Connection lost: {ex.Message}", "PLCService")
+                _connectionLost = True
+
+            End If
 
             MessageBox.Show("Read Error : " & ex.Message)
+
+            RaiseEvent ReadFailed(ex)
 
         End Try
 
@@ -250,7 +273,7 @@ Public Class PLCMonitorControl
 
         Catch ex As Exception
 
-            _loggingService.LogException(ex)
+            _loggingService.LogException(ex, "PLCService")
 
             MessageBox.Show("Write Error : " & ex.Message)
 
@@ -287,7 +310,7 @@ Public Class PLCMonitorControl
         _pollingService.RequestImmediatePoll()
 
         _loggingService.LogInfo(
-            $"WRITE QUEUED : {tag.Name} = {value}")
+            $"Write queued : {tag.Name} = {value}", "WriteQueueService")
 
     End Sub
 
@@ -355,14 +378,17 @@ Public Class PLCMonitorControl
         Dim rack As Integer = Integer.Parse(txtRack.Text)
         Dim slot As Integer = Integer.Parse(txtSlot.Text)
 
-        Dim cpu As CpuType = CpuType.S71200
+        Dim currentSettings As PLCSettings = _settingsService.Load()
+        Dim cpu As CpuType = PLCService.ParseCpuType(currentSettings.CpuType)
 
         Dim connected As Boolean =
         _plcService.Connect(
             cpu,
             txtIP.Text.Trim(),
             rack,
-            slot)
+            slot,
+            currentSettings.CommunicationTimeoutMs,
+            currentSettings.EnableKeepAlive)
 
         If connected Then
 
@@ -376,7 +402,7 @@ Public Class PLCMonitorControl
 
             UpdateConnectionButtons(False)
 
-            _loggingService.LogError("PLC Connection Failed")
+            _loggingService.LogError("PLC connection failed.", "PLCService")
 
             MessageBox.Show("PLC connection failed.")
 
@@ -474,6 +500,7 @@ Public Class PLCMonitorControl
 }
 
         _settingsService.Save(settings)
+        _loggingService.LogInfo("Settings changed.", "SettingsService")
 
         ConnectToPLC()
 
@@ -486,6 +513,21 @@ Public Class PLCMonitorControl
 
             If _plcService.IsConnected Then
 
+                If _settingsService.Load().ConfirmBeforeDisconnect Then
+
+                    Dim confirm As DialogResult = MessageBox.Show(
+                        "Disconnect from the PLC?",
+                        "Confirm Disconnect",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question)
+
+                    If confirm = DialogResult.No Then
+                        Return
+                    End If
+
+                End If
+
+                _pollingService.Stop()
                 _plcService.Disconnect()
 
             End If
@@ -498,7 +540,7 @@ Public Class PLCMonitorControl
 
         Catch ex As Exception
 
-            _loggingService.LogException(ex)
+            _loggingService.LogException(ex, "PLCService")
             MessageBox.Show(ex.Message)
 
         End Try

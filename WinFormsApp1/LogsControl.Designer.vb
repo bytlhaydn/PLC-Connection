@@ -22,24 +22,60 @@ Partial Class LogsControl
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        grpLogs = New ListBox()
+        dgvLogs = New DataGridView()
+        colLogTime = New DataGridViewTextBoxColumn()
+        colLogLevel = New DataGridViewTextBoxColumn()
+        colLogSource = New DataGridViewTextBoxColumn()
+        colLogMessage = New DataGridViewTextBoxColumn()
         grpTagHistory = New DataGridView()
         colHistoryTime = New DataGridViewTextBoxColumn()
         colHistoryTag = New DataGridViewTextBoxColumn()
         colHistoryOldValue = New DataGridViewTextBoxColumn()
         colHistoryNewValue = New DataGridViewTextBoxColumn()
+        CType(dgvLogs, ComponentModel.ISupportInitialize).BeginInit()
         CType(grpTagHistory, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
-        ' 
-        ' grpLogs
-        ' 
-        grpLogs.FormattingEnabled = True
-        grpLogs.HorizontalScrollbar = True
-        grpLogs.Location = New Point(227, 102)
-        grpLogs.Name = "grpLogs"
-        grpLogs.Size = New Size(345, 424)
-        grpLogs.TabIndex = 14
-        ' 
+        '
+        ' dgvLogs
+        '
+        dgvLogs.AllowUserToAddRows = False
+        dgvLogs.AllowUserToDeleteRows = False
+        dgvLogs.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvLogs.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvLogs.Columns.AddRange(New DataGridViewColumn() {colLogTime, colLogLevel, colLogSource, colLogMessage})
+        dgvLogs.Location = New Point(20, 20)
+        dgvLogs.MultiSelect = False
+        dgvLogs.Name = "dgvLogs"
+        dgvLogs.ReadOnly = True
+        dgvLogs.RowHeadersVisible = False
+        dgvLogs.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+        dgvLogs.Size = New Size(540, 700)
+        dgvLogs.TabIndex = 14
+        '
+        ' colLogTime
+        '
+        colLogTime.HeaderText = "Time"
+        colLogTime.Name = "colLogTime"
+        colLogTime.ReadOnly = True
+        '
+        ' colLogLevel
+        '
+        colLogLevel.HeaderText = "Level"
+        colLogLevel.Name = "colLogLevel"
+        colLogLevel.ReadOnly = True
+        '
+        ' colLogSource
+        '
+        colLogSource.HeaderText = "Source"
+        colLogSource.Name = "colLogSource"
+        colLogSource.ReadOnly = True
+        '
+        ' colLogMessage
+        '
+        colLogMessage.HeaderText = "Message"
+        colLogMessage.Name = "colLogMessage"
+        colLogMessage.ReadOnly = True
+        '
         ' grpTagHistory
         ' 
         grpTagHistory.AllowUserToAddRows = False
@@ -76,14 +112,19 @@ Partial Class LogsControl
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         Controls.Add(grpTagHistory)
-        Controls.Add(grpLogs)
+        Controls.Add(dgvLogs)
         Name = "LogsControl"
         Size = New Size(1614, 760)
+        CType(dgvLogs, ComponentModel.ISupportInitialize).EndInit()
         CType(grpTagHistory, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
 
-    Friend WithEvents grpLogs As ListBox
+    Friend WithEvents dgvLogs As DataGridView
+    Friend WithEvents colLogTime As DataGridViewTextBoxColumn
+    Friend WithEvents colLogLevel As DataGridViewTextBoxColumn
+    Friend WithEvents colLogSource As DataGridViewTextBoxColumn
+    Friend WithEvents colLogMessage As DataGridViewTextBoxColumn
     Friend WithEvents grpTagHistory As DataGridView
     Friend WithEvents colHistoryTime As DataGridViewTextBoxColumn
     Friend WithEvents colHistoryTag As DataGridViewTextBoxColumn
