@@ -80,7 +80,7 @@ Public Class TagEditorForm
 
         If Not result.IsValid Then
 
-            MessageBox.Show(result.ErrorMessage, "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show(result.ErrorMessage, LocalizationService.Instance.Translate(StringKeys.ValidationErrorTitle), MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
 
         End If

@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class ProgramBlockBrowserForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -53,24 +53,28 @@ Partial Class ProgramBlockBrowserForm
         colBlockName.HeaderText = "Name"
         colBlockName.Name = "colBlockName"
         colBlockName.ReadOnly = True
+        colBlockName.Tag = "ProgBrowseColName"
         '
         ' colBlockType
         '
         colBlockType.HeaderText = "Block Type"
         colBlockType.Name = "colBlockType"
         colBlockType.ReadOnly = True
+        colBlockType.Tag = "ProgBrowseColType"
         '
         ' colBlockLanguage
         '
         colBlockLanguage.HeaderText = "Language"
         colBlockLanguage.Name = "colBlockLanguage"
         colBlockLanguage.ReadOnly = True
+        colBlockLanguage.Tag = "ProgBrowseColLanguage"
         '
         ' colBlockIsSystem
         '
         colBlockIsSystem.HeaderText = "System Block"
         colBlockIsSystem.Name = "colBlockIsSystem"
         colBlockIsSystem.ReadOnly = True
+        colBlockIsSystem.Tag = "ProgBrowseColSystem"
         '
         ' pnlBottom
         '
@@ -90,6 +94,7 @@ Partial Class ProgramBlockBrowserForm
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 32)
         btnClose.TabIndex = 0
+        btnClose.Tag = "ProgBrowseBtnClose"
         btnClose.Text = "Close"
         btnClose.UseVisualStyleBackColor = True
         '
@@ -105,6 +110,7 @@ Partial Class ProgramBlockBrowserForm
         MinimumSize = New Size(600, 300)
         Name = "ProgramBlockBrowserForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "ProgBrowseFormTitle"
         Text = "Program Block Browser"
         CType(dgvBlocks, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)

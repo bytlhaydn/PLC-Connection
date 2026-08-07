@@ -1,12 +1,22 @@
-' Compares an already-produced TIADataBlockMemberReport (from
-' TIAProjectService.GetDataBlockMembers()) against a TagRepository, purely
-' as analysis - never calls Add/Update/Enable/Disable, so the repository
-' is never modified by running a preview. Deliberately has no
-' Siemens.Engineering dependency of any kind and takes no TIAProjectService
-' reference: everything it needs is already plain data on
-' TIADataBlockMemberInfo, plus S7AddressBuilder (also Siemens-free) and
-' TagValidator (already UI-layer-safe).
+' Compares (Sprint 13.8) and now also applies (Sprint 13.9) an already-
+' produced TIADataBlockMemberReport (from
+' TIAProjectService.GetDataBlockMembers()) against a TagRepository.
+' Deliberately has no Siemens.Engineering dependency of any kind and takes
+' no TIAProjectService reference: everything it needs is already plain
+' data on TIADataBlockMemberInfo, plus S7AddressBuilder (also Siemens-free)
+' and TagValidator (already UI-layer-safe). Never deletes a Tag and never
+' touches a Tag it didn't itself Add or Update.
 Public Class TIASynchronizationService
+
+    ' Bundles one member's classification (used for display, Compare())
+    ' with the actual candidate Tag that classification was computed
+    ' from (used to perform the real Add/Update, ExecuteSynchronization())
+    ' - both come from the single BuildCandidate call per member, so the
+    ' classification logic from Sprint 13.8 is never re-derived.
+    Private Class SynchronizationCandidate
+        Public Property Entry As TIASynchronizationEntry
+        Public Property CandidateTag As Tag
+    End Class
 
     Public Shared Function Compare(memberReport As TIADataBlockMemberReport, repository As TagRepository) As TIASynchronizationReport
 
@@ -18,7 +28,7 @@ Public Class TIASynchronizationService
 
             For Each member As TIADataBlockMemberInfo In memberReport.Members
 
-                Dim entry As TIASynchronizationEntry = BuildEntry(member, repository)
+                Dim entry As TIASynchronizationEntry = BuildCandidate(member, repository).Entry
 
                 report.Entries.Add(entry)
 
@@ -56,6 +66,84 @@ Public Class TIASynchronizationService
 
     End Function
 
+    ' Applies the Sprint 13.8 comparison instead of just displaying it:
+    '   New      -> repository.Add(candidateTag)
+    '   Changed  -> repository.UpdateByName(candidateTag.Name, candidateTag)
+    '   Existing -> skipped (already correct, nothing to do)
+    '   Invalid  -> skipped (same reason Compare() would have shown)
+    ' Reuses BuildCandidate - the exact same classification method
+    ' Compare() uses - so a member is never classified differently between
+    ' a preview and the real run. Each member's Add/Update is wrapped in
+    ' its own Try/Catch so one failing tag can never abort the rest of the
+    ' synchronization; the failure is recorded in Messages and processing
+    ' continues with the next member. Never deletes anything - a Tag
+    ' already in the repository whose member no longer exists in TIA (or
+    ' never existed there) is simply never visited by this loop.
+    Public Shared Function ExecuteSynchronization(memberReport As TIADataBlockMemberReport, repository As TagRepository) As TIASynchronizationResult
+
+        LoggingService.Instance.LogInfo("Synchronization started.", "TIASynchronizationService")
+
+        Dim result As New TIASynchronizationResult()
+
+        For Each member As TIADataBlockMemberInfo In memberReport.Members
+
+            Dim candidate As SynchronizationCandidate = BuildCandidate(member, repository)
+
+            Try
+
+                Select Case candidate.Entry.Status
+
+                    Case TIASynchronizationStatus.[New]
+
+                        repository.Add(candidate.CandidateTag)
+                        result.AddedCount += 1
+
+                    Case TIASynchronizationStatus.Changed
+
+                        If repository.UpdateByName(candidate.CandidateTag.Name, candidate.CandidateTag) Then
+
+                            result.UpdatedCount += 1
+
+                        Else
+
+                            ' Shouldn't happen - Changed only gets returned
+                            ' when a same-named tag was already found - but
+                            ' handled instead of assumed, per "never abort
+                            ' because of one Tag."
+                            result.FailedCount += 1
+                            result.Messages.Add($"{candidate.Entry.TagName}: expected an existing tag to update but none was found.")
+
+                        End If
+
+                    Case TIASynchronizationStatus.Existing
+
+                        result.SkippedCount += 1
+
+                    Case TIASynchronizationStatus.Invalid
+
+                        result.SkippedCount += 1
+                        result.Messages.Add($"{candidate.Entry.TagName}: {candidate.Entry.Description}")
+
+                End Select
+
+            Catch ex As Exception
+
+                result.FailedCount += 1
+                result.Messages.Add($"{candidate.Entry.TagName}: {ex.Message}")
+
+            End Try
+
+        Next
+
+        LoggingService.Instance.LogInfo(
+            $"Synchronization completed (Added: {result.AddedCount}, Updated: {result.UpdatedCount}, " &
+            $"Skipped: {result.SkippedCount}, Failed: {result.FailedCount}).",
+            "TIASynchronizationService")
+
+        Return result
+
+    End Function
+
     ' Builds the one candidate Tag a real import would produce for this
     ' member (same naming/address/data-type rules as
     ' TIAProjectService.CollectImportableTags, via the same shared
@@ -66,18 +154,24 @@ Public Class TIASynchronizationService
     '              DataType all match
     '   Changed  - a Tag with this Name exists but at least one of
     '              Address/Description/DataType differs
-    Private Shared Function BuildEntry(member As TIADataBlockMemberInfo, repository As TagRepository) As TIASynchronizationEntry
+    ' CandidateTag is populated whenever Status isn't Invalid - it's
+    ' exactly what ExecuteSynchronization() Adds or passes to
+    ' UpdateByName().
+    Private Shared Function BuildCandidate(member As TIADataBlockMemberInfo, repository As TagRepository) As SynchronizationCandidate
 
         Dim candidateName As String = BuildTagName(member)
         Dim existingTag As Tag = repository.GetByName(candidateName)
 
         If member.IsArray OrElse Not member.DataBlockNumber.HasValue Then
 
-            Return New TIASynchronizationEntry With {
-                .TagName = candidateName,
-                .Address = "",
-                .Status = TIASynchronizationStatus.Invalid,
-                .Description = "No simple S7 address available (array member, or Data Block number unavailable)."
+            Return New SynchronizationCandidate With {
+                .Entry = New TIASynchronizationEntry With {
+                    .TagName = candidateName,
+                    .Address = "",
+                    .Status = TIASynchronizationStatus.Invalid,
+                    .Description = "No simple S7 address available (array member, or Data Block number unavailable)."
+                },
+                .CandidateTag = Nothing
             }
 
         End If
@@ -87,11 +181,14 @@ Public Class TIASynchronizationService
 
         If Not S7AddressBuilder.TryBuildAddress(member.DataBlockNumber.Value, member.Offset, member.DataType, address, mappedDataType) Then
 
-            Return New TIASynchronizationEntry With {
-                .TagName = candidateName,
-                .Address = "",
-                .Status = TIASynchronizationStatus.Invalid,
-                .Description = $"Data type '{member.DataType}' has no simple S7 address."
+            Return New SynchronizationCandidate With {
+                .Entry = New TIASynchronizationEntry With {
+                    .TagName = candidateName,
+                    .Address = "",
+                    .Status = TIASynchronizationStatus.Invalid,
+                    .Description = $"Data type '{member.DataType}' has no simple S7 address."
+                },
+                .CandidateTag = Nothing
             }
 
         End If
@@ -116,22 +213,28 @@ Public Class TIASynchronizationService
 
         If Not validation.IsValid Then
 
-            Return New TIASynchronizationEntry With {
-                .TagName = candidateName,
-                .Address = address,
-                .Status = TIASynchronizationStatus.Invalid,
-                .Description = validation.ErrorMessage
+            Return New SynchronizationCandidate With {
+                .Entry = New TIASynchronizationEntry With {
+                    .TagName = candidateName,
+                    .Address = address,
+                    .Status = TIASynchronizationStatus.Invalid,
+                    .Description = validation.ErrorMessage
+                },
+                .CandidateTag = Nothing
             }
 
         End If
 
         If existingTag Is Nothing Then
 
-            Return New TIASynchronizationEntry With {
-                .TagName = candidateName,
-                .Address = address,
-                .Status = TIASynchronizationStatus.[New],
-                .Description = "Not present in TagRepository."
+            Return New SynchronizationCandidate With {
+                .Entry = New TIASynchronizationEntry With {
+                    .TagName = candidateName,
+                    .Address = address,
+                    .Status = TIASynchronizationStatus.[New],
+                    .Description = "Not present in TagRepository."
+                },
+                .CandidateTag = candidateTag
             }
 
         End If
@@ -142,20 +245,26 @@ Public Class TIASynchronizationService
 
         If addressMatches AndAlso descriptionMatches AndAlso dataTypeMatches Then
 
-            Return New TIASynchronizationEntry With {
-                .TagName = candidateName,
-                .Address = address,
-                .Status = TIASynchronizationStatus.Existing,
-                .Description = "Matches TagRepository exactly."
+            Return New SynchronizationCandidate With {
+                .Entry = New TIASynchronizationEntry With {
+                    .TagName = candidateName,
+                    .Address = address,
+                    .Status = TIASynchronizationStatus.Existing,
+                    .Description = "Matches TagRepository exactly."
+                },
+                .CandidateTag = candidateTag
             }
 
         End If
 
-        Return New TIASynchronizationEntry With {
-            .TagName = candidateName,
-            .Address = address,
-            .Status = TIASynchronizationStatus.Changed,
-            .Description = BuildChangeDescription(addressMatches, descriptionMatches, dataTypeMatches)
+        Return New SynchronizationCandidate With {
+            .Entry = New TIASynchronizationEntry With {
+                .TagName = candidateName,
+                .Address = address,
+                .Status = TIASynchronizationStatus.Changed,
+                .Description = BuildChangeDescription(addressMatches, descriptionMatches, dataTypeMatches)
+            },
+            .CandidateTag = candidateTag
         }
 
     End Function

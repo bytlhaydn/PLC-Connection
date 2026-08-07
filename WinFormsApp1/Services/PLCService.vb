@@ -1,4 +1,4 @@
-﻿Imports S7.Net
+Imports S7.Net
 Imports S7.Net.Types
 Imports System.Diagnostics
 Imports System.Net.NetworkInformation
@@ -17,6 +17,24 @@ Public Class PLCService
     Public Event AlarmCleared(alarm As PLCAlarm)
     Public Event TagChanged(change As TagChange)
     Public Event PingUpdated(ping As String)
+
+    ' Sprint 22.2: raised once per tag, only for a tag that was just
+    ' successfully read - never for one that failed (that tag's iteration
+    ' never reaches this line; it throws instead, see ReadAllTags below).
+    ' Distinct from TagChanged, which only fires when the new value differs
+    ' from the old one and skips the very first read cycle entirely -
+    ' TagRead fires for every successful read regardless of whether the
+    ' value moved, which Tag Read History needs so it can apply its own,
+    ' separate duplicate-value filtering policy rather than inheriting
+    ' TagChanged's UI-oriented change-detection rules.
+    Public Event TagRead(tag As PLCTag, readDurationMs As Long)
+
+    ' Sprint 22.3: raised once per successful write, from WriteTag - never
+    ' for a failed one (WriteTag's write call throws before this line is
+    ' reached; see WriteTag below). A second, dedicated event rather than
+    ' widening TagWritten's own signature - see the comment at WriteTag's
+    ' RaiseEvent TagWriteCompleted call for why.
+    Public Event TagWriteCompleted(tag As PLCTag, previousValue As Object, newValue As Object, writeDurationMs As Long)
 
     Public ReadOnly Property ActiveAlarmCount As Integer
         Get
@@ -152,6 +170,30 @@ Public Class PLCService
             Return If(_plc IsNot Nothing, CType(_plc.WriteTimeout, Integer?), Nothing)
         End Get
     End Property
+
+    ' Sprint 23.3: applies independent read/write timeouts to the
+    ' already-open S7.Net Plc instance directly - never closes/reopens the
+    ' connection, never touches anything Connect() itself sets up
+    ' (ReadTimeout/WriteTimeout are plain writable properties on Plc, and
+    ' S7.Net applies them to the next read/write call, not to the
+    ' connection handshake). A no-op while not connected, since there is no
+    ' live _plc to update yet - the values Connect() seeds from
+    ' ConnectionTimeoutMs are simply overwritten by this same method right
+    ' after the next successful connect (see Form1.PlcService_Connected).
+    Public Sub UpdateTimeouts(readTimeoutMs As Integer, writeTimeoutMs As Integer)
+
+        SyncLock _plcLock
+
+            If _plc Is Nothing Then
+                Return
+            End If
+
+            _plc.ReadTimeout = readTimeoutMs
+            _plc.WriteTimeout = writeTimeoutMs
+
+        End SyncLock
+
+    End Sub
 
     Public ReadOnly Property KeepAliveEnabled As Boolean
         Get
@@ -466,10 +508,35 @@ Public Class PLCService
 
     End Function
 
+    ''' <summary>
+    ''' Overload for reading a Tag model instance directly from TagRepository.
+    ''' </summary>
+    Public Function ReadTag(tag As Tag) As Object
+
+        If tag Is Nothing Then Throw New ArgumentNullException(NameOf(tag))
+
+        Dim dataTypeStr = If(tag.DataType, "").Trim().ToUpperInvariant()
+
+        If dataTypeStr = "BOOL" Then
+            Return ReadBoolean(tag.Address)
+        Else
+            Return ReadInteger(tag.Address)
+        End If
+
+    End Function
+
 
 
     Public Sub WriteTag(tag As PLCTag, value As Object)
 
+        ' Sprint 22.3: captured before the write executes - WriteTag never
+        ' updates tag.Value itself (only the next read cycle does), so
+        ' tag.Value at this point is genuinely "what it was before this
+        ' write," not a recalculation. Timing wraps only the same
+        ' WriteInteger/WriteBoolean/WriteString call already being made,
+        ' never an extra PLC round trip.
+        Dim previousValue As Object = tag.Value
+        Dim writeStopwatch As Stopwatch = Stopwatch.StartNew()
 
         Select Case tag.DataType
 
@@ -495,8 +562,36 @@ Public Class PLCService
                 Throw New NotSupportedException("Unsupported PLC tag type.")
 
         End Select
+
+        writeStopwatch.Stop()
+
         RaiseEvent TagWritten(tag)
 
+        ' Sprint 22.3: a second, dedicated event rather than extending
+        ' TagWritten's own signature - TagWritten already has a subscriber
+        ' (Form1's diagnostics counter) that only needs to know "a write
+        ' happened," so its contract stays untouched. Only reached if every
+        ' statement above completed without throwing - a failed write
+        ' propagates its exception out of WriteTag immediately and never
+        ' reaches either RaiseEvent.
+        RaiseEvent TagWriteCompleted(tag, previousValue, value, writeStopwatch.ElapsedMilliseconds)
+
+    End Sub
+
+    ''' <summary>
+    ''' Overload for writing a Tag model instance directly from TagRepository.
+    ''' </summary>
+    Public Sub WriteTag(tag As Tag, value As Object)
+
+        If tag Is Nothing Then Throw New ArgumentNullException(NameOf(tag))
+
+        Dim dataTypeStr = If(tag.DataType, "").Trim().ToUpperInvariant()
+
+        If dataTypeStr = "BOOL" Then
+            WriteBoolean(tag.Address, Convert.ToBoolean(value))
+        Else
+            WriteInteger(tag.Address, Convert.ToInt16(value))
+        End If
 
     End Sub
 
@@ -584,10 +679,17 @@ Public Class PLCService
 
                 Dim oldValue = tag.Value
 
+                ' Sprint 22.2: per-tag timing for TagRead's readDurationMs -
+                ' wraps only the same ReadTag(tag) call already being made,
+                ' never an extra PLC round trip.
+                Dim tagStopwatch As Stopwatch = Stopwatch.StartNew()
                 Dim newValue = ReadTag(tag)
+                tagStopwatch.Stop()
 
                 tag.PreviousValue = oldValue
                 tag.Value = newValue
+
+                RaiseEvent TagRead(tag, tagStopwatch.ElapsedMilliseconds)
 
                 If firstReadCompleted AndAlso Not Equals(oldValue, newValue) Then
 

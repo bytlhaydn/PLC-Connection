@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class DataBlockBrowserForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -54,30 +54,35 @@ Partial Class DataBlockBrowserForm
         colDbName.HeaderText = "Name"
         colDbName.Name = "colDbName"
         colDbName.ReadOnly = True
+        colDbName.Tag = "DbBrowseColName"
         '
         ' colDbNumber
         '
         colDbNumber.HeaderText = "Number"
         colDbNumber.Name = "colDbNumber"
         colDbNumber.ReadOnly = True
+        colDbNumber.Tag = "DbBrowseColNumber"
         '
         ' colDbType
         '
         colDbType.HeaderText = "Type"
         colDbType.Name = "colDbType"
         colDbType.ReadOnly = True
+        colDbType.Tag = "DbBrowseColType"
         '
         ' colDbIsInstance
         '
         colDbIsInstance.HeaderText = "Instance DB"
         colDbIsInstance.Name = "colDbIsInstance"
         colDbIsInstance.ReadOnly = True
+        colDbIsInstance.Tag = "DbBrowseColInstance"
         '
         ' colDbIsSystem
         '
         colDbIsSystem.HeaderText = "System DB"
         colDbIsSystem.Name = "colDbIsSystem"
         colDbIsSystem.ReadOnly = True
+        colDbIsSystem.Tag = "DbBrowseColSystem"
         '
         ' pnlBottom
         '
@@ -97,6 +102,7 @@ Partial Class DataBlockBrowserForm
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 32)
         btnClose.TabIndex = 0
+        btnClose.Tag = "DbBrowseBtnClose"
         btnClose.Text = "Close"
         btnClose.UseVisualStyleBackColor = True
         '
@@ -112,6 +118,7 @@ Partial Class DataBlockBrowserForm
         MinimumSize = New Size(600, 300)
         Name = "DataBlockBrowserForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "DbBrowseFormTitle"
         Text = "Data Block Browser"
         CType(dgvDataBlocks, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)

@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class Form1
     Inherits System.Windows.Forms.Form
 
@@ -157,6 +157,7 @@ Partial Class Form1
         GroupConnection.Controls.Add(lblStatus)
         GroupConnection.Controls.Add(lblRack)
         GroupConnection.Controls.Add(lblIP)
+        GroupConnection.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         GroupConnection.Location = New Point(1300, 21)
         GroupConnection.Name = "GroupConnection"
         GroupConnection.Size = New Size(218, 551)
@@ -631,6 +632,7 @@ Partial Class Form1
         ' 
         dgvAlarms.AllowUserToAddRows = False
         dgvAlarms.AllowUserToDeleteRows = False
+        dgvAlarms.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
         dgvAlarms.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         dgvAlarms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
         dgvAlarms.Columns.AddRange(New DataGridViewColumn() {colTime, colSeverity, colTag, colOld, colNew})
@@ -702,6 +704,7 @@ Partial Class Form1
         ' dgvTagHistory
         ' 
         dgvTagHistory.AllowUserToAddRows = False
+        dgvTagHistory.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
         dgvTagHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         dgvTagHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
         dgvTagHistory.Columns.AddRange(New DataGridViewColumn() {colHistoryTime, colHistoryTag, colHistoryOldValue, colHistoryNewValue})
@@ -729,11 +732,37 @@ Partial Class Form1
         ' 
         colHistoryNewValue.HeaderText = "New Value"
         colHistoryNewValue.Name = "colHistoryNewValue"
-        ' 
+        btnLogViewer = New Label()
+        btnAlarmReports = New Label()
+        btnAlarmStatistics = New Label()
+        btnAlarmTimeline = New Label()
+        btnAlarmHistory = New Label()
+        btnSettings = New Label()
+        btnTrend = New Label()
+        btnPlcManager = New Label()
+        btnWatchTable = New Label()
+        btnTagManager = New Label()
+        btnLogs = New Label()
+        btnAlarms = New Label()
+        btnDiagnostics = New Label()
+        btnPLCMonitor = New Label()
+        btnDashboard = New Label()
+        lblTitle = New Label()
+        splitterMenu = New Splitter()
+        pnlContent = New Panel()
+        '
         ' pnlMenu
-        ' 
+        '
         pnlMenu.BackColor = SystemColors.ControlDarkDark
         pnlMenu.Controls.Add(btnSettings)
+        pnlMenu.Controls.Add(btnLogViewer)
+        pnlMenu.Controls.Add(btnAlarmReports)
+        pnlMenu.Controls.Add(btnAlarmStatistics)
+        pnlMenu.Controls.Add(btnAlarmTimeline)
+        pnlMenu.Controls.Add(btnAlarmHistory)
+        pnlMenu.Controls.Add(btnTrend)
+        pnlMenu.Controls.Add(btnPlcManager)
+        pnlMenu.Controls.Add(btnWatchTable)
         pnlMenu.Controls.Add(btnTagManager)
         pnlMenu.Controls.Add(btnLogs)
         pnlMenu.Controls.Add(btnAlarms)
@@ -746,6 +775,97 @@ Partial Class Form1
         pnlMenu.Name = "pnlMenu"
         pnlMenu.Size = New Size(240, 818)
         pnlMenu.TabIndex = 20
+        '
+        ' splitterMenu
+        '
+        splitterMenu.BackColor = Color.FromArgb(60, 60, 60)
+        splitterMenu.Dock = DockStyle.Left
+        splitterMenu.Location = New Point(240, 0)
+        splitterMenu.MinExtra = 500
+        splitterMenu.MinSize = 180
+        splitterMenu.Name = "splitterMenu"
+        splitterMenu.Size = New Size(4, 818)
+        splitterMenu.TabStop = False
+        '
+        ' btnLogViewer
+        ' 
+        btnLogViewer.BackColor = Color.DimGray
+        btnLogViewer.Cursor = Cursors.Hand
+        btnLogViewer.Dock = DockStyle.Top
+        btnLogViewer.FlatStyle = FlatStyle.Flat
+        btnLogViewer.Font = New Font("Segoe UI", 10.0F)
+        btnLogViewer.ForeColor = Color.White
+        btnLogViewer.Location = New Point(0, 740)
+        btnLogViewer.Name = "btnLogViewer"
+        btnLogViewer.Padding = New Padding(20, 10, 0, 0)
+        btnLogViewer.Size = New Size(240, 50)
+        btnLogViewer.TabIndex = 15
+        btnLogViewer.Tag = "NavLogViewer"
+        btnLogViewer.Text = "Log Viewer"
+        ' 
+        ' btnAlarmReports
+        ' 
+        btnAlarmReports.BackColor = Color.DimGray
+        btnAlarmReports.Cursor = Cursors.Hand
+        btnAlarmReports.Dock = DockStyle.Top
+        btnAlarmReports.FlatStyle = FlatStyle.Flat
+        btnAlarmReports.Font = New Font("Segoe UI", 10.0F)
+        btnAlarmReports.ForeColor = Color.White
+        btnAlarmReports.Location = New Point(0, 690)
+        btnAlarmReports.Name = "btnAlarmReports"
+        btnAlarmReports.Padding = New Padding(20, 10, 0, 0)
+        btnAlarmReports.Size = New Size(240, 50)
+        btnAlarmReports.TabIndex = 14
+        btnAlarmReports.Tag = "NavAlarmReports"
+        btnAlarmReports.Text = "Alarm Reports"
+        ' 
+        ' btnAlarmStatistics
+        ' 
+        btnAlarmStatistics.BackColor = Color.DimGray
+        btnAlarmStatistics.Cursor = Cursors.Hand
+        btnAlarmStatistics.Dock = DockStyle.Top
+        btnAlarmStatistics.FlatStyle = FlatStyle.Flat
+        btnAlarmStatistics.Font = New Font("Segoe UI", 10.0F)
+        btnAlarmStatistics.ForeColor = Color.White
+        btnAlarmStatistics.Location = New Point(0, 640)
+        btnAlarmStatistics.Name = "btnAlarmStatistics"
+        btnAlarmStatistics.Padding = New Padding(20, 10, 0, 0)
+        btnAlarmStatistics.Size = New Size(240, 50)
+        btnAlarmStatistics.TabIndex = 13
+        btnAlarmStatistics.Tag = "NavAlarmStatistics"
+        btnAlarmStatistics.Text = "Alarm Statistics"
+        ' 
+        ' btnAlarmTimeline
+        ' 
+        btnAlarmTimeline.BackColor = Color.DimGray
+        btnAlarmTimeline.Cursor = Cursors.Hand
+        btnAlarmTimeline.Dock = DockStyle.Top
+        btnAlarmTimeline.FlatStyle = FlatStyle.Flat
+        btnAlarmTimeline.Font = New Font("Segoe UI", 10.0F)
+        btnAlarmTimeline.ForeColor = Color.White
+        btnAlarmTimeline.Location = New Point(0, 590)
+        btnAlarmTimeline.Name = "btnAlarmTimeline"
+        btnAlarmTimeline.Padding = New Padding(20, 10, 0, 0)
+        btnAlarmTimeline.Size = New Size(240, 50)
+        btnAlarmTimeline.TabIndex = 12
+        btnAlarmTimeline.Tag = "NavAlarmTimeline"
+        btnAlarmTimeline.Text = "Alarm Timeline"
+        ' 
+        ' btnAlarmHistory
+        ' 
+        btnAlarmHistory.BackColor = Color.DimGray
+        btnAlarmHistory.Cursor = Cursors.Hand
+        btnAlarmHistory.Dock = DockStyle.Top
+        btnAlarmHistory.FlatStyle = FlatStyle.Flat
+        btnAlarmHistory.Font = New Font("Segoe UI", 10.0F)
+        btnAlarmHistory.ForeColor = Color.White
+        btnAlarmHistory.Location = New Point(0, 540)
+        btnAlarmHistory.Name = "btnAlarmHistory"
+        btnAlarmHistory.Padding = New Padding(20, 10, 0, 0)
+        btnAlarmHistory.Size = New Size(240, 50)
+        btnAlarmHistory.TabIndex = 11
+        btnAlarmHistory.Tag = "NavAlarmHistory"
+        btnAlarmHistory.Text = "Alarm History"
         ' 
         ' btnSettings
         ' 
@@ -755,15 +875,64 @@ Partial Class Form1
         btnSettings.FlatStyle = FlatStyle.Flat
         btnSettings.Font = New Font("Segoe UI", 10.0F)
         btnSettings.ForeColor = Color.White
-        btnSettings.Location = New Point(0, 340)
+        btnSettings.Location = New Point(0, 490)
         btnSettings.Name = "btnSettings"
         btnSettings.Padding = New Padding(20, 10, 0, 0)
         btnSettings.Size = New Size(240, 50)
-        btnSettings.TabIndex = 7
-        btnSettings.Text = "⚙  Settings"
-        '
+        btnSettings.TabIndex = 9
+        btnSettings.Tag = "NavSettings"
+        btnSettings.Text = "Settings"
+        ' 
+        ' btnTrend
+        ' 
+        btnTrend.BackColor = Color.DimGray
+        btnTrend.Cursor = Cursors.Hand
+        btnTrend.Dock = DockStyle.Top
+        btnTrend.FlatStyle = FlatStyle.Flat
+        btnTrend.Font = New Font("Segoe UI", 10.0F)
+        btnTrend.ForeColor = Color.White
+        btnTrend.Location = New Point(0, 440)
+        btnTrend.Name = "btnTrend"
+        btnTrend.Padding = New Padding(20, 10, 0, 0)
+        btnTrend.Size = New Size(240, 50)
+        btnTrend.TabIndex = 10
+        btnTrend.Tag = "NavTrend"
+        btnTrend.Text = "Trend"
+        ' 
+        ' btnPlcManager
+        ' 
+        btnPlcManager.BackColor = Color.DimGray
+        btnPlcManager.Cursor = Cursors.Hand
+        btnPlcManager.Dock = DockStyle.Top
+        btnPlcManager.FlatStyle = FlatStyle.Flat
+        btnPlcManager.Font = New Font("Segoe UI", 10.0F)
+        btnPlcManager.ForeColor = Color.White
+        btnPlcManager.Location = New Point(0, 390)
+        btnPlcManager.Name = "btnPlcManager"
+        btnPlcManager.Padding = New Padding(20, 10, 0, 0)
+        btnPlcManager.Size = New Size(240, 50)
+        btnPlcManager.TabIndex = 8
+        btnPlcManager.Tag = "NavPlcManager"
+        btnPlcManager.Text = "PLC Manager"
+        ' 
+        ' btnWatchTable
+        ' 
+        btnWatchTable.BackColor = Color.DimGray
+        btnWatchTable.Cursor = Cursors.Hand
+        btnWatchTable.Dock = DockStyle.Top
+        btnWatchTable.FlatStyle = FlatStyle.Flat
+        btnWatchTable.Font = New Font("Segoe UI", 10.0F)
+        btnWatchTable.ForeColor = Color.White
+        btnWatchTable.Location = New Point(0, 340)
+        btnWatchTable.Name = "btnWatchTable"
+        btnWatchTable.Padding = New Padding(20, 10, 0, 0)
+        btnWatchTable.Size = New Size(240, 50)
+        btnWatchTable.TabIndex = 7
+        btnWatchTable.Tag = "NavWatchTable"
+        btnWatchTable.Text = "Watch Table"
+        ' 
         ' btnTagManager
-        '
+        ' 
         btnTagManager.BackColor = Color.DimGray
         btnTagManager.Cursor = Cursors.Hand
         btnTagManager.Dock = DockStyle.Top
@@ -775,8 +944,9 @@ Partial Class Form1
         btnTagManager.Padding = New Padding(20, 10, 0, 0)
         btnTagManager.Size = New Size(240, 50)
         btnTagManager.TabIndex = 6
-        btnTagManager.Text = "🏷  Tag Manager"
-        '
+        btnTagManager.Tag = "NavTagManager"
+        btnTagManager.Text = "Tag Manager"
+        ' 
         ' btnLogs
         ' 
         btnLogs.BackColor = Color.DimGray
@@ -790,7 +960,8 @@ Partial Class Form1
         btnLogs.Padding = New Padding(20, 10, 0, 0)
         btnLogs.Size = New Size(240, 50)
         btnLogs.TabIndex = 5
-        btnLogs.Text = "📋  Logs"
+        btnLogs.Tag = "NavLogs"
+        btnLogs.Text = "Logs"
         ' 
         ' btnAlarms
         ' 
@@ -805,7 +976,8 @@ Partial Class Form1
         btnAlarms.Padding = New Padding(20, 10, 0, 0)
         btnAlarms.Size = New Size(240, 50)
         btnAlarms.TabIndex = 4
-        btnAlarms.Text = "🚨  Alarms"
+        btnAlarms.Tag = "NavAlarms"
+        btnAlarms.Text = "Alarms"
         ' 
         ' btnDiagnostics
         ' 
@@ -819,7 +991,8 @@ Partial Class Form1
         btnDiagnostics.Padding = New Padding(20, 10, 0, 0)
         btnDiagnostics.Size = New Size(240, 50)
         btnDiagnostics.TabIndex = 3
-        btnDiagnostics.Text = "📊 Diagnostics"
+        btnDiagnostics.Tag = "NavDiagnostics"
+        btnDiagnostics.Text = "Diagnostics"
         ' 
         ' btnPLCMonitor
         ' 
@@ -834,7 +1007,8 @@ Partial Class Form1
         btnPLCMonitor.Padding = New Padding(20, 10, 0, 0)
         btnPLCMonitor.Size = New Size(240, 50)
         btnPLCMonitor.TabIndex = 2
-        btnPLCMonitor.Text = "🖥️ PLC Monitor"
+        btnPLCMonitor.Tag = "NavPlcMonitor"
+        btnPLCMonitor.Text = "PLC Monitor"
         ' 
         ' btnDashboard
         ' 
@@ -848,7 +1022,8 @@ Partial Class Form1
         btnDashboard.Padding = New Padding(20, 10, 0, 0)
         btnDashboard.Size = New Size(240, 50)
         btnDashboard.TabIndex = 0
-        btnDashboard.Text = "🏠  Dashboard"
+        btnDashboard.Tag = "NavDashboard"
+        btnDashboard.Text = "Dashboard"
         ' 
         ' lblTitle
         ' 
@@ -861,6 +1036,7 @@ Partial Class Form1
         lblTitle.Padding = New Padding(20, 10, 0, 0)
         lblTitle.Size = New Size(221, 40)
         lblTitle.TabIndex = 1
+        lblTitle.Tag = "AppTitle"
         lblTitle.Text = "PLC Diagnostic Tool"
         lblTitle.TextAlign = ContentAlignment.MiddleCenter
         ' 
@@ -881,6 +1057,7 @@ Partial Class Form1
         ClientSize = New Size(1520, 818)
         Controls.Add(pnlContent)
         Controls.Add(pnlMenu)
+        Controls.Add(splitterMenu)
         Controls.Add(dgvTagHistory)
         Controls.Add(lblTagHistory)
         Controls.Add(lblAlarmHistory)
@@ -975,15 +1152,22 @@ Partial Class Form1
     Friend WithEvents colHistoryNewValue As DataGridViewTextBoxColumn
     Friend WithEvents lblHealthStatus As Label
     Friend WithEvents pnlMenu As Panel
+    Friend WithEvents splitterMenu As Splitter
     Friend WithEvents pnlContent As Panel
     Friend WithEvents lblTitle As Label
     Friend WithEvents btnDashboard As Label
     Friend WithEvents btnDiagnostics As Label
     Friend WithEvents btnPLCMonitor As Label
     Friend WithEvents btnSettings As Label
+    Friend WithEvents btnTrend As Label
+    Friend WithEvents btnAlarmHistory As Label
+    Friend WithEvents btnAlarmTimeline As Label
+    Friend WithEvents btnAlarmStatistics As Label
+    Friend WithEvents btnAlarmReports As Label
+    Friend WithEvents btnLogViewer As Label
+    Friend WithEvents btnPlcManager As Label
     Friend WithEvents btnTagManager As Label
+    Friend WithEvents btnWatchTable As Label
     Friend WithEvents btnLogs As Label
     Friend WithEvents btnAlarms As Label
-
-
 End Class

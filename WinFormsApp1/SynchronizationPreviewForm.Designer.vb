@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class SynchronizationPreviewForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -53,24 +53,28 @@ Partial Class SynchronizationPreviewForm
         colSyncTagName.HeaderText = "Tag Name"
         colSyncTagName.Name = "colSyncTagName"
         colSyncTagName.ReadOnly = True
+        colSyncTagName.Tag = "SyncPreviewColName"
         '
         ' colSyncAddress
         '
         colSyncAddress.HeaderText = "Address"
         colSyncAddress.Name = "colSyncAddress"
         colSyncAddress.ReadOnly = True
+        colSyncAddress.Tag = "SyncPreviewColAddress"
         '
         ' colSyncStatus
         '
         colSyncStatus.HeaderText = "Status"
         colSyncStatus.Name = "colSyncStatus"
         colSyncStatus.ReadOnly = True
+        colSyncStatus.Tag = "SyncPreviewColStatus"
         '
         ' colSyncDescription
         '
         colSyncDescription.HeaderText = "Description"
         colSyncDescription.Name = "colSyncDescription"
         colSyncDescription.ReadOnly = True
+        colSyncDescription.Tag = "SyncPreviewColDesc"
         '
         ' pnlBottom
         '
@@ -90,6 +94,7 @@ Partial Class SynchronizationPreviewForm
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 32)
         btnClose.TabIndex = 0
+        btnClose.Tag = "SyncPreviewBtnClose"
         btnClose.Text = "Close"
         btnClose.UseVisualStyleBackColor = True
         '
@@ -105,6 +110,7 @@ Partial Class SynchronizationPreviewForm
         MinimumSize = New Size(650, 350)
         Name = "SynchronizationPreviewForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "SyncPreviewFormTitle"
         Text = "Synchronization Preview"
         CType(dgvEntries, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)

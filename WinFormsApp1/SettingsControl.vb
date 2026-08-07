@@ -11,6 +11,11 @@ Public Class SettingsControl
     ' control never reads or writes tags any other way.
     Private ReadOnly _tagRepository As TagRepository
 
+    ' Sprint 13.9: needed only so "Execute Synchronization" can refresh
+    ' the Tag Manager page's grid afterward, by calling its existing
+    ' (now Public) PopulateFromRepository() - no new refresh method.
+    Private ReadOnly _tagManagerPage As TagManagerControl
+
     ' Temporary diagnostic-only field (Sprint 13.1/13.2) backing the Test
     ' TIA Connection / Open TIA Project / Close Project buttons. One
     ' instance for this control's lifetime, so a project opened via one
@@ -21,11 +26,44 @@ Public Class SettingsControl
 
     Private _loadedSettings As PLCSettings
 
+    ' Former "App Settings" window content: every category
+    ' Forms/SettingsForm.vb used to show in its own separate modal window
+    ' now lives here instead, as an embedded category nav mirroring that
+    ' Form's own BuildCategories/ShowCategory/ApplyActivePage shape almost
+    ' exactly (see BuildCategories below) - "Connection" (this page's own
+    ' original PLC settings, untouched) and "TIA Integration" (the
+    ' diagnostic buttons below, untouched) are simply two more categories
+    ' alongside General/Polling/Communication/Logging/Database/Backup/
+    ' Theme/Language/About.
+    Private ReadOnly _databaseManager As DatabaseManager
+    Private ReadOnly _logFileService As LogFileService
+    Private ReadOnly _pollingSettingsService As PollingSettingsService
+    Private ReadOnly _communicationSettingsService As CommunicationSettingsService
+    Private ReadOnly _loggingSettingsService As LoggingSettingsService
+    Private ReadOnly _databaseSettingsService As DatabaseSettingsService
+    Private ReadOnly _backupService As BackupService
+    Private ReadOnly _themeSettingsService As ThemeSettingsService
+    Private ReadOnly _languageSettingsService As LanguageSettingsService
+
+    Private ReadOnly _categories As New List(Of (Name As String, TranslationKey As String, Icon As IconType, Page As Control))
+    Private ReadOnly _navLabels As New Dictionary(Of String, Label)
+    Private _activeCategoryName As String
+
     Public Sub New(
         settingsService As SettingsService,
         plcService As PLCService,
         pollingService As PollingService,
-        tagRepository As TagRepository)
+        tagRepository As TagRepository,
+        tagManagerPage As TagManagerControl,
+        databaseManager As DatabaseManager,
+        logFileService As LogFileService,
+        pollingSettingsService As PollingSettingsService,
+        communicationSettingsService As CommunicationSettingsService,
+        loggingSettingsService As LoggingSettingsService,
+        databaseSettingsService As DatabaseSettingsService,
+        backupService As BackupService,
+        themeSettingsService As ThemeSettingsService,
+        languageSettingsService As LanguageSettingsService)
 
         InitializeComponent()
 
@@ -33,10 +71,31 @@ Public Class SettingsControl
         _plcService = plcService
         _pollingService = pollingService
         _tagRepository = tagRepository
+        _tagManagerPage = tagManagerPage
+        _databaseManager = databaseManager
+        _logFileService = logFileService
+        _pollingSettingsService = pollingSettingsService
+        _communicationSettingsService = communicationSettingsService
+        _loggingSettingsService = loggingSettingsService
+        _databaseSettingsService = databaseSettingsService
+        _backupService = backupService
+        _themeSettingsService = themeSettingsService
+        _languageSettingsService = languageSettingsService
 
         cmbCpuType.Items.Clear()
         cmbCpuType.Items.Add("S7-1200")
         cmbCpuType.Items.Add("S7-1500")
+
+        BuildCategories()
+
+        If _categories.Count > 0 Then
+            ShowCategory(_categories(0))
+        End If
+
+        ' Sprint 31.3: page is never disposed (docked/undocked like every
+        ' other page), so a permanent ThemeChanged subscription is safe.
+        ApplyIcons()
+        AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
 
         LoadSettingsIntoForm()
 
@@ -47,10 +106,260 @@ Public Class SettingsControl
 
     End Sub
 
+    ' -----------------------------------------------------------------
+    ' Category navigation (former App Settings window content)
+    ' -----------------------------------------------------------------
+
+    ' Builds every category's page up front, exactly like SettingsForm.
+    ' BuildCategories - a failure surfaces once, at construction time, and
+    ' never takes down this whole page (see AddCategory's Try/Catch).
+    ' "Connection"/"TIA Integration" wrap the pre-existing Designer panels
+    ' (pnlConnectionCategory/pnlTiaCategory) instead of constructing a new
+    ' UserControl - everything inside them (fields, event handlers,
+    ' Save/Apply/Cancel/Restore Defaults, the 10 TIA buttons) is completely
+    ' unchanged, just no longer parented directly on Me.
+    Private Sub BuildCategories()
+
+        AddCategory("Connection", "SetCtlGrpConnection", IconType.PlcConnect, Function() pnlConnectionCategory)
+        AddCategory("General", StringKeys.CatGeneral, IconType.SettingsGear, Function() New GeneralSettingsControl(_databaseManager, _logFileService))
+        AddCategory("Polling", StringKeys.CatPolling, IconType.ActionRefresh, Function() New PollingSettingsControl(_pollingSettingsService))
+        AddCategory("Communication", StringKeys.CatCommunication, IconType.SettingsCommunication, Function() New CommunicationSettingsControl(_communicationSettingsService))
+        AddCategory("Logging", StringKeys.CatLogging, IconType.NavLogs, Function() New LoggingSettingsControl(_loggingSettingsService))
+        AddCategory("Database", StringKeys.CatDatabase, IconType.SettingsDatabase, Function() New DatabaseSettingsControl(_databaseSettingsService))
+        AddCategory("Backup", StringKeys.CatBackup, IconType.ActionSave, Function() New BackupSettingsControl(_backupService))
+        AddCategory("Theme", StringKeys.CatTheme, IconType.SettingsTheme, Function() New ThemeSettingsControl(_themeSettingsService))
+        AddCategory("Language", StringKeys.CatLanguage, IconType.SettingsLanguage, Function() New LanguageSettingsControl(_languageSettingsService))
+        AddCategory("About", StringKeys.CatAbout, IconType.MenuAbout, Function() New AboutSettingsControl())
+        AddCategory("TIA Integration", "SetCtlCatTia", IconType.PlcDevice, Function() pnlTiaCategory)
+
+        ' Reverse-add for Dock = Top: the same "last-added ends up
+        ' outermost/closest to the edge" convention already used
+        ' throughout this app (Form1.pnlMenu, SettingsForm.pnlSettingsNav),
+        ' so the categories still read top-to-bottom in the order
+        ' AddCategory was called above.
+        For i As Integer = _categories.Count - 1 To 0 Step -1
+
+            Dim category = _categories(i)
+            Dim navLabel As Label = BuildNavLabel(category.Name, category.TranslationKey, category.Icon, Sub(s As Object, e As EventArgs) ShowCategory(category))
+
+            pnlCategoryNav.Controls.Add(navLabel)
+            _navLabels(category.Name) = navLabel
+
+        Next
+
+    End Sub
+
+    Private Sub AddCategory(name As String, translationKey As String, icon As IconType, pageFactory As Func(Of Control))
+
+        Dim page As Control
+
+        Try
+
+            page = pageFactory()
+
+        Catch ex As Exception
+
+            LoggingService.Instance.LogException(ex, "SettingsControl")
+            page = BuildFailedCategoryPlaceholder()
+
+        End Try
+
+        _categories.Add((name, translationKey, icon, page))
+
+    End Sub
+
+    Private Shared Function BuildFailedCategoryPlaceholder() As UserControl
+
+        Dim placeholder As New UserControl()
+
+        placeholder.Controls.Add(New Label With {
+            .Text = "This page could not be loaded.",
+            .Dock = DockStyle.Fill,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Font = New Font("Segoe UI", 11.0F),
+            .ForeColor = Color.Gray
+        })
+
+        Return placeholder
+
+    End Function
+
+    ' Same nav-button styling Form1.pnlMenu/SettingsForm.pnlSettingsNav
+    ' already use, plus one procedurally-drawn icon per category (Form1's
+    ' own SetupResponsiveMenu technique: a PictureBox sitting on top of the
+    ' Label, forwarding its Click to the same handler so it never swallows
+    ' a click the Label would otherwise have received).
+    Private Function BuildNavLabel(name As String, translationKey As String, icon As IconType, clickHandler As EventHandler) As Label
+
+        Dim navLabel As New Label With {
+            .Text = name,
+            .Tag = translationKey,
+            .Dock = DockStyle.Top,
+            .BackColor = Color.FromArgb(45, 45, 48),
+            .ForeColor = Color.White,
+            .Font = New Font("Segoe UI", 10.0F),
+            .FlatStyle = FlatStyle.Flat,
+            .Cursor = Cursors.Hand,
+            .Padding = New Padding(52, 15, 0, 0),
+            .Height = 46,
+            .Name = "nav_" & name
+        }
+
+        AddHandler navLabel.Click, clickHandler
+
+        Dim iconOptions As New IconOptions With {.Size = IconSize.Size20, .TintColor = Color.White}
+
+        Dim iconBox As New PictureBox() With {
+            .Image = IconService.Instance.GetIcon(icon, iconOptions),
+            .SizeMode = PictureBoxSizeMode.CenterImage,
+            .Size = New Size(20, 20),
+            .BackColor = Color.Transparent,
+            .Location = New Point(18, 13),
+            .Cursor = Cursors.Hand
+        }
+
+        ' Sits on top of the Label and would otherwise swallow clicks that
+        ' land on it - forwarded to the same handler, mirroring Form1.
+        ' SetupResponsiveMenu's identical fix for its own nav icons.
+        AddHandler iconBox.Click, clickHandler
+
+        navLabel.Controls.Add(iconBox)
+
+        Return navLabel
+
+    End Function
+
+    ' Mirrors SettingsForm.ShowCategory almost exactly, just targeting
+    ' pnlCategoryPageHost (between the always-present lblCategoryTitle/
+    ' pnlCategoryFooter) instead of a whole content Panel, and additionally
+    ' restyling the nav Label selection highlight.
+    Private Sub ShowCategory(category As (Name As String, TranslationKey As String, Icon As IconType, Page As Control))
+
+        _activeCategoryName = category.Name
+        lblCategoryTitle.Text = category.Name
+        lblCategoryTitle.Tag = category.TranslationKey
+
+        Dim isSettingsPage As Boolean = TypeOf category.Page Is ISettingsPage
+        pnlCategoryFooter.Visible = isSettingsPage
+        lblCategoryStatus.Text = String.Empty
+
+        If Not pnlCategoryPageHost.Controls.Contains(category.Page) Then
+
+            pnlCategoryPageHost.SuspendLayout()
+
+            pnlCategoryPageHost.Controls.Clear()
+            category.Page.Dock = DockStyle.Fill
+            pnlCategoryPageHost.Controls.Add(category.Page)
+
+            pnlCategoryPageHost.ResumeLayout()
+
+        End If
+
+        ' Sprint 24.1/24.2 equivalents: catches this page up to the current
+        ' theme/language the moment it is shown - it may have been built
+        ' (AddCategory, above) before the most recent theme/language
+        ' change, while detached from any visible window.
+        ThemeService.Instance.ApplyThemeToControl(category.Page)
+        LocalizationService.Instance.ApplyLanguageToControl(category.Page)
+
+        HighlightActiveNavLabel()
+
+    End Sub
+
+    Private Sub HighlightActiveNavLabel()
+
+        For Each pair In _navLabels
+
+            pair.Value.BackColor = If(pair.Key = _activeCategoryName, Color.RoyalBlue, Color.FromArgb(45, 45, 48))
+
+        Next
+
+    End Sub
+
+    Private Function FindCategory(name As String) As (Name As String, TranslationKey As String, Icon As IconType, Page As Control)?
+
+        For Each category In _categories
+
+            If category.Name = name Then
+                Return category
+            End If
+
+        Next
+
+        Return Nothing
+
+    End Function
+
+    ' The single "Apply" button in pnlCategoryFooter acts on whichever
+    ' category is currently displayed - mirrors SettingsForm.
+    ' ApplyActivePage()'s validate-then-apply shape exactly, just reading
+    ' _activeCategoryName instead of a captured _activePage field.
+    Private Sub btnCategoryApply_Click(sender As Object, e As EventArgs) Handles btnCategoryApply.Click
+
+        Dim current = FindCategory(_activeCategoryName)
+
+        If Not current.HasValue Then Return
+
+        Dim page = TryCast(current.Value.Page, ISettingsPage)
+
+        If page Is Nothing Then Return
+
+        Dim errors As List(Of String) = page.ValidateChanges()
+
+        If errors.Count > 0 Then
+
+            lblCategoryStatus.Text = String.Join(" ", errors)
+            lblCategoryStatus.ForeColor = Color.Firebrick
+            Return
+
+        End If
+
+        page.ApplyChanges()
+
+        lblCategoryStatus.Text = LocalizationService.Instance.Translate(StringKeys.StatusSuccessfulPrefix) & current.Value.Name
+        lblCategoryStatus.ForeColor = Color.SeaGreen
+
+    End Sub
+
+    Private Sub ApplyIcons()
+
+        Dim dpiScale As Single = Me.DeviceDpi / 96.0F
+        IconService.Instance.ApplyToButton(btnSave, IconType.ActionSave, IconSize.Size20, dpiScale)
+        IconService.Instance.ApplyToButton(btnApply, IconType.SettingsGear, IconSize.Size20, dpiScale)
+        IconService.Instance.ApplyToButton(btnCancel, IconType.ActionCancel, IconSize.Size20, dpiScale)
+        IconService.Instance.ApplyToButton(btnTestConnection, IconType.PlcConnect, IconSize.Size20, dpiScale)
+
+    End Sub
+
+    Private Sub OnThemeChanged(effectiveTheme As AppTheme)
+
+        If InvokeRequired Then
+            Invoke(Sub() OnThemeChanged(effectiveTheme))
+            Return
+        End If
+
+        ApplyIcons()
+
+    End Sub
+
     Private Sub SettingsControl_VisibleChanged(sender As Object, e As EventArgs)
 
         If Me.Visible Then
+
             LoadSettingsIntoForm()
+
+            ' Re-syncs whichever category currently happens to be on
+            ' screen - the same staleness SettingsForm.ShowCategory's own
+            ' explicit Apply*ToControl calls exist to close, since this
+            ' page (and every category page it holds) stays alive and
+            ' attached even while Form1 has a different page docked.
+            Dim current = FindCategory(_activeCategoryName)
+
+            If current.HasValue Then
+                ThemeService.Instance.ApplyThemeToControl(current.Value.Page)
+                LocalizationService.Instance.ApplyLanguageToControl(current.Value.Page)
+            End If
+
         End If
 
     End Sub
@@ -208,8 +517,8 @@ Public Class SettingsControl
         _loadedSettings = newSettings
 
         Dim applyNow As DialogResult = MessageBox.Show(
-            "Settings have been saved. Apply them now?",
-            "Apply Settings",
+            LocalizationService.Instance.Translate(StringKeys.SetCtlApplySettingsBody),
+            LocalizationService.Instance.Translate(StringKeys.SetCtlApplySettingsTitle),
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question)
 
@@ -273,9 +582,9 @@ Public Class SettingsControl
 
         ApplySettingsToControls(_loadedSettings)
 
-        SetStatusMessage("Changes discarded.", Color.DimGray)
+        SetStatusMessage(LocalizationService.Instance.Translate(StringKeys.StatusChangesDiscarded), Color.DimGray)
 
-        lblTestConnectionResult.Text = "Not tested yet."
+        lblTestConnectionResult.Text = LocalizationService.Instance.Translate(StringKeys.StatusNotTestedYet)
         lblTestConnectionResult.ForeColor = SystemColors.ControlText
 
     End Sub
@@ -289,7 +598,7 @@ Public Class SettingsControl
             .Slot = 1
         })
 
-        SetStatusMessage("Defaults restored. Press Save or Apply to keep them.", Color.DimGray)
+        SetStatusMessage(LocalizationService.Instance.Translate(StringKeys.StatusDefaultsRestored), Color.DimGray)
 
     End Sub
 
@@ -303,7 +612,7 @@ Public Class SettingsControl
         Dim errorMessage As String = Nothing
 
         If Not TryValidate(errorMessage) Then
-            lblTestConnectionResult.Text = $"Failure: {errorMessage}"
+            lblTestConnectionResult.Text = LocalizationService.Instance.Translate(StringKeys.StatusFailurePrefix) & errorMessage
             lblTestConnectionResult.ForeColor = Color.Firebrick
             Return
         End If
@@ -317,7 +626,7 @@ Public Class SettingsControl
 
         btnTestConnection.Enabled = False
         lblTestConnectionResult.ForeColor = SystemColors.ControlText
-        lblTestConnectionResult.Text = "Testing..."
+        lblTestConnectionResult.Text = LocalizationService.Instance.Translate(StringKeys.StatusTesting)
 
         Dim success As Boolean = False
         Dim resultMessage As String = ""
@@ -332,8 +641,8 @@ Public Class SettingsControl
                     success = testService.Connect(cpu, ip, rack, slot, timeoutMs, enableKeepAlive:=False)
 
                     resultMessage = If(success,
-                        "Connection successful.",
-                        "Unable to establish a connection. Check the IP address, rack/slot, and network path.")
+                        LocalizationService.Instance.Translate(StringKeys.StatusConnSuccessMessage),
+                        LocalizationService.Instance.Translate(StringKeys.StatusConnFailMessage))
 
                 Catch ex As Exception
 
@@ -351,10 +660,10 @@ Public Class SettingsControl
         btnTestConnection.Enabled = True
 
         If success Then
-            lblTestConnectionResult.Text = "Successful: " & resultMessage
+            lblTestConnectionResult.Text = LocalizationService.Instance.Translate(StringKeys.StatusSuccessfulPrefix) & resultMessage
             lblTestConnectionResult.ForeColor = Color.SeaGreen
         Else
-            lblTestConnectionResult.Text = "Failure: " & resultMessage
+            lblTestConnectionResult.Text = LocalizationService.Instance.Translate(StringKeys.StatusFailurePrefix) & resultMessage
             lblTestConnectionResult.ForeColor = Color.Firebrick
         End If
 
@@ -410,18 +719,18 @@ Public Class SettingsControl
         If result.Success Then
 
             MessageBox.Show(
-                "TIA Portal initialized successfully." & vbCrLf & vbCrLf &
-                $"Version: {result.PortalVersion}",
-                "Test TIA Connection",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlTestConnectionSuccess) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlVersionFormat), result.PortalVersion),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlTestConnectionTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
 
         Else
 
             MessageBox.Show(
-                "Initialization failed." & vbCrLf & vbCrLf &
-                $"Reason: {result.ErrorMessage}",
-                "Test TIA Connection",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlInitFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), result.ErrorMessage),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlTestConnectionTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 
@@ -450,19 +759,19 @@ Public Class SettingsControl
                 Dim info As TIAProjectInfo = _tiaProjectService.OpenProject(dialog.FileName)
 
                 MessageBox.Show(
-                    "Project opened successfully" & vbCrLf & vbCrLf &
-                    $"Project: {info.ProjectName}" & vbCrLf &
-                    $"Version: {info.ProjectVersion}",
-                    "Open TIA Project",
+                    LocalizationService.Instance.Translate(StringKeys.SetCtlProjectOpenedSuccess) & vbCrLf & vbCrLf &
+                    String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlProjectFormat), info.ProjectName) & vbCrLf &
+                    String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlVersionFormat), info.ProjectVersion),
+                    LocalizationService.Instance.Translate(StringKeys.SetCtlOpenProjectTitle),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information)
 
             Catch ex As Exception
 
                 MessageBox.Show(
-                    "Failed to open project." & vbCrLf & vbCrLf &
-                    $"Reason: {ex.Message}",
-                    "Open TIA Project",
+                    LocalizationService.Instance.Translate(StringKeys.SetCtlOpenProjectFailed) & vbCrLf & vbCrLf &
+                    String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                    LocalizationService.Instance.Translate(StringKeys.SetCtlOpenProjectTitle),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error)
 
@@ -478,8 +787,8 @@ Public Class SettingsControl
         _tiaProjectService.CloseProject()
 
         MessageBox.Show(
-            "Project closed successfully.",
-            "Close TIA Project",
+            LocalizationService.Instance.Translate(StringKeys.SetCtlProjectClosedSuccess),
+            LocalizationService.Instance.Translate(StringKeys.SetCtlCloseProjectTitle),
             MessageBoxButtons.OK,
             MessageBoxIcon.Information)
 
@@ -497,10 +806,10 @@ Public Class SettingsControl
             Dim report As TIADeviceReport = _tiaProjectService.GetDevices()
 
             MessageBox.Show(
-                "Device Enumeration Complete" & vbCrLf & vbCrLf &
-                $"Devices: {report.DeviceCount}" & vbCrLf &
-                $"PLCs: {report.PLCCount}",
-                "Browse Devices",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlDeviceEnumComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlDevicesFormat), report.DeviceCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlPlcsFormat), report.PLCCount),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseDevicesTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
 
@@ -517,9 +826,9 @@ Public Class SettingsControl
         Catch ex As Exception
 
             MessageBox.Show(
-                "Device enumeration failed." & vbCrLf & vbCrLf &
-                $"Reason: {ex.Message}",
-                "Browse Devices",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlDeviceEnumFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseDevicesTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 
@@ -540,13 +849,13 @@ Public Class SettingsControl
             Dim report As TIAProgramBlockReport = _tiaProjectService.GetProgramBlocks()
 
             MessageBox.Show(
-                "Program Block Enumeration Complete" & vbCrLf & vbCrLf &
-                $"Blocks: {report.BlockCount}" & vbCrLf &
-                $"DB: {report.DataBlockCount}" & vbCrLf &
-                $"FB: {report.FunctionBlockCount}" & vbCrLf &
-                $"FC: {report.FunctionCount}" & vbCrLf &
-                $"OB: {report.OrganizationBlockCount}",
-                "Browse Program Blocks",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlProgramBlockEnumComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlBlocksFormat), report.BlockCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlDbFormat), report.DataBlockCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlFbFormat), report.FunctionBlockCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlFcFormat), report.FunctionCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlObFormat), report.OrganizationBlockCount),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseProgramBlocksTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
 
@@ -563,9 +872,9 @@ Public Class SettingsControl
         Catch ex As Exception
 
             MessageBox.Show(
-                "Program block enumeration failed." & vbCrLf & vbCrLf &
-                $"Reason: {ex.Message}",
-                "Browse Program Blocks",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlProgramBlockEnumFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseProgramBlocksTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 
@@ -585,12 +894,12 @@ Public Class SettingsControl
             Dim report As TIADataBlockReport = _tiaProjectService.GetDataBlocks()
 
             MessageBox.Show(
-                "Data Block Enumeration Complete" & vbCrLf & vbCrLf &
-                $"Total DB: {report.DataBlockCount}" & vbCrLf &
-                $"Global DB: {report.GlobalDataBlockCount}" & vbCrLf &
-                $"Instance DB: {report.InstanceDataBlockCount}" & vbCrLf &
-                $"System DB: {report.SystemDataBlockCount}",
-                "Browse Data Blocks",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlDataBlockEnumComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlTotalDbFormat), report.DataBlockCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlGlobalDbFormat), report.GlobalDataBlockCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlInstanceDbFormat), report.InstanceDataBlockCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlSystemDbFormat), report.SystemDataBlockCount),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseDataBlocksTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
 
@@ -607,9 +916,9 @@ Public Class SettingsControl
         Catch ex As Exception
 
             MessageBox.Show(
-                "Data Block enumeration failed." & vbCrLf & vbCrLf &
-                $"Reason: {ex.Message}",
-                "Browse Data Blocks",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlDataBlockEnumFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseDataBlocksTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 
@@ -630,10 +939,10 @@ Public Class SettingsControl
             Dim report As TIADataBlockMemberReport = _tiaProjectService.GetDataBlockMembers()
 
             MessageBox.Show(
-                "DB Member Enumeration Complete" & vbCrLf & vbCrLf &
-                $"Data Blocks: {report.DataBlockCount}" & vbCrLf &
-                $"Members: {report.MemberCount}",
-                "Browse DB Members",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlDbMemberEnumComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlDataBlocksFormat), report.DataBlockCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlMembersFormat), report.MemberCount),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseDbMembersTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
 
@@ -650,9 +959,9 @@ Public Class SettingsControl
         Catch ex As Exception
 
             MessageBox.Show(
-                "DB member enumeration failed." & vbCrLf & vbCrLf &
-                $"Reason: {ex.Message}",
-                "Browse DB Members",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlDbMemberEnumFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowseDbMembersTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 
@@ -673,20 +982,20 @@ Public Class SettingsControl
             Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository)
 
             MessageBox.Show(
-                "Import completed." & vbCrLf & vbCrLf &
-                $"Imported: {result.ImportedCount}" & vbCrLf &
-                $"Skipped: {result.SkippedCount}" & vbCrLf &
-                $"Validation errors: {result.Errors.Count}",
-                "Import from TIA",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlImportedFormat), result.ImportedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlSkippedFormat), result.SkippedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlValidationErrorsFormat), result.Errors.Count),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
 
         Catch ex As Exception
 
             MessageBox.Show(
-                "Import failed." & vbCrLf & vbCrLf &
-                $"Reason: {ex.Message}",
-                "Import from TIA",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 
@@ -709,12 +1018,12 @@ Public Class SettingsControl
             Dim syncReport As TIASynchronizationReport = TIASynchronizationService.Compare(memberReport, _tagRepository)
 
             MessageBox.Show(
-                "Synchronization Preview" & vbCrLf & vbCrLf &
-                $"New: {syncReport.NewCount}" & vbCrLf &
-                $"Existing: {syncReport.ExistingCount}" & vbCrLf &
-                $"Changed: {syncReport.ChangedCount}" & vbCrLf &
-                $"Invalid: {syncReport.InvalidCount}",
-                "Preview Synchronization",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlSyncPreview) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlNewFormat), syncReport.NewCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlExistingFormat), syncReport.ExistingCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlChangedFormat), syncReport.ChangedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlInvalidFormat), syncReport.InvalidCount),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlPreviewSyncTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)
 
@@ -731,9 +1040,90 @@ Public Class SettingsControl
         Catch ex As Exception
 
             MessageBox.Show(
-                "Synchronization preview failed." & vbCrLf & vbCrLf &
-                $"Reason: {ex.Message}",
-                "Preview Synchronization",
+                LocalizationService.Instance.Translate(StringKeys.SetCtlSyncPreviewFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlPreviewSyncTitle),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error)
+
+        End Try
+
+    End Sub
+
+    ' Temporary diagnostic button for Sprint 13.9 (Execute
+    ' Synchronization). Reuses GetDataBlockMembers() (Sprint 13.6) to
+    ' gather current TIA data, hands it to
+    ' TIASynchronizationService.ExecuteSynchronization() to actually apply
+    ' Add/Update against _tagRepository, then refreshes Tag Manager's grid
+    ' via its existing (now Public) PopulateFromRepository() - no new
+    ' refresh method - before showing the summary.
+    Private Sub btnExecuteSynchronization_Click(sender As Object, e As EventArgs) Handles btnExecuteSynchronization.Click
+
+        Try
+
+            Dim memberReport As TIADataBlockMemberReport = _tiaProjectService.GetDataBlockMembers()
+
+            Dim result As TIASynchronizationResult = TIASynchronizationService.ExecuteSynchronization(memberReport, _tagRepository)
+
+            _tagManagerPage.PopulateFromRepository()
+
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.SetCtlSyncComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlAddedFormat), result.AddedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlUpdatedFormat), result.UpdatedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlSkippedFormat), result.SkippedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlFailedFormat), result.FailedCount),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlExecuteSyncTitle),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information)
+
+        Catch ex As Exception
+
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.SetCtlSyncFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlExecuteSyncTitle),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error)
+
+        End Try
+
+    End Sub
+
+    ' Temporary diagnostic button for Sprint 14.1 (PLC List). GetPlcs()
+    ' already verifies TiaPortal initialized and a project open, reporting
+    ' any failure as a plain Exception - this handler just displays the
+    ' summary, then the read-only PLCBrowserForm if at least one PLC was
+    ' found.
+    Private Sub btnBrowsePlcs_Click(sender As Object, e As EventArgs) Handles btnBrowsePlcs.Click
+
+        Try
+
+            Dim report As TIAPlcReport = _tiaProjectService.GetPlcs()
+
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.SetCtlPlcEnumComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlPlcsFoundFormat), report.PlcCount),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowsePlcsTitle),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information)
+
+            If report.Plcs.Count > 0 Then
+
+                Using browserForm As New PLCBrowserForm(report.Plcs)
+
+                    browserForm.ShowDialog(Me)
+
+                End Using
+
+            End If
+
+        Catch ex As Exception
+
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.SetCtlPlcEnumFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlBrowsePlcsTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error)
 

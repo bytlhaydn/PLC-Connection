@@ -1,4 +1,4 @@
-﻿Imports S7.Net
+Imports S7.Net
 Imports S7.Net.Types
 Imports System.IO
 Imports System.Net.NetworkInformation
@@ -36,40 +36,198 @@ Public Class Form1
     Private ReadOnly writeQueueService As New WriteQueueService()
     Private ReadOnly tagRepository As New TagRepository()
     Private ReadOnly allLogs As New List(Of LogEntry)
+
+    Private ReadOnly plcConfigurationRepository As New PLCConfigurationRepository()
+    Private ReadOnly plcConnectionManager As New PLCConnectionManager(plcConfigurationRepository)
+    Private ReadOnly plcPollingManager As New PLCPollingManager(plcConnectionManager)
+    Private ReadOnly plcRecoveryManager As New PLCRecoveryManager(plcConnectionManager, plcPollingManager, settingsService)
+    Private ReadOnly alarmHistoryService As New AlarmHistoryService(plcService)
+    Private alarmAcknowledgementService As AlarmAcknowledgementService
+    Private alarmFilterService As AlarmFilterService
+    Private alarmSearchService As AlarmSearchService
+    Private alarmDetailsService As AlarmDetailsService
+    Private alarmExportService As AlarmExportService
+    Private alarmTimelineService As AlarmTimelineService
+    Private alarmHistoryStatisticsService As AlarmHistoryStatisticsService
+    Private alarmReportService As AlarmReportService
+    Private ReadOnly databaseManager As New DatabaseManager()
+    Private ReadOnly logFileService As New LogFileService(loggingService)
+    Private applicationSettingsRepository As ApplicationSettingsRepository
+    Private pollingSettingsService As PollingSettingsService
+    Private communicationSettingsService As CommunicationSettingsService
+    Private loggingSettingsService As LoggingSettingsService
+    Private databaseSettingsService As DatabaseSettingsService
+    Private themeSettingsService As ThemeSettingsService
+    Private languageSettingsService As LanguageSettingsService
+    Private backupService As BackupService
+    Private ReadOnly dashboardService As DashboardService
+    Private ReadOnly readStatisticsService As ReadStatisticsService
+    Private ReadOnly writeStatisticsService As WriteStatisticsService
+    Private ReadOnly alarmStatisticsService As AlarmStatisticsService
+    Private ReadOnly connectionAnalyticsService As ConnectionAnalyticsService
+    Private ReadOnly runtimeStatisticsRepository As RuntimeStatisticsRepository
+    Private ReadOnly runtimeStatisticsService As RuntimeStatisticsService
+    Private ReadOnly performanceDashboardService As PerformanceDashboardService
+    Private ReadOnly trendColorManager As New TrendColorManager()
+    Private ReadOnly trendHistoryService As New TrendHistoryService()
+    Private ReadOnly trendService As TrendService
+    Private ReadOnly trendNavigationService As TrendNavigationService
+    Private ReadOnly watchMonitoringService As WatchMonitoringService
+    Private ReadOnly trendEngine As TrendEngine
+    Private ReadOnly trendTimeRangeService As TrendTimeRangeService
+    Private ReadOnly trendExportService As TrendExportService
+    Private ReadOnly watchListRepository As New WatchListRepository()
+    Private ReadOnly watchRefreshService As WatchRefreshService
+    Private ReadOnly watchWriteService As WatchWriteService
+    Private ReadOnly watchHighlightService As New WatchHighlightService()
+    Private ReadOnly watchModeService As WatchModeService
+    Private ReadOnly watchAutoRefreshService As New WatchAutoRefreshService()
+    Private ReadOnly logViewerService As LogViewerService
+    Private ReadOnly logFilterService As LogFilterService
+    Private ReadOnly logSearchService As LogSearchService
+    Private ReadOnly logExportService As LogExportService
+    Private ReadOnly plcStatusService As PLCStatusService
+
     Private dashboardPage As DashboardControl
     Private plcMonitorPage As PLCMonitorControl
     Private diagnosticsPage As DiagnosticsControl
     Private alarmPage As AlarmControl
+    Private alarmHistoryPage As AlarmHistoryControl
+    Private alarmTimelinePage As AlarmTimelineControl
+    Private alarmStatisticsPage As AlarmStatisticsControl
+    Private alarmReportPage As AlarmReportControl
     Private logsPage As LogsControl
+    Private logViewerPage As LogViewerControl
     Private tagManagerPage As TagManagerControl
+    Private plcManagerPage As PLCManagerControl
+    Private watchTablePage As WatchTableControl
+    Private trendPage As TrendControl
     Private settingsPage As SettingsControl
 
+    ' Collapsible nav sidebar: every nav Label gets a real IconService-drawn
+    ' icon (a child PictureBox, since Label has no TextImageRelation) instead
+    ' of the handful of hand-typed emoji prefixes a few of them used to
+    ' carry. Built here in code, not in the Designer file, since generating
+    ' 16 new controls by hand-editing Form1.Designer.vb is exactly the kind
+    ' of repetitive, error-prone edit that already produced this file's
+    ' earlier BeginInit()/SuspendLayout() duplication bugs.
+    Private ReadOnly _navIcons As New Dictionary(Of Label, PictureBox)
+    Private ReadOnly _navOriginalText As New Dictionary(Of Label, String)
+    Private _menuToggleButton As Label
+    Private _menuCollapsed As Boolean = False
+    Private Const ExpandedMenuWidth As Integer = 240
+    Private Const CollapsedMenuWidth As Integer = 56
+    Private Const NavIconSize As Integer = 20
 
+    Public Sub New()
+        InitializeComponent()
 
+        ' 1. Repositories
+        runtimeStatisticsRepository = New RuntimeStatisticsRepository(databaseManager)
+        Dim alarmRepository As New AlarmRepository(databaseManager)
+        Dim tagReadHistoryRepository As New TagReadHistoryRepository(databaseManager)
+        Dim tagWriteHistoryRepository As New TagWriteHistoryRepository(databaseManager)
+        Dim connectionHistoryRepository As New ConnectionHistoryRepository(databaseManager)
 
+        ' 2. Base Monitoring Services
+        watchMonitoringService = New WatchMonitoringService(plcConnectionManager, plcPollingManager, tagRepository, watchListRepository)
+        watchRefreshService = New WatchRefreshService(watchMonitoringService, plcPollingManager, watchListRepository, tagRepository)
+        watchWriteService = New WatchWriteService(plcConnectionManager, plcPollingManager, tagRepository, watchMonitoringService)
+        watchModeService = New WatchModeService(watchMonitoringService, watchWriteService, plcConnectionManager, New TIAProjectService())
 
-    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        ' 3. Alarm Services
+        alarmAcknowledgementService = New AlarmAcknowledgementService(plcService.alarmService, alarmHistoryService)
+        alarmFilterService = New AlarmFilterService(alarmHistoryService)
+        alarmSearchService = New AlarmSearchService(alarmFilterService)
+        alarmDetailsService = New AlarmDetailsService(alarmHistoryService, plcService.alarmService, tagRepository, plcConnectionManager, watchMonitoringService)
+        alarmTimelineService = New AlarmTimelineService(alarmHistoryService)
+        alarmHistoryStatisticsService = New AlarmHistoryStatisticsService(alarmHistoryService, alarmAcknowledgementService, plcService.alarmService)
+        alarmExportService = New AlarmExportService(alarmSearchService, alarmHistoryStatisticsService, alarmAcknowledgementService, alarmDetailsService)
 
-        dashboardPage = New DashboardControl()
+        ' 4. Historical & Export Services
+        Dim historicalAnalyticsService As New HistoricalAnalyticsService(runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository)
 
-        plcMonitorPage = New PLCMonitorControl(
-    plcService,
-    writeQueueService,
-    loggingService,
-    settingsService,
-    pollingService)
+        Dim pdfReportService As New PdfReportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
+        Dim excelReportService As New ExcelReportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
+        Dim csvExportService As New CsvExportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
+        Dim printService As New PrintService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
 
-        diagnosticsPage = New DiagnosticsControl(
-    plcService,
-    pollingService,
-    loggingService)
-        alarmPage = New AlarmControl(plcService, settingsService)
+        alarmReportService = New AlarmReportService(alarmRepository, pdfReportService, excelReportService, csvExportService, printService)
 
+        ' 5. Settings & Backup Services
+        applicationSettingsRepository = New ApplicationSettingsRepository(databaseManager)
+        pollingSettingsService = New PollingSettingsService(applicationSettingsRepository)
+        communicationSettingsService = New CommunicationSettingsService(applicationSettingsRepository)
+        loggingSettingsService = New LoggingSettingsService(applicationSettingsRepository)
+        databaseSettingsService = New DatabaseSettingsService(applicationSettingsRepository, databaseManager, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository)
+        themeSettingsService = New ThemeSettingsService(applicationSettingsRepository)
+        languageSettingsService = New LanguageSettingsService(applicationSettingsRepository)
+        backupService = New BackupService(applicationSettingsRepository, databaseManager)
+
+        ' 6. Controls & Pages
+
+        ' Constructed before diagnosticsPage (instead of at its previous spot
+        ' further down) purely so the Diagnostics UI redesign can pass it
+        ' into DiagnosticsControl's constructor for the new Performance
+        ' card's CPU/Memory/Thread figures - RuntimeStatisticsService itself
+        ' is unchanged, this only reorders when Form1 happens to construct
+        ' it. All 4 of its own dependencies are field initializers
+        ' (plcConnectionManager/plcPollingManager/writeQueueService/
+        ' plcService), so they're already available here regardless of this
+        ' method's own execution order.
+        runtimeStatisticsService = New RuntimeStatisticsService(plcConnectionManager, plcPollingManager, writeQueueService, plcService)
+
+        diagnosticsPage = New DiagnosticsControl(plcService, pollingService, loggingService, runtimeStatisticsService)
+        tagManagerPage = New TagManagerControl(tagRepository, plcConfigurationRepository)
+
+        dashboardService = New DashboardService(plcConnectionManager, plcPollingManager, plcConfigurationRepository, tagRepository, plcService, pollingService, diagnosticsPage, tagManagerPage)
+        readStatisticsService = New ReadStatisticsService(diagnosticsPage, plcService, plcConnectionManager, plcPollingManager)
+        writeStatisticsService = New WriteStatisticsService(diagnosticsPage, plcService, writeQueueService, plcPollingManager)
+        alarmPage = New AlarmControl(plcService, settingsService, alarmHistoryService, alarmAcknowledgementService)
+        alarmStatisticsService = New AlarmStatisticsService(plcService, alarmPage)
+        connectionAnalyticsService = New ConnectionAnalyticsService(plcConfigurationRepository, plcConnectionManager, plcRecoveryManager)
+        performanceDashboardService = New PerformanceDashboardService(dashboardService, readStatisticsService, writeStatisticsService, alarmStatisticsService, connectionAnalyticsService, runtimeStatisticsService)
+
+        dashboardPage = New DashboardControl(dashboardService, readStatisticsService, writeStatisticsService, alarmStatisticsService, connectionAnalyticsService, runtimeStatisticsService, performanceDashboardService)
+        plcMonitorPage = New PLCMonitorControl(plcService, writeQueueService, loggingService, settingsService, pollingService, communicationSettingsService, tagRepository, plcConfigurationRepository, readStatisticsService, writeStatisticsService)
+        alarmHistoryPage = New AlarmHistoryControl(alarmHistoryService, alarmFilterService, alarmSearchService, alarmDetailsService, alarmAcknowledgementService, alarmExportService, tagRepository)
+        alarmTimelinePage = New AlarmTimelineControl(alarmTimelineService, alarmDetailsService)
+        alarmStatisticsPage = New AlarmStatisticsControl(alarmHistoryStatisticsService)
+        alarmReportPage = New AlarmReportControl(alarmReportService, alarmExportService, alarmAcknowledgementService)
         logsPage = New LogsControl(loggingService, settingsService)
 
-        tagManagerPage = New TagManagerControl(tagRepository)
+        logViewerService = New LogViewerService(loggingService)
+        logFilterService = New LogFilterService(logViewerService)
+        logSearchService = New LogSearchService(logFilterService)
+        logExportService = New LogExportService(logSearchService)
+        logViewerPage = New LogViewerControl(logViewerService, logFilterService, logSearchService, logFileService, logExportService)
 
-        settingsPage = New SettingsControl(settingsService, plcService, pollingService, tagRepository)
+        plcStatusService = New PLCStatusService(plcConfigurationRepository, plcConnectionManager, plcPollingManager, tagRepository)
+        plcManagerPage = New PLCManagerControl(plcConfigurationRepository, plcConnectionManager, plcPollingManager, plcStatusService, plcRecoveryManager)
+        watchTablePage = New WatchTableControl(watchListRepository, tagRepository, watchMonitoringService, watchHighlightService, watchRefreshService, watchAutoRefreshService, watchWriteService, watchModeService)
+
+        trendService = New TrendService(tagRepository, trendColorManager, trendHistoryService)
+        trendNavigationService = New TrendNavigationService(trendService)
+        trendEngine = New TrendEngine(watchMonitoringService, trendService)
+        trendTimeRangeService = New TrendTimeRangeService(trendHistoryService, trendNavigationService)
+        trendExportService = New TrendExportService(trendService, trendTimeRangeService, tagRepository)
+        trendPage = New TrendControl(trendService, tagRepository, trendNavigationService, trendEngine, trendTimeRangeService, trendExportService)
+
+        settingsPage = New SettingsControl(settingsService, plcService, pollingService, tagRepository, tagManagerPage, databaseManager, logFileService, pollingSettingsService, communicationSettingsService, loggingSettingsService, databaseSettingsService, backupService, themeSettingsService, languageSettingsService)
+    End Sub
+
+    Public Sub StopAllRuntimeServices()
+        Try
+            pollingService?.Stop()
+            plcService?.Disconnect()
+            plcConnectionManager?.DisconnectAll()
+            plcPollingManager?.StopAll()
+        Catch ex As Exception
+            LoggingService.Instance.LogException(ex, "Form1.StopAllRuntimeServices")
+        End Try
+    End Sub
+
+    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
         AddHandler loggingService.LogGenerated, AddressOf OnLogGenerated
         loggingService.StartNewSession()
@@ -116,9 +274,107 @@ Public Class Form1
 
         UpdateConnectionUI(False)
 
+        SetupResponsiveMenu()
+
         LoadPage(dashboardPage)
 
         AutoConnectIfConfigured(settings)
+
+    End Sub
+
+    ' Gives every nav Label a real icon and a top-of-sidebar toggle that
+    ' collapses the menu to icon-only. Reuses IconService (the single
+    ' authority for every icon in the app - see Sprint 31.3) rather than
+    ' drawing anything new; the toggle button's Click just flips pnlMenu
+    ' between its two fixed widths and hides/restores each Label's text -
+    ' pnlContent (Dock=Fill) already reflows around whatever width pnlMenu
+    ' ends up at.
+    Private Sub SetupResponsiveMenu()
+
+        Dim mapping As New List(Of (NavLabel As Label, Icon As IconType, Handler As EventHandler)) From {
+            (btnDashboard, IconType.NavDashboard, New EventHandler(AddressOf btnDashboard_Click)),
+            (btnPLCMonitor, IconType.NavPlcMonitor, New EventHandler(AddressOf btnPLCMonitor_Click)),
+            (btnDiagnostics, IconType.NavDiagnostics, New EventHandler(AddressOf btnDiagnostics_Click)),
+            (btnAlarms, IconType.NavAlarms, New EventHandler(AddressOf btnAlarms_Click)),
+            (btnLogs, IconType.NavLogs, New EventHandler(AddressOf btnLogs_Click)),
+            (btnTagManager, IconType.NavTagManager, New EventHandler(AddressOf btnTagManager_Click)),
+            (btnWatchTable, IconType.NavWatchTable, New EventHandler(AddressOf btnWatchTable_Click)),
+            (btnPlcManager, IconType.NavPlcManager, New EventHandler(AddressOf btnPlcManager_Click)),
+            (btnTrend, IconType.NavTrend, New EventHandler(AddressOf btnTrend_Click)),
+            (btnSettings, IconType.NavSettings, New EventHandler(AddressOf btnSettings_Click)),
+            (btnAlarmHistory, IconType.AlarmBell, New EventHandler(AddressOf btnAlarmHistory_Click)),
+            (btnAlarmTimeline, IconType.StatusInfo, New EventHandler(AddressOf btnAlarmTimeline_Click)),
+            (btnAlarmStatistics, IconType.ReportChart, New EventHandler(AddressOf btnAlarmStatistics_Click)),
+            (btnAlarmReports, IconType.ReportDocument, New EventHandler(AddressOf btnAlarmReports_Click)),
+            (btnLogViewer, IconType.ActionSearch, New EventHandler(AddressOf btnLogViewer_Click))
+        }
+
+        Dim iconOptions As New IconOptions With {.Size = NavIconSize, .TintColor = Color.White}
+
+        For Each entry In mapping
+
+            Dim navLabel As Label = entry.NavLabel
+
+            _navOriginalText(navLabel) = navLabel.Text
+            navLabel.Padding = New Padding(48, navLabel.Padding.Top, 0, navLabel.Padding.Bottom)
+
+            Dim icon As New PictureBox() With {
+                .Image = IconService.Instance.GetIcon(entry.Icon, iconOptions),
+                .SizeMode = PictureBoxSizeMode.CenterImage,
+                .Size = New Size(NavIconSize, NavIconSize),
+                .BackColor = Color.Transparent,
+                .Location = New Point(16, (navLabel.Height - NavIconSize) \ 2),
+                .Cursor = Cursors.Hand
+            }
+
+            ' Label already owns the real navigation Click handler
+            ' (Handles btnXxx.Click) - the icon just needs to trigger the
+            ' same one, since a PictureBox sitting on top of the Label would
+            ' otherwise swallow clicks that land on it.
+            AddHandler icon.Click, entry.Handler
+
+            navLabel.Controls.Add(icon)
+            _navIcons(navLabel) = icon
+
+        Next
+
+        Dim toggle As New Label() With {
+            .Text = "☰",
+            .Dock = DockStyle.Top,
+            .Height = 32,
+            .BackColor = Color.DimGray,
+            .ForeColor = Color.White,
+            .Font = New Font("Segoe UI", 13.0F),
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Cursor = Cursors.Hand,
+            .Name = "btnMenuToggle"
+        }
+        AddHandler toggle.Click, AddressOf BtnMenuToggle_Click
+        pnlMenu.Controls.Add(toggle)
+        _menuToggleButton = toggle
+
+    End Sub
+
+    Private Sub BtnMenuToggle_Click(sender As Object, e As EventArgs)
+
+        _menuCollapsed = Not _menuCollapsed
+
+        pnlMenu.Width = If(_menuCollapsed, CollapsedMenuWidth, ExpandedMenuWidth)
+        pnlMenu.PerformLayout()
+
+        lblTitle.Text = If(_menuCollapsed, "", "PLC Diagnostic Tool")
+
+        For Each pair In _navIcons
+
+            Dim navLabel As Label = pair.Key
+            Dim icon As PictureBox = pair.Value
+
+            navLabel.Text = If(_menuCollapsed, "", _navOriginalText(navLabel))
+
+            Dim iconX As Integer = If(_menuCollapsed, Math.Max(0, (navLabel.Width - NavIconSize) \ 2), 16)
+            icon.Location = New Point(iconX, (navLabel.Height - NavIconSize) \ 2)
+
+        Next
 
     End Sub
 
@@ -1311,6 +1567,18 @@ Public Class Form1
 
         pnlContent.ResumeLayout()
 
+        ' Every nav page is constructed once and kept alive off-tree while
+        ' some other page is docked (see each page's own "never disposed,
+        ' just docked/undocked" VisibleChanged handlers) - a theme/language
+        ' change that happens while THIS page isn't the one docked never
+        ' reaches it, since ThemeService.ApplyTheme/LocalizationService.
+        ' ApplyLanguage only walk Application.OpenForms (Form1 and whatever
+        ' currently sits inside pnlContent). Catching it up here, the
+        ' moment it's actually shown, mirrors SettingsForm.ShowCategory's
+        ' identical fix for its own category pages.
+        ThemeService.Instance.ApplyThemeToControl(page)
+        LocalizationService.Instance.ApplyLanguageToControl(page)
+
     End Sub
 
     Private Sub btnDashboard_Click(sender As Object, e As EventArgs) Handles btnDashboard.Click
@@ -1354,6 +1622,55 @@ Public Class Form1
         LoadPage(tagManagerPage)
 
     End Sub
+
+    Private Sub btnWatchTable_Click(sender As Object, e As EventArgs) Handles btnWatchTable.Click
+
+        LoadPage(watchTablePage)
+
+    End Sub
+
+    Private Sub btnPlcManager_Click(sender As Object, e As EventArgs) Handles btnPlcManager.Click
+
+        LoadPage(plcManagerPage)
+
+    End Sub
+
+    Private Sub btnTrend_Click(sender As Object, e As EventArgs) Handles btnTrend.Click
+
+        LoadPage(trendPage)
+
+    End Sub
+
+    Private Sub btnAlarmHistory_Click(sender As Object, e As EventArgs) Handles btnAlarmHistory.Click
+
+        LoadPage(alarmHistoryPage)
+
+    End Sub
+
+    Private Sub btnAlarmTimeline_Click(sender As Object, e As EventArgs) Handles btnAlarmTimeline.Click
+
+        LoadPage(alarmTimelinePage)
+
+    End Sub
+
+    Private Sub btnAlarmStatistics_Click(sender As Object, e As EventArgs) Handles btnAlarmStatistics.Click
+
+        LoadPage(alarmStatisticsPage)
+
+    End Sub
+
+    Private Sub btnAlarmReports_Click(sender As Object, e As EventArgs) Handles btnAlarmReports.Click
+
+        LoadPage(alarmReportPage)
+
+    End Sub
+
+    Private Sub btnLogViewer_Click(sender As Object, e As EventArgs) Handles btnLogViewer.Click
+
+        LoadPage(logViewerPage)
+
+    End Sub
+
 End Class
 
 

@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class ValidationResultsForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -52,18 +52,21 @@ Partial Class ValidationResultsForm
         colErrTagName.HeaderText = "Tag Name"
         colErrTagName.Name = "colErrTagName"
         colErrTagName.ReadOnly = True
+        colErrTagName.Tag = "ValResultsColName"
         '
         ' colErrAddress
         '
         colErrAddress.HeaderText = "Address"
         colErrAddress.Name = "colErrAddress"
         colErrAddress.ReadOnly = True
+        colErrAddress.Tag = "ValResultsColAddress"
         '
         ' colErrMessage
         '
         colErrMessage.HeaderText = "Error"
         colErrMessage.Name = "colErrMessage"
         colErrMessage.ReadOnly = True
+        colErrMessage.Tag = "ValResultsColError"
         '
         ' pnlBottom
         '
@@ -83,6 +86,7 @@ Partial Class ValidationResultsForm
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 32)
         btnClose.TabIndex = 0
+        btnClose.Tag = "ValResultsBtnClose"
         btnClose.Text = "Close"
         btnClose.UseVisualStyleBackColor = True
         '
@@ -98,6 +102,7 @@ Partial Class ValidationResultsForm
         MinimumSize = New Size(500, 300)
         Name = "ValidationResultsForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "ValResultsFormTitle"
         Text = "Validation Results"
         CType(dgvErrors, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)

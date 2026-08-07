@@ -1,0 +1,1180 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>PLC Diagnostic Tool</value>
+  </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="NavPlcMonitor" xml:space="preserve">
+    <value>PLC Monitor</value>
+  </data>
+  <data name="NavDiagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="NavAlarms" xml:space="preserve">
+    <value>Alarms</value>
+  </data>
+  <data name="NavLogs" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="NavTagManager" xml:space="preserve">
+    <value>Tag Manager</value>
+  </data>
+  <data name="NavWatchTable" xml:space="preserve">
+    <value>Watch Table</value>
+  </data>
+  <data name="NavPlcManager" xml:space="preserve">
+    <value>PLC Manager</value>
+  </data>
+  <data name="NavTrend" xml:space="preserve">
+    <value>Trend</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="NavAlarmHistory" xml:space="preserve">
+    <value>📜  Alarm History</value>
+  </data>
+  <data name="NavAlarmTimeline" xml:space="preserve">
+    <value>⏱  Alarm Timeline</value>
+  </data>
+  <data name="NavAlarmStatistics" xml:space="preserve">
+    <value>📊  Alarm Statistics</value>
+  </data>
+  <data name="NavAlarmReports" xml:space="preserve">
+    <value>📄  Alarm Reports</value>
+  </data>
+  <data name="NavLogViewer" xml:space="preserve">
+    <value>📜  Log Viewer</value>
+  </data>
+  <data name="NavAppSettings" xml:space="preserve">
+    <value>⚙  App Settings</value>
+  </data>
+  <data name="CatGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="CatPolling" xml:space="preserve">
+    <value>Polling</value>
+  </data>
+  <data name="CatCommunication" xml:space="preserve">
+    <value>Communication</value>
+  </data>
+  <data name="CatLogging" xml:space="preserve">
+    <value>Logging</value>
+  </data>
+  <data name="CatDatabase" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="CatTheme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="CatLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="CatAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="BtnOK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="BtnApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="MsgInvalidSettingsTitle" xml:space="preserve">
+    <value>Invalid Settings</value>
+  </data>
+  <data name="PageGeneralTitle" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="PageGeneralDescription" xml:space="preserve">
+    <value>Application information and file locations.</value>
+  </data>
+  <data name="PagePollingTitle" xml:space="preserve">
+    <value>Polling</value>
+  </data>
+  <data name="PagePollingDescription" xml:space="preserve">
+    <value>Polling interval and reconnect behavior.</value>
+  </data>
+  <data name="PageCommunicationTitle" xml:space="preserve">
+    <value>Communication</value>
+  </data>
+  <data name="PageCommunicationDescription" xml:space="preserve">
+    <value>PLC connection timeouts and retry behavior.</value>
+  </data>
+  <data name="PageLoggingTitle" xml:space="preserve">
+    <value>Logging</value>
+  </data>
+  <data name="PageLoggingDescription" xml:space="preserve">
+    <value>Log file level, size, and retention.</value>
+  </data>
+  <data name="PageDatabaseTitle" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="PageDatabaseDescription" xml:space="preserve">
+    <value>Database location, history retention, and storage behavior.</value>
+  </data>
+  <data name="PageThemeTitle" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="PageThemeDescription" xml:space="preserve">
+    <value>Application color theme and preview.</value>
+  </data>
+  <data name="PageAboutTitle" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="PageAboutDescription" xml:space="preserve">
+    <value>Application information and credits.</value>
+  </data>
+  <data name="PageLanguageTitle" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="PageLanguageDescription" xml:space="preserve">
+    <value>Application language and preview.</value>
+  </data>
+  <data name="LabelLanguage" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="CheckboxFollowSystemLanguage" xml:space="preserve">
+    <value>Always Follow System Language</value>
+  </data>
+  <data name="LanguagePreviewFormat" xml:space="preserve">
+    <value>Current Language: {0}</value>
+  </data>
+  <data name="NameEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="NameTurkish" xml:space="preserve">
+    <value>Turkish</value>
+  </data>
+  <data name="NameSystem" xml:space="preserve">
+    <value>System Default</value>
+  </data>
+  <!-- Intentionally English-only (no Strings.tr.resx entry), and never
+       assigned to any control's Tag - exists solely so runtime validation
+       can exercise the real "missing translation falls back to English
+       and logs a warning" path against actual production resources
+       rather than a synthetic key that exists nowhere at all. -->
+  <data name="UntranslatedSample" xml:space="preserve">
+    <value>Untranslated Sample</value>
+  </data>
+  <data name="ValErrSettingsEmpty" xml:space="preserve">
+    <value>Settings cannot be empty.</value>
+  </data>
+  <data name="ValErrSaveFailed" xml:space="preserve">
+    <value>Settings could not be saved. See the log for details.</value>
+  </data>
+  <data name="ValErrPollingInterval" xml:space="preserve">
+    <value>Polling Interval must be between {0} ms and {1} ms.</value>
+  </data>
+  <data name="ValErrConnectionTimeout" xml:space="preserve">
+    <value>Connection Timeout must be between {0} ms and {1} ms.</value>
+  </data>
+  <data name="ValErrReadTimeout" xml:space="preserve">
+    <value>Read Timeout must be between {0} ms and {1} ms.</value>
+  </data>
+  <data name="ValErrWriteTimeout" xml:space="preserve">
+    <value>Write Timeout must be between {0} ms and {1} ms.</value>
+  </data>
+  <data name="ValErrRetryCount" xml:space="preserve">
+    <value>Retry Count must be between {0} and {1}.</value>
+  </data>
+  <data name="ValErrRetryDelay" xml:space="preserve">
+    <value>Retry Delay must be between {0} ms and {1} ms.</value>
+  </data>
+  <data name="ValErrLogLevel" xml:space="preserve">
+    <value>Log Level must be one of Trace, Debug, Info, Warning, Error, Critical.</value>
+  </data>
+  <data name="ValErrMaxLogFileSize" xml:space="preserve">
+    <value>Maximum Log File Size must be between {0} MB and {1} MB.</value>
+  </data>
+  <data name="ValErrMaxLogFiles" xml:space="preserve">
+    <value>Maximum Log Files must be between {0} and {1}.</value>
+  </data>
+  <data name="ValErrMaxRuntimeHistory" xml:space="preserve">
+    <value>Maximum Runtime History Records must be between {0} and {1}.</value>
+  </data>
+  <data name="ValErrMaxTagReadHistory" xml:space="preserve">
+    <value>Maximum Tag Read History Records must be between {0} and {1}.</value>
+  </data>
+  <data name="ValErrMaxTagWriteHistory" xml:space="preserve">
+    <value>Maximum Tag Write History Records must be between {0} and {1}.</value>
+  </data>
+  <data name="ValErrTheme" xml:space="preserve">
+    <value>Theme must be one of Light, Dark, or System Default.</value>
+  </data>
+  <data name="ValErrThemeApplyFailed" xml:space="preserve">
+    <value>Theme was saved but could not be fully applied. See the log for details.</value>
+  </data>
+  <data name="ValErrLanguage" xml:space="preserve">
+    <value>Language must be one of English, Turkish, or System Default.</value>
+  </data>
+  <data name="ValErrLanguageApplyFailed" xml:space="preserve">
+    <value>Language was saved but could not be fully applied. See the log for details.</value>
+  </data>
+  <data name="AlmCtlPageTitle" xml:space="preserve"><value>Alarms</value></data>
+  <data name="AlmCtlPageDescription" xml:space="preserve"><value>Live alarm feed from the PLC. Acknowledge to clear operator attention.</value></data>
+  <data name="AlmCtlLastAlarmCaption" xml:space="preserve"><value>Last Alarm</value></data>
+  <data name="AlmCtlActiveAlarms" xml:space="preserve"><value>Active Alarms :</value></data>
+  <data name="AlmCtlLastAlarmTime" xml:space="preserve"><value>Last Alarm Time :</value></data>
+  <data name="AlmCtlAcknowledge" xml:space="preserve"><value>Acknowledge</value></data>
+  <data name="AlmCtlAcknowledgeAll" xml:space="preserve"><value>Acknowledge All</value></data>
+  <data name="AlmCtlColTime" xml:space="preserve"><value>Time</value></data>
+  <data name="AlmCtlColSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="AlmCtlColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="AlmCtlColTagName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="AlmCtlColDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="AlmCtlColOldValue" xml:space="preserve"><value>Old Value</value></data>
+  <data name="AlmCtlColNewValue" xml:space="preserve"><value>New Value</value></data>
+  <data name="AlmCtlColAcknowledged" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="AlmHistPageTitle" xml:space="preserve"><value>Alarm History</value></data>
+  <data name="AlmHistPageDescription" xml:space="preserve"><value>Every alarm occurrence, including cleared alarms. Newest first.</value></data>
+  <data name="AlmHistClearHistory" xml:space="preserve"><value>Clear History</value></data>
+  <data name="AlmHistDetails" xml:space="preserve"><value>Alarm Details</value></data>
+  <data name="AlmHistExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="AlmHistExportPdf" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="AlmHistSeverityLabel" xml:space="preserve"><value>Severity:</value></data>
+  <data name="AlmHistStateLabel" xml:space="preserve"><value>State:</value></data>
+  <data name="AlmHistTagLabel" xml:space="preserve"><value>Tag:</value></data>
+  <data name="AlmHistDateRangeLabel" xml:space="preserve"><value>Date Range:</value></data>
+  <data name="AlmHistApplyFilter" xml:space="preserve"><value>Apply Filter</value></data>
+  <data name="AlmHistClearFilter" xml:space="preserve"><value>Clear Filter</value></data>
+  <data name="AlmHistSearchLabel" xml:space="preserve"><value>Search:</value></data>
+  <data name="AlmHistSearchFieldLabel" xml:space="preserve"><value>Field:</value></data>
+  <data name="AlmHistCaseSensitive" xml:space="preserve"><value>Case Sensitive</value></data>
+  <data name="AlmHistClearSearch" xml:space="preserve"><value>Clear Search</value></data>
+  <data name="AlmHistColRaisedTime" xml:space="preserve"><value>Raised Time</value></data>
+  <data name="AlmHistColClearedTime" xml:space="preserve"><value>Cleared Time</value></data>
+  <data name="AlmHistColDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="AlmHistColSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="AlmHistColTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="AlmHistColAlarm" xml:space="preserve"><value>Alarm</value></data>
+  <data name="AlmHistColMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="AlmHistColState" xml:space="preserve"><value>State</value></data>
+  <data name="AlmHistColAcknowledged" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="AlmHistColAcknowledgedBy" xml:space="preserve"><value>Acknowledged By</value></data>
+  <data name="AlmHistColAcknowledgedTime" xml:space="preserve"><value>Acknowledged Time</value></data>
+  <data name="AlmTimePageTitle" xml:space="preserve"><value>Alarm Timeline</value></data>
+  <data name="AlmTimePageDescription" xml:space="preserve"><value>Chronological sequence of every alarm Raised / Cleared event.</value></data>
+  <data name="AlmTimeAllAlarms" xml:space="preserve"><value>All Alarms</value></data>
+  <data name="AlmTimeSelectedAlarm" xml:space="preserve"><value>Selected Alarm</value></data>
+  <data name="AlmTimeColTime" xml:space="preserve"><value>Time</value></data>
+  <data name="AlmTimeColEvent" xml:space="preserve"><value>Event</value></data>
+  <data name="AlmTimeColSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="AlmTimeColTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="AlmTimeColAlarm" xml:space="preserve"><value>Alarm</value></data>
+  <data name="AlmTimeColDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="AlmStatPageTitle" xml:space="preserve"><value>Alarm Statistics</value></data>
+  <data name="AlmStatPageDescription" xml:space="preserve"><value>Live, read-only statistics calculated from Alarm History.</value></data>
+  <data name="AlmStatTotal" xml:space="preserve"><value>Total Alarms</value></data>
+  <data name="AlmStatActive" xml:space="preserve"><value>Active</value></data>
+  <data name="AlmStatCleared" xml:space="preserve"><value>Cleared</value></data>
+  <data name="AlmStatAcknowledged" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="AlmStatCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="AlmStatWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="AlmStatInformation" xml:space="preserve"><value>Information</value></data>
+  <data name="AlmStatAvgDuration" xml:space="preserve"><value>Average Duration</value></data>
+  <data name="AlmStatLongestDuration" xml:space="preserve"><value>Longest Duration</value></data>
+  <data name="AlmStatMostFrequent" xml:space="preserve"><value>Most Frequent Alarm</value></data>
+  <data name="AlmStatSeverityDistribution" xml:space="preserve"><value>Severity Distribution</value></data>
+  <data name="AlmStatAlarmFrequency" xml:space="preserve"><value>Alarm Frequency (Top 10)</value></data>
+  <data name="AlmRptPageTitle" xml:space="preserve"><value>Alarm Reports</value></data>
+  <data name="AlmRptPageDescription" xml:space="preserve"><value>Generate a professional Alarm Report and review it before exporting.</value></data>
+  <data name="AlmRptReportTypeLabel" xml:space="preserve"><value>Report Type:</value></data>
+  <data name="AlmRptDateRangeLabel" xml:space="preserve"><value>Date Range:</value></data>
+  <data name="AlmRptToLabel" xml:space="preserve"><value>to</value></data>
+  <data name="AlmRptGenerateReport" xml:space="preserve"><value>Generate Report</value></data>
+  <data name="AlmRptTotal" xml:space="preserve"><value>Total Alarms</value></data>
+  <data name="AlmRptActive" xml:space="preserve"><value>Active</value></data>
+  <data name="AlmRptCleared" xml:space="preserve"><value>Cleared</value></data>
+  <data name="AlmRptAcknowledged" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="AlmRptCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="AlmRptWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="AlmRptInformation" xml:space="preserve"><value>Information</value></data>
+  <data name="AlmRptAvgDuration" xml:space="preserve"><value>Average Duration</value></data>
+  <data name="AlmRptLongestDuration" xml:space="preserve"><value>Longest Duration</value></data>
+  <data name="AlmRptTopAlarms" xml:space="preserve"><value>Top 10 Most Frequent Alarms</value></data>
+  <data name="AlmRptColAlarmName" xml:space="preserve"><value>Alarm Name</value></data>
+  <data name="AlmRptColOccurrences" xml:space="preserve"><value>Occurrences</value></data>
+  <data name="AlmRptColRaisedTime" xml:space="preserve"><value>Raised Time</value></data>
+  <data name="AlmRptColClearedTime" xml:space="preserve"><value>Cleared Time</value></data>
+  <data name="AlmRptColDuration" xml:space="preserve"><value>Duration</value></data>
+  <data name="AlmRptColSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="AlmRptColState" xml:space="preserve"><value>State</value></data>
+  <data name="AlmRptColAcknowledged" xml:space="preserve"><value>Acknowledged</value></data>
+  <data name="AlmRptColTagName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="AlmRptColAlarmName2" xml:space="preserve"><value>Alarm Name</value></data>
+  <data name="AlmRptColMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="AlmRptExportPdf" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="AlmRptPrint" xml:space="preserve"><value>Print</value></data>
+  <data name="AlmDetGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="AlmDetAlarmName" xml:space="preserve"><value>Alarm Name:</value></data>
+  <data name="AlmDetMessage" xml:space="preserve"><value>Message:</value></data>
+  <data name="AlmDetSeverity" xml:space="preserve"><value>Severity:</value></data>
+  <data name="AlmDetState" xml:space="preserve"><value>State:</value></data>
+  <data name="AlmDetTagGroup" xml:space="preserve"><value>Tag</value></data>
+  <data name="AlmDetPlc" xml:space="preserve"><value>PLC:</value></data>
+  <data name="AlmDetTagName" xml:space="preserve"><value>Tag Name:</value></data>
+  <data name="AlmDetAddress" xml:space="preserve"><value>Address:</value></data>
+  <data name="AlmDetDataType" xml:space="preserve"><value>Data Type:</value></data>
+  <data name="AlmDetCurrentValue" xml:space="preserve"><value>Current Value:</value></data>
+  <data name="AlmDetTiming" xml:space="preserve"><value>Timing</value></data>
+  <data name="AlmDetRaisedTime" xml:space="preserve"><value>Raised Time:</value></data>
+  <data name="AlmDetClearedTime" xml:space="preserve"><value>Cleared Time:</value></data>
+  <data name="AlmDetDuration" xml:space="preserve"><value>Duration:</value></data>
+  <data name="AlmDetClose" xml:space="preserve"><value>Close</value></data>
+  <data name="AlmDetFormTitle" xml:space="preserve"><value>Alarm Details</value></data>
+  <data name="TrendPageTitle" xml:space="preserve"><value>Trend Monitoring</value></data>
+  <data name="TrendPageDescription" xml:space="preserve"><value>Add multiple Tags from Tag Manager to plot them together on one chart.</value></data>
+  <data name="TrendAvailableTags" xml:space="preserve"><value>Available Tags</value></data>
+  <data name="TrendAddToTrend" xml:space="preserve"><value>Add to Trend  →</value></data>
+  <data name="TrendSelectedTags" xml:space="preserve"><value>Selected Trend Tags</value></data>
+  <data name="TrendRemoveTag" xml:space="preserve"><value>Remove</value></data>
+  <data name="TrendRemoveAllTags" xml:space="preserve"><value>Remove All</value></data>
+  <data name="TrendLegend" xml:space="preserve"><value>Legend:</value></data>
+  <data name="TrendZoomIn" xml:space="preserve"><value>Zoom In</value></data>
+  <data name="TrendZoomOut" xml:space="preserve"><value>Zoom Out</value></data>
+  <data name="TrendPanLeft" xml:space="preserve"><value>◄ Pan</value></data>
+  <data name="TrendPanRight" xml:space="preserve"><value>Pan ►</value></data>
+  <data name="TrendResetView" xml:space="preserve"><value>Reset View</value></data>
+  <data name="TrendTimeRangeLabel" xml:space="preserve"><value>Time Range:</value></data>
+  <data name="TrendApplyCustomRange" xml:space="preserve"><value>Apply</value></data>
+  <data name="TrendResetToLive" xml:space="preserve"><value>Reset To Live</value></data>
+  <data name="TrendExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="TrendExportPng" xml:space="preserve"><value>Export PNG</value></data>
+  <data name="LogsPageTitle" xml:space="preserve"><value>Logs</value></data>
+  <data name="LogsPageDescription" xml:space="preserve"><value>Live diagnostic and event log from the application.</value></data>
+  <data name="LogsKpiTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="LogsKpiInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="LogsKpiWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LogsKpiError" xml:space="preserve"><value>Error</value></data>
+  <data name="LogsKpiCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="LogsColTime" xml:space="preserve"><value>Time</value></data>
+  <data name="LogsColLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="LogsColSource" xml:space="preserve"><value>Source</value></data>
+  <data name="LogsColMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="LogsColHistoryTime" xml:space="preserve"><value>Time</value></data>
+  <data name="LogsColHistoryTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="LogsColHistoryOldValue" xml:space="preserve"><value>Old Value</value></data>
+  <data name="LogsColHistoryNewValue" xml:space="preserve"><value>New Value</value></data>
+  <data name="LogViewPageTitle" xml:space="preserve"><value>Log Viewer</value></data>
+  <data name="LogViewPageDescription" xml:space="preserve"><value>Every system log generated by the application, live.</value></data>
+  <data name="LogViewPause" xml:space="preserve"><value>Pause</value></data>
+  <data name="LogViewResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="LogViewClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="LogViewAutoScroll" xml:space="preserve"><value>Auto Scroll</value></data>
+  <data name="LogViewOpenLogFolder" xml:space="preserve"><value>Open Log Folder</value></data>
+  <data name="LogViewCurrentLogFile" xml:space="preserve"><value>Current Log File:</value></data>
+  <data name="LogViewExportCsv" xml:space="preserve"><value>Export CSV</value></data>
+  <data name="LogViewExportTxt" xml:space="preserve"><value>Export TXT</value></data>
+  <data name="LogViewExportPdf" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="LogViewLevelsLabel" xml:space="preserve"><value>Levels:</value></data>
+  <data name="LogViewShowInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="LogViewShowWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LogViewShowError" xml:space="preserve"><value>Error</value></data>
+  <data name="LogViewShowCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="LogViewShowDebug" xml:space="preserve"><value>Debug</value></data>
+  <data name="LogViewSourceLabel" xml:space="preserve"><value>Source:</value></data>
+  <data name="LogViewTimeRangeLabel" xml:space="preserve"><value>Time Range:</value></data>
+  <data name="LogViewApplyFilter" xml:space="preserve"><value>Apply Filter</value></data>
+  <data name="LogViewClearFilter" xml:space="preserve"><value>Clear Filter</value></data>
+  <data name="LogViewSearchLabel" xml:space="preserve"><value>Search:</value></data>
+  <data name="LogViewSearchFieldLabel" xml:space="preserve"><value>Field:</value></data>
+  <data name="LogViewCaseSensitive" xml:space="preserve"><value>Case Sensitive</value></data>
+  <data name="LogViewClearSearch" xml:space="preserve"><value>Clear Search</value></data>
+  <data name="LogViewColTime" xml:space="preserve"><value>Time</value></data>
+  <data name="LogViewColLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="LogViewColSource" xml:space="preserve"><value>Source</value></data>
+  <data name="LogViewColMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="LogViewColThread" xml:space="preserve"><value>Thread</value></data>
+  <data name="WatchPageTitle" xml:space="preserve"><value>Watch Table</value></data>
+  <data name="WatchPageDescription" xml:space="preserve"><value>Organize existing Tags from Tag Manager into Watch Lists.</value></data>
+  <data name="WatchListsTitle" xml:space="preserve"><value>Watch Lists</value></data>
+  <data name="WatchNewWatchList" xml:space="preserve"><value>New Watch List</value></data>
+  <data name="WatchRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="WatchDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="WatchColTagName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="WatchColPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="WatchColAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="WatchColDataType" xml:space="preserve"><value>Data Type</value></data>
+  <data name="WatchColPreviousValue" xml:space="preserve"><value>Previous Value</value></data>
+  <data name="WatchColCurrentValue" xml:space="preserve"><value>Current Value</value></data>
+  <data name="WatchColQuality" xml:space="preserve"><value>Quality</value></data>
+  <data name="WatchColTimestamp" xml:space="preserve"><value>Timestamp</value></data>
+  <data name="WatchColLastChanged" xml:space="preserve"><value>Last Changed</value></data>
+  <data name="WatchAddTag" xml:space="preserve"><value>Add Tag</value></data>
+  <data name="WatchRemoveTag" xml:space="preserve"><value>Remove Tag</value></data>
+  <data name="WatchRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="WatchRefreshSelected" xml:space="preserve"><value>Refresh Selected</value></data>
+  <data name="WatchAutoRefresh" xml:space="preserve"><value>Auto Refresh</value></data>
+  <data name="WatchLastRefreshLabel" xml:space="preserve"><value>Last Refresh:</value></data>
+  <data name="WatchApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="WatchOperatingModeLabel" xml:space="preserve"><value>Operating Mode:</value></data>
+  <data name="DashPageTitle" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="DashPageDescription" xml:space="preserve"><value>Live overview of PLC connections, tags, alarms, and communication health.</value></data>
+  <data name="DashConnectedPlcsCard" xml:space="preserve"><value>Connected PLCs</value></data>
+  <data name="DashPollingPlcsCard" xml:space="preserve"><value>Polling PLCs</value></data>
+  <data name="DashActiveAlarmsCard" xml:space="preserve"><value>Active Alarms</value></data>
+  <data name="DashCommErrorsCard" xml:space="preserve"><value>Communication Errors</value></data>
+  <data name="DashTotalTagsCard" xml:space="preserve"><value>Total Tags</value></data>
+  <data name="DashAssignedTagsCard" xml:space="preserve"><value>Assigned Tags</value></data>
+  <data name="DashUnassignedTagsCard" xml:space="preserve"><value>Unassigned Tags</value></data>
+  <data name="DashUptimeCard" xml:space="preserve"><value>Application Uptime</value></data>
+  <data name="DashSystemSummaryGroup" xml:space="preserve"><value>System Summary</value></data>
+  <data name="DashTotalPlcsField" xml:space="preserve"><value>Total PLCs :</value></data>
+  <data name="DashConnectedField" xml:space="preserve"><value>Connected :</value></data>
+  <data name="DashDisconnectedField" xml:space="preserve"><value>Disconnected :</value></data>
+  <data name="DashPollingField" xml:space="preserve"><value>Polling :</value></data>
+  <data name="DashReadStatisticsGroup" xml:space="preserve"><value>Read Statistics</value></data>
+  <data name="DashResetStatisticsButton" xml:space="preserve"><value>Reset Statistics</value></data>
+  <data name="DashTotalReadsField" xml:space="preserve"><value>Total Reads :</value></data>
+  <data name="DashSuccessfulReadsField" xml:space="preserve"><value>Successful Reads :</value></data>
+  <data name="DashFailedReadsField" xml:space="preserve"><value>Failed Reads :</value></data>
+  <data name="DashSuccessRateField" xml:space="preserve"><value>Success Rate :</value></data>
+  <data name="DashCurrentLatencyField" xml:space="preserve"><value>Current Latency :</value></data>
+  <data name="DashAverageLatencyField" xml:space="preserve"><value>Average Latency :</value></data>
+  <data name="DashMinimumLatencyField" xml:space="preserve"><value>Minimum Latency :</value></data>
+  <data name="DashMaximumLatencyField" xml:space="preserve"><value>Maximum Latency :</value></data>
+  <data name="DashLastReadTimeField" xml:space="preserve"><value>Last Read Time :</value></data>
+  <data name="DashWriteStatisticsGroup" xml:space="preserve"><value>Write Statistics</value></data>
+  <data name="DashTotalWritesField" xml:space="preserve"><value>Total Writes :</value></data>
+  <data name="DashSuccessfulWritesField" xml:space="preserve"><value>Successful Writes :</value></data>
+  <data name="DashFailedWritesField" xml:space="preserve"><value>Failed Writes :</value></data>
+  <data name="DashLastWriteTimeField" xml:space="preserve"><value>Last Write Time :</value></data>
+  <data name="DashPendingWritesField" xml:space="preserve"><value>Pending Writes :</value></data>
+  <data name="DashAlarmStatisticsGroup" xml:space="preserve"><value>Alarm Statistics</value></data>
+  <data name="DashTotalAlarmsField" xml:space="preserve"><value>Total Alarms :</value></data>
+  <data name="DashActiveAlarmsField" xml:space="preserve"><value>Active Alarms :</value></data>
+  <data name="DashClearedAlarmsField" xml:space="preserve"><value>Cleared Alarms :</value></data>
+  <data name="DashAcknowledgedAlarmsField" xml:space="preserve"><value>Acknowledged Alarms :</value></data>
+  <data name="DashHighPriorityField" xml:space="preserve"><value>High Priority :</value></data>
+  <data name="DashMediumPriorityField" xml:space="preserve"><value>Medium Priority :</value></data>
+  <data name="DashLowPriorityField" xml:space="preserve"><value>Low Priority :</value></data>
+  <data name="DashAlarmRateField" xml:space="preserve"><value>Alarm Rate :</value></data>
+  <data name="DashLastAlarmTimeField" xml:space="preserve"><value>Last Alarm Time :</value></data>
+  <data name="DashMostRecentAlarmField" xml:space="preserve"><value>Most Recent Alarm :</value></data>
+  <data name="DashConnectionAnalyticsGroup" xml:space="preserve"><value>Connection Analytics</value></data>
+  <data name="DashConnectedPlcsField" xml:space="preserve"><value>Connected PLCs :</value></data>
+  <data name="DashDisconnectedPlcsField" xml:space="preserve"><value>Disconnected PLCs :</value></data>
+  <data name="DashRecoveringPlcsField" xml:space="preserve"><value>Recovering PLCs :</value></data>
+  <data name="DashConnectionAttemptsField" xml:space="preserve"><value>Connection Attempts :</value></data>
+  <data name="DashSuccessfulConnectionsField" xml:space="preserve"><value>Successful Connections :</value></data>
+  <data name="DashFailedConnectionsField" xml:space="preserve"><value>Failed Connections :</value></data>
+  <data name="DashConnectionSuccessRateField" xml:space="preserve"><value>Connection Success Rate :</value></data>
+  <data name="DashAverageConnectionDurationField" xml:space="preserve"><value>Average Connection Duration :</value></data>
+  <data name="DashLongestConnectionDurationField" xml:space="preserve"><value>Longest Connection Duration :</value></data>
+  <data name="DashTotalConnectedTimeField" xml:space="preserve"><value>Total Connected Time :</value></data>
+  <data name="DashMostReliablePlcField" xml:space="preserve"><value>Most Reliable PLC :</value></data>
+  <data name="DashLeastReliablePlcField" xml:space="preserve"><value>Least Reliable PLC :</value></data>
+  <data name="DashRuntimeStatisticsGroup" xml:space="preserve"><value>Runtime Statistics</value></data>
+  <data name="DashCpuUsageField" xml:space="preserve"><value>CPU Usage :</value></data>
+  <data name="DashManagedMemoryField" xml:space="preserve"><value>Managed Memory :</value></data>
+  <data name="DashWorkingSetField" xml:space="preserve"><value>Working Set :</value></data>
+  <data name="DashThreadCountField" xml:space="preserve"><value>Thread Count :</value></data>
+  <data name="DashPollingPlcsField" xml:space="preserve"><value>Polling PLCs :</value></data>
+  <data name="DashPerformanceDashboardGroup" xml:space="preserve"><value>Performance Dashboard</value></data>
+  <data name="DashOverallHealthCard" xml:space="preserve"><value>Overall Health</value></data>
+  <data name="DashCommHealthCard" xml:space="preserve"><value>Communication Health</value></data>
+  <data name="DashPlcHealthCard" xml:space="preserve"><value>PLC Health</value></data>
+  <data name="DashSystemHealthCard" xml:space="preserve"><value>System Health</value></data>
+  <data name="DashPerformanceScoreCard" xml:space="preserve"><value>Performance Score</value></data>
+  <data name="DashReadSuccessRateField" xml:space="preserve"><value>Read Success Rate :</value></data>
+  <data name="DashWriteSuccessRateField" xml:space="preserve"><value>Write Success Rate :</value></data>
+  <data name="DashCommErrorsField" xml:space="preserve"><value>Communication Errors :</value></data>
+  <data name="DashAlarmCountField" xml:space="preserve"><value>Alarm Count :</value></data>
+  <data name="DashMemoryUsageField" xml:space="preserve"><value>Memory Usage :</value></data>
+  <data name="DashAppUptimeField" xml:space="preserve"><value>Application Uptime :</value></data>
+  <data name="MsgValidationTitle" xml:space="preserve"><value>Validation</value></data>
+  <data name="MsgIpEmpty" xml:space="preserve"><value>IP Address cannot be empty.</value></data>
+  <data name="MsgIpInvalid" xml:space="preserve"><value>Invalid IP Address.</value></data>
+  <data name="MsgRackNotNumeric" xml:space="preserve"><value>Rack must be numeric.</value></data>
+  <data name="MsgRackNegative" xml:space="preserve"><value>Rack cannot be negative.</value></data>
+  <data name="MsgSlotNotNumeric" xml:space="preserve"><value>Slot must be numeric.</value></data>
+  <data name="MsgSlotNegative" xml:space="preserve"><value>Slot cannot be negative.</value></data>
+  <data name="MsgPollingIntervalInvalid" xml:space="preserve"><value>Polling Interval is invalid.</value></data>
+  <data name="MsgPollingIntervalRange" xml:space="preserve"><value>Polling Interval must be between 100 and 60000 ms.</value></data>
+  <data name="MsgPlcAlreadyConnected" xml:space="preserve"><value>PLC already connected.</value></data>
+  <data name="MsgEnterIpAddress" xml:space="preserve"><value>Please enter an IP Address.</value></data>
+  <data name="MsgRackMustBeValidNumber" xml:space="preserve"><value>Rack must be a valid number.</value></data>
+  <data name="MsgSlotMustBeValidNumber" xml:space="preserve"><value>Slot must be a valid number.</value></data>
+  <data name="MsgPlcConnectedSuccessfully" xml:space="preserve"><value>PLC connected successfully.</value></data>
+  <data name="MsgPlcConnectionFailed" xml:space="preserve"><value>PLC connection failed.</value></data>
+  <data name="MsgConfirmDisconnectTitle" xml:space="preserve"><value>Confirm Disconnect</value></data>
+  <data name="MsgConfirmDisconnectBody" xml:space="preserve"><value>Disconnect from the PLC?</value></data>
+  <data name="MsgPlcDisconnected" xml:space="preserve"><value>PLC connection has been disconnected.</value></data>
+  <data name="MsgPlcNotConnected" xml:space="preserve"><value>PLC is not connected.</value></data>
+  <data name="MsgEnterValue" xml:space="preserve"><value>Please enter a value.</value></data>
+  <data name="MsgEnterSerialNumber" xml:space="preserve"><value>Please enter a serial number.</value></data>
+  <data name="MsgEnterTypeCode" xml:space="preserve"><value>Please enter a type code.</value></data>
+  <data name="MsgSelectVariable" xml:space="preserve"><value>Please select a variable.</value></data>
+  <data name="MsgWriteSuccessful" xml:space="preserve"><value>Write successful.</value></data>
+  <data name="MsgWriteErrorPrefix" xml:space="preserve"><value>Write Error : </value></data>
+  <data name="MsgReadErrorPrefix" xml:space="preserve"><value>Read Error : </value></data>
+  <data name="MsgSettingsWindowTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="MsgSettingsWindowOpenFailed" xml:space="preserve"><value>The Settings window could not be opened. See the log for details.</value></data>
+  <data name="MsgSelectPlc" xml:space="preserve"><value>Please select a PLC.</value></data>
+  <data name="MsgValidationErrorTitle" xml:space="preserve"><value>Validation Error</value></data>
+  <data name="MsgWatchListNameEmpty" xml:space="preserve"><value>Watch List name cannot be empty.</value></data>
+  <data name="MsgWatchListNameExists" xml:space="preserve"><value>A Watch List with this name already exists.</value></data>
+  <data name="MsgSelectAtLeastOneTag" xml:space="preserve"><value>Please select at least one Tag.</value></data>
+  <data name="MsgSelectAlarmToAcknowledge" xml:space="preserve"><value>Please select an Alarm to acknowledge.</value></data>
+  <data name="MsgAlarmAlreadyClearedCannotAck" xml:space="preserve"><value>This alarm has already cleared and can no longer be acknowledged.</value></data>
+  <data name="MsgAlarmAlreadyAcknowledged" xml:space="preserve"><value>This alarm has already been acknowledged.</value></data>
+  <data name="MsgNoActiveAlarmsToAcknowledge" xml:space="preserve"><value>There are no Active Alarms to acknowledge.</value></data>
+  <data name="MsgAlarmDetailsUnavailableEvent" xml:space="preserve"><value>Alarm details are unavailable for this event.</value></data>
+  <data name="TrendAutoScaleOn" xml:space="preserve"><value>Auto Scale: On</value></data>
+  <data name="TrendAutoScaleOff" xml:space="preserve"><value>Auto Scale: Off</value></data>
+  <data name="TrendLiveOn" xml:space="preserve"><value>Live: On</value></data>
+  <data name="TrendLiveOff" xml:space="preserve"><value>Live: Off</value></data>
+  <data name="TrendAutoScrollOn" xml:space="preserve"><value>Auto Scroll: On</value></data>
+  <data name="TrendAutoScrollOff" xml:space="preserve"><value>Auto Scroll: Off</value></data>
+  <data name="AlmTimeSortOldestFirst" xml:space="preserve"><value>Sort: Oldest First</value></data>
+  <data name="AlmTimeSortNewestFirst" xml:space="preserve"><value>Sort: Newest First</value></data>
+  <data name="PollingEnableCheckbox" xml:space="preserve"><value>Enable Polling</value></data>
+  <data name="PollingIntervalLabel" xml:space="preserve"><value>Polling Interval</value></data>
+  <data name="PollingIntervalUnits" xml:space="preserve"><value>ms  (250 - 10000)</value></data>
+  <data name="PollingAutoStart" xml:space="preserve"><value>Auto Start Polling</value></data>
+  <data name="PollingPauseWhenDisconnected" xml:space="preserve"><value>Pause Polling While Disconnected</value></data>
+  <data name="CommConnectionTimeoutLabel" xml:space="preserve"><value>Connection Timeout</value></data>
+  <data name="CommConnectionTimeoutUnits" xml:space="preserve"><value>ms  (1000 - 60000)</value></data>
+  <data name="CommReadTimeoutLabel" xml:space="preserve"><value>Read Timeout</value></data>
+  <data name="CommReadTimeoutUnits" xml:space="preserve"><value>ms  (100 - 30000)</value></data>
+  <data name="CommWriteTimeoutLabel" xml:space="preserve"><value>Write Timeout</value></data>
+  <data name="CommWriteTimeoutUnits" xml:space="preserve"><value>ms  (100 - 30000)</value></data>
+  <data name="CommRetryCountLabel" xml:space="preserve"><value>Retry Count</value></data>
+  <data name="CommRetryCountUnits" xml:space="preserve"><value>attempts  (0 - 10)</value></data>
+  <data name="CommRetryDelayLabel" xml:space="preserve"><value>Retry Delay</value></data>
+  <data name="CommRetryDelayUnits" xml:space="preserve"><value>ms  (100 - 10000)</value></data>
+  <data name="CommAutoReconnect" xml:space="preserve"><value>Auto Reconnect</value></data>
+  <data name="LoggingEnableFileLogging" xml:space="preserve"><value>Enable File Logging</value></data>
+  <data name="LoggingLogLevelLabel" xml:space="preserve"><value>Log Level</value></data>
+  <data name="LoggingMaxFileSizeLabel" xml:space="preserve"><value>Maximum Log File Size</value></data>
+  <data name="LoggingMaxFileSizeUnits" xml:space="preserve"><value>MB  (1 - 500)</value></data>
+  <data name="LoggingMaxFilesLabel" xml:space="preserve"><value>Maximum Log Files</value></data>
+  <data name="LoggingMaxFilesUnits" xml:space="preserve"><value>files  (1 - 100)</value></data>
+  <data name="LoggingAutoFlush" xml:space="preserve"><value>Auto Flush Log File</value></data>
+  <data name="DbPathLabel" xml:space="preserve"><value>Database Path</value></data>
+  <data name="DbAutoCleanup" xml:space="preserve"><value>Enable Automatic Cleanup</value></data>
+  <data name="DbMaxRuntimeHistoryLabel" xml:space="preserve"><value>Maximum Runtime History Records</value></data>
+  <data name="DbRecordsUnits" xml:space="preserve"><value>records  (1,000 - 1,000,000)</value></data>
+  <data name="DbMaxTagReadHistoryLabel" xml:space="preserve"><value>Maximum Tag Read History Records</value></data>
+  <data name="DbMaxTagWriteHistoryLabel" xml:space="preserve"><value>Maximum Tag Write History Records</value></data>
+  <data name="DbWalMode" xml:space="preserve"><value>Enable WAL Mode</value></data>
+  <data name="DbRestartNote" xml:space="preserve"><value>Changes take effect the next time the application starts.</value></data>
+  <data name="DbForeignKeys" xml:space="preserve"><value>Enable Foreign Keys</value></data>
+  <data name="ThemeFieldLabel" xml:space="preserve"><value>Theme</value></data>
+  <data name="ThemeFollowSystemCheckbox" xml:space="preserve"><value>Always Follow System Theme</value></data>
+  <data name="ThemePreviewFormat" xml:space="preserve"><value>Preview ({0})</value></data>
+  <data name="ThemePreviewSampleHeader" xml:space="preserve"><value>Sample Header</value></data>
+  <data name="ThemePreviewSampleBody" xml:space="preserve"><value>Sample body text</value></data>
+  <data name="ThemePreviewMutedText" xml:space="preserve"><value>Muted description text</value></data>
+  <data name="ThemePreviewSampleInput" xml:space="preserve"><value>Sample input</value></data>
+  <data name="ThemePreviewSampleButton" xml:space="preserve"><value>Sample Button</value></data>
+  <data name="ThemeNameLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeNameDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ThemeNameSystem" xml:space="preserve"><value>System Default</value></data>
+  <data name="GenAppNameLabel" xml:space="preserve"><value>Application Name</value></data>
+  <data name="GenAppVersionLabel" xml:space="preserve"><value>Application Version</value></data>
+  <data name="GenBuildInfoLabel" xml:space="preserve"><value>Build Information</value></data>
+  <data name="GenDatabasePathLabel" xml:space="preserve"><value>Current Database Path</value></data>
+  <data name="GenLogFolderLabel" xml:space="preserve"><value>Current Log Folder</value></data>
+  <data name="GenConfigFileLabel" xml:space="preserve"><value>Current Configuration File</value></data>
+  <data name="AboutComingSoon" xml:space="preserve"><value>ℹ  Coming in a future sprint.</value></data>
+  <data name="AlmHistSevAll" xml:space="preserve"><value>All Severities</value></data>
+  <data name="AlmHistSevInformation" xml:space="preserve"><value>Information</value></data>
+  <data name="AlmHistSevWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="AlmHistSevAlarm" xml:space="preserve"><value>Alarm</value></data>
+  <data name="AlmHistSevCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="AlmHistStateAll" xml:space="preserve"><value>All</value></data>
+  <data name="AlmHistStateActive" xml:space="preserve"><value>Active</value></data>
+  <data name="AlmHistStateCleared" xml:space="preserve"><value>Cleared</value></data>
+  <data name="AlmHistDateAllTime" xml:space="preserve"><value>All Time</value></data>
+  <data name="AlmHistDateToday" xml:space="preserve"><value>Today</value></data>
+  <data name="AlmHistDateLast24Hours" xml:space="preserve"><value>Last 24 Hours</value></data>
+  <data name="AlmHistDateLast7Days" xml:space="preserve"><value>Last 7 Days</value></data>
+  <data name="AlmHistDateLast30Days" xml:space="preserve"><value>Last 30 Days</value></data>
+  <data name="AlmHistDateCustomRange" xml:space="preserve"><value>Custom Range</value></data>
+  <data name="AlmHistSearchAllFields" xml:space="preserve"><value>All Fields</value></data>
+  <data name="AlmHistSearchTagName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="AlmHistSearchAlarmName" xml:space="preserve"><value>Alarm Name</value></data>
+  <data name="AlmHistSearchMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="LogViewTimeAllTime" xml:space="preserve"><value>All Time</value></data>
+  <data name="LogViewTimeLastMinute" xml:space="preserve"><value>Last Minute</value></data>
+  <data name="LogViewTimeLast5Minutes" xml:space="preserve"><value>Last 5 Minutes</value></data>
+  <data name="LogViewTimeLastHour" xml:space="preserve"><value>Last Hour</value></data>
+  <data name="LogViewTimeToday" xml:space="preserve"><value>Today</value></data>
+  <data name="LogViewTimeCustomRange" xml:space="preserve"><value>Custom Range</value></data>
+  <data name="LogViewSearchAllFields" xml:space="preserve"><value>All Fields</value></data>
+  <data name="LogViewSearchMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="LogViewSearchSource" xml:space="preserve"><value>Source</value></data>
+  <data name="LogViewSearchLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="AlmRptTypeDaily" xml:space="preserve"><value>Daily</value></data>
+  <data name="AlmRptTypeWeekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="AlmRptTypeMonthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="AlmRptTypeCustom" xml:space="preserve"><value>Custom</value></data>
+  <data name="MsgExportSuccess" xml:space="preserve"><value>Export completed successfully.</value></data>
+  <data name="MsgExportFailed" xml:space="preserve"><value>Export failed.</value></data>
+  <data name="MsgReasonFormat" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="MsgExportedRecordsFormat" xml:space="preserve"><value>Exported: {0} records</value></data>
+  <data name="MsgExportedFileFormat" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="AlmHistNoHistoryToClear" xml:space="preserve"><value>There is no Alarm History to clear.</value></data>
+  <data name="AlmHistClearHistoryTitle" xml:space="preserve"><value>Clear Alarm History</value></data>
+  <data name="AlmHistClearHistoryWarning" xml:space="preserve"><value>This will permanently remove every Alarm History record.</value></data>
+  <data name="AlmHistClearHistoryContinue" xml:space="preserve"><value>Active alarms are not affected. Continue?</value></data>
+  <data name="AlmHistSelectRow" xml:space="preserve"><value>Please select an Alarm History row.</value></data>
+  <data name="AlmHistDetailsUnavailableRow" xml:space="preserve"><value>Alarm details are unavailable for this row.</value></data>
+  <data name="AlmHistDetailsCouldNotBeBuilt" xml:space="preserve"><value>Alarm details could not be built.</value></data>
+  <data name="AlmHistExportTitle" xml:space="preserve"><value>Alarm Export</value></data>
+  <data name="MsgFileFormat" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="AlmRptStartBeforeEnd" xml:space="preserve"><value>Start Date must be before End Date.</value></data>
+  <data name="AlmRptGenerationFailed" xml:space="preserve"><value>Report generation failed. See the Logs page for details.</value></data>
+  <data name="AlmRptGenerateFirst" xml:space="preserve"><value>Please generate a report first.</value></data>
+  <data name="AlmRptTitle" xml:space="preserve"><value>Alarm Report</value></data>
+  <data name="AlmRptExportSuccess" xml:space="preserve"><value>Report exported successfully.</value></data>
+  <data name="AlmRptRecordsFormat" xml:space="preserve"><value>Records: {0}</value></data>
+  <data name="AlmRptPrintPrepFailed" xml:space="preserve"><value>Could not prepare the report for printing.</value></data>
+  <data name="AlmRptPrintFailed" xml:space="preserve"><value>Printing failed. Make sure a PDF-capable application is installed and set as the default handler for PDF files.</value></data>
+  <data name="LogViewFolderOpenFailed" xml:space="preserve"><value>Could not open the Logs folder.</value></data>
+  <data name="LogViewExportTitle" xml:space="preserve"><value>Log Export</value></data>
+  <data name="LogViewExportedEntriesFormat" xml:space="preserve"><value>Exported: {0} entries</value></data>
+  <data name="TrendSelectTagToAdd" xml:space="preserve"><value>Please select a Tag to add.</value></data>
+  <data name="TrendCouldNotAddFormat" xml:space="preserve"><value>Could not add "{0}" to the Trend Chart.</value></data>
+  <data name="TrendSelectSeriesToRemove" xml:space="preserve"><value>Please select a Trend Series to remove.</value></data>
+  <data name="TrendNoSeriesToRemove" xml:space="preserve"><value>There are no Trend Series to remove.</value></data>
+  <data name="TrendExportTitle" xml:space="preserve"><value>Trend Export</value></data>
+  <data name="TrendExportedPointsFormat" xml:space="preserve"><value>Exported: {0} points</value></data>
+  <data name="WatchSelectWatchListFirst" xml:space="preserve"><value>Please select a Watch List first.</value></data>
+  <data name="WatchSelectListToRename" xml:space="preserve"><value>Please select a Watch List to rename.</value></data>
+  <data name="WatchSelectListToDelete" xml:space="preserve"><value>Please select a Watch List to delete.</value></data>
+  <data name="WatchConfirmDeleteTitle" xml:space="preserve"><value>Confirm Delete</value></data>
+  <data name="WatchConfirmDeleteFormat" xml:space="preserve"><value>Delete Watch List '{0}'? Its Tag references will be removed - the Tags themselves are not affected.</value></data>
+  <data name="WatchSelectTagToRemove" xml:space="preserve"><value>Please select a Tag to remove.</value></data>
+  <data name="WatchSelectTagToRefresh" xml:space="preserve"><value>Please select a Tag to refresh.</value></data>
+  <data name="WatchSelectTagToWrite" xml:space="preserve"><value>Please select a Tag to write to.</value></data>
+  <data name="WatchMonitorModeTitle" xml:space="preserve"><value>Monitor Mode</value></data>
+  <data name="WatchEditingDisabledMonitorMode" xml:space="preserve"><value>Editing is disabled while Monitor Mode is active.</value></data>
+  <data name="WatchForceModeTitle" xml:space="preserve"><value>Force Mode</value></data>
+  <data name="WatchForceModeNotSupported" xml:space="preserve"><value>Force Mode is not supported for this PLC.</value></data>
+  <data name="WatchValidationFailedTitle" xml:space="preserve"><value>Validation Failed</value></data>
+  <data name="WatchWriteRejectedFormat" xml:space="preserve"><value>Write rejected: {0}</value></data>
+  <data name="WatchWriteFailedTitle" xml:space="preserve"><value>Write Failed</value></data>
+  <data name="WatchWriteFailedFormat" xml:space="preserve"><value>Write failed: {0}</value></data>
+  <data name="SetCtlApplySettingsTitle" xml:space="preserve"><value>Apply Settings</value></data>
+  <data name="SetCtlApplySettingsBody" xml:space="preserve"><value>Settings have been saved. Apply them now?</value></data>
+  <data name="SetCtlTestConnectionTitle" xml:space="preserve"><value>Test TIA Connection</value></data>
+  <data name="SetCtlTestConnectionSuccess" xml:space="preserve"><value>TIA Portal initialized successfully.</value></data>
+  <data name="SetCtlVersionFormat" xml:space="preserve"><value>Version: {0}</value></data>
+  <data name="SetCtlInitFailed" xml:space="preserve"><value>Initialization failed.</value></data>
+  <data name="SetCtlOpenProjectTitle" xml:space="preserve"><value>Open TIA Project</value></data>
+  <data name="SetCtlProjectOpenedSuccess" xml:space="preserve"><value>Project opened successfully</value></data>
+  <data name="SetCtlProjectFormat" xml:space="preserve"><value>Project: {0}</value></data>
+  <data name="SetCtlOpenProjectFailed" xml:space="preserve"><value>Failed to open project.</value></data>
+  <data name="SetCtlCloseProjectTitle" xml:space="preserve"><value>Close TIA Project</value></data>
+  <data name="SetCtlProjectClosedSuccess" xml:space="preserve"><value>Project closed successfully.</value></data>
+  <data name="SetCtlBrowseDevicesTitle" xml:space="preserve"><value>Browse Devices</value></data>
+  <data name="SetCtlDeviceEnumComplete" xml:space="preserve"><value>Device Enumeration Complete</value></data>
+  <data name="SetCtlDevicesFormat" xml:space="preserve"><value>Devices: {0}</value></data>
+  <data name="SetCtlPlcsFormat" xml:space="preserve"><value>PLCs: {0}</value></data>
+  <data name="SetCtlDeviceEnumFailed" xml:space="preserve"><value>Device enumeration failed.</value></data>
+  <data name="SetCtlBrowseProgramBlocksTitle" xml:space="preserve"><value>Browse Program Blocks</value></data>
+  <data name="SetCtlProgramBlockEnumComplete" xml:space="preserve"><value>Program Block Enumeration Complete</value></data>
+  <data name="SetCtlBlocksFormat" xml:space="preserve"><value>Blocks: {0}</value></data>
+  <data name="SetCtlDbFormat" xml:space="preserve"><value>DB: {0}</value></data>
+  <data name="SetCtlFbFormat" xml:space="preserve"><value>FB: {0}</value></data>
+  <data name="SetCtlFcFormat" xml:space="preserve"><value>FC: {0}</value></data>
+  <data name="SetCtlObFormat" xml:space="preserve"><value>OB: {0}</value></data>
+  <data name="SetCtlProgramBlockEnumFailed" xml:space="preserve"><value>Program block enumeration failed.</value></data>
+  <data name="SetCtlBrowseDataBlocksTitle" xml:space="preserve"><value>Browse Data Blocks</value></data>
+  <data name="SetCtlDataBlockEnumComplete" xml:space="preserve"><value>Data Block Enumeration Complete</value></data>
+  <data name="SetCtlTotalDbFormat" xml:space="preserve"><value>Total DB: {0}</value></data>
+  <data name="SetCtlGlobalDbFormat" xml:space="preserve"><value>Global DB: {0}</value></data>
+  <data name="SetCtlInstanceDbFormat" xml:space="preserve"><value>Instance DB: {0}</value></data>
+  <data name="SetCtlSystemDbFormat" xml:space="preserve"><value>System DB: {0}</value></data>
+  <data name="SetCtlDataBlockEnumFailed" xml:space="preserve"><value>Data Block enumeration failed.</value></data>
+  <data name="SetCtlBrowseDbMembersTitle" xml:space="preserve"><value>Browse DB Members</value></data>
+  <data name="SetCtlDbMemberEnumComplete" xml:space="preserve"><value>DB Member Enumeration Complete</value></data>
+  <data name="SetCtlDataBlocksFormat" xml:space="preserve"><value>Data Blocks: {0}</value></data>
+  <data name="SetCtlMembersFormat" xml:space="preserve"><value>Members: {0}</value></data>
+  <data name="SetCtlDbMemberEnumFailed" xml:space="preserve"><value>DB member enumeration failed.</value></data>
+  <data name="SetCtlImportFromTiaTitle" xml:space="preserve"><value>Import from TIA</value></data>
+  <data name="SetCtlImportComplete" xml:space="preserve"><value>Import completed.</value></data>
+  <data name="SetCtlImportedFormat" xml:space="preserve"><value>Imported: {0}</value></data>
+  <data name="SetCtlSkippedFormat" xml:space="preserve"><value>Skipped: {0}</value></data>
+  <data name="SetCtlValidationErrorsFormat" xml:space="preserve"><value>Validation errors: {0}</value></data>
+  <data name="SetCtlImportFailed" xml:space="preserve"><value>Import failed.</value></data>
+  <data name="SetCtlPreviewSyncTitle" xml:space="preserve"><value>Preview Synchronization</value></data>
+  <data name="SetCtlSyncPreview" xml:space="preserve"><value>Synchronization Preview</value></data>
+  <data name="SetCtlNewFormat" xml:space="preserve"><value>New: {0}</value></data>
+  <data name="SetCtlExistingFormat" xml:space="preserve"><value>Existing: {0}</value></data>
+  <data name="SetCtlChangedFormat" xml:space="preserve"><value>Changed: {0}</value></data>
+  <data name="SetCtlInvalidFormat" xml:space="preserve"><value>Invalid: {0}</value></data>
+  <data name="SetCtlSyncPreviewFailed" xml:space="preserve"><value>Synchronization preview failed.</value></data>
+  <data name="SetCtlExecuteSyncTitle" xml:space="preserve"><value>Execute Synchronization</value></data>
+  <data name="SetCtlSyncComplete" xml:space="preserve"><value>Synchronization Complete</value></data>
+  <data name="SetCtlAddedFormat" xml:space="preserve"><value>Added: {0}</value></data>
+  <data name="SetCtlUpdatedFormat" xml:space="preserve"><value>Updated: {0}</value></data>
+  <data name="SetCtlFailedFormat" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="SetCtlSyncFailed" xml:space="preserve"><value>Synchronization failed.</value></data>
+  <data name="SetCtlBrowsePlcsTitle" xml:space="preserve"><value>Browse PLCs</value></data>
+  <data name="SetCtlPlcEnumComplete" xml:space="preserve"><value>PLC Enumeration Complete</value></data>
+  <data name="SetCtlPlcsFoundFormat" xml:space="preserve"><value>PLCs Found: {0}</value></data>
+  <data name="SetCtlPlcEnumFailed" xml:space="preserve"><value>PLC enumeration failed.</value></data>
+  <data name="TagMgrSelectTagToEdit" xml:space="preserve"><value>Please select a tag to edit.</value></data>
+  <data name="TagMgrSelectTag" xml:space="preserve"><value>Please select a tag.</value></data>
+  <data name="TagMgrImportTitle" xml:space="preserve"><value>Import Tags</value></data>
+  <data name="TagMgrExportTitle" xml:space="preserve"><value>Export Tags</value></data>
+  <data name="TagMgrExportedTagsFormat" xml:space="preserve"><value>Exported: {0} Tags</value></data>
+  <data name="TagMgrAssignPlcTitle" xml:space="preserve"><value>Assign PLC</value></data>
+  <data name="TagMgrPlcNoLongerExists" xml:space="preserve"><value>The selected PLC no longer exists.</value></data>
+  <data name="TagMgrValidateTagsTitle" xml:space="preserve"><value>Validate Tags</value></data>
+  <data name="TagMgrRepositoryValidationComplete" xml:space="preserve"><value>Repository Validation Complete</value></data>
+  <data name="TagMgrTotalTagsFormat" xml:space="preserve"><value>Total Tags: {0}</value></data>
+  <data name="TagMgrValidFormat" xml:space="preserve"><value>Valid: {0}</value></data>
+  <data name="TagMgrInvalidFormat" xml:space="preserve"><value>Invalid: {0}</value></data>
+  <data name="TagMgrDuplicateTagsTitle" xml:space="preserve"><value>Duplicate Tags</value></data>
+  <data name="TagMgrDuplicateAnalysisComplete" xml:space="preserve"><value>Duplicate Analysis Complete</value></data>
+  <data name="TagMgrDuplicateNamesFormat" xml:space="preserve"><value>Duplicate Names: {0}</value></data>
+  <data name="TagMgrDuplicateAddressesFormat" xml:space="preserve"><value>Duplicate Addresses: {0}</value></data>
+  <data name="TagMgrAddressAnalysisTitle" xml:space="preserve"><value>Address Analysis</value></data>
+  <data name="TagMgrAddressAnalysisComplete" xml:space="preserve"><value>Address Analysis Complete</value></data>
+  <data name="TagMgrInputsFormat" xml:space="preserve"><value>Inputs: {0}</value></data>
+  <data name="TagMgrOutputsFormat" xml:space="preserve"><value>Outputs: {0}</value></data>
+  <data name="TagMgrMarkersFormat" xml:space="preserve"><value>Markers: {0}</value></data>
+  <data name="TagMgrDataBlocksFormat" xml:space="preserve"><value>Data Blocks: {0}</value></data>
+  <data name="TagMgrUniqueDbsFormat" xml:space="preserve"><value>Unique DBs: {0}</value></data>
+  <data name="StatusEnabled" xml:space="preserve"><value>🟢 Enabled</value></data>
+  <data name="StatusDisabled" xml:space="preserve"><value>⚪ Disabled</value></data>
+  <data name="StatusConnected" xml:space="preserve"><value>🟢 Connected</value></data>
+  <data name="StatusDisconnected" xml:space="preserve"><value>⚪ Disconnected</value></data>
+  <data name="StatusConnecting" xml:space="preserve"><value>🟡 Connecting...</value></data>
+  <data name="StatusRunning" xml:space="preserve"><value>🟢 Running</value></data>
+  <data name="StatusStopped" xml:space="preserve"><value>⚪ Stopped</value></data>
+  <data name="StatusUnassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="PlcMgrSelectPlc" xml:space="preserve"><value>Please select a PLC.</value></data>
+  <data name="PlcMgrDeletePlcTitle" xml:space="preserve"><value>Delete PLC</value></data>
+  <data name="PlcMgrPlcCurrentlyConnected" xml:space="preserve"><value>The selected PLC is currently connected.</value></data>
+  <data name="PlcMgrDisconnectBeforeDeleting" xml:space="preserve"><value>Disconnect it before deleting.</value></data>
+  <data name="PlcMgrConfirmDeleteFormat" xml:space="preserve"><value>Are you sure you want to delete "{0}"?</value></data>
+  <data name="PlcMgrConnectPlcTitle" xml:space="preserve"><value>Connect PLC</value></data>
+  <data name="PlcMgrFailedToConnectFormat" xml:space="preserve"><value>Failed to connect to "{0}".</value></data>
+  <data name="PlcMgrStartPollingTitle" xml:space="preserve"><value>Start Polling</value></data>
+  <data name="PlcMgrNotConnectedFormat" xml:space="preserve"><value>"{0}" is not connected.</value></data>
+  <data name="PlcMgrConnectBeforePolling" xml:space="preserve"><value>Connect it before starting polling.</value></data>
+  <data name="PlcMgrFailedToStartPollingFormat" xml:space="preserve"><value>Failed to start polling for "{0}".</value></data>
+  <data name="PlcDashRefreshFailed" xml:space="preserve"><value>Failed to refresh PLC status.</value></data>
+  <data name="PlcDashRefreshStatusTitle" xml:space="preserve"><value>Refresh Status</value></data>
+  <data name="AppEventsUnhandledExceptionTitle" xml:space="preserve"><value>Unhandled Exception</value></data>
+  <data name="ValidationErrorTitle" xml:space="preserve"><value>Validation Error</value></data>
+  <data name="TagMgrFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="TagMgrFilterEnabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="TagMgrFilterDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="TrendRangeLast30Seconds" xml:space="preserve"><value>Last 30 Seconds</value></data>
+  <data name="TrendRangeLast1Minute" xml:space="preserve"><value>Last 1 Minute</value></data>
+  <data name="TrendRangeLast5Minutes" xml:space="preserve"><value>Last 5 Minutes</value></data>
+  <data name="TrendRangeLast15Minutes" xml:space="preserve"><value>Last 15 Minutes</value></data>
+  <data name="TrendRangeLast30Minutes" xml:space="preserve"><value>Last 30 Minutes</value></data>
+  <data name="TrendRangeLast1Hour" xml:space="preserve"><value>Last 1 Hour</value></data>
+  <data name="TrendRangeCustom" xml:space="preserve"><value>Custom</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="SeverityError" xml:space="preserve"><value>Error</value></data>
+  <data name="AlarmStateActive" xml:space="preserve"><value>Active</value></data>
+  <data name="AlarmStateCleared" xml:space="preserve"><value>Cleared</value></data>
+  <data name="EventTypeRaised" xml:space="preserve"><value>Raised</value></data>
+  <data name="BoolYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="BoolNo" xml:space="preserve"><value>No</value></data>
+  <data name="Form1PlcConnected" xml:space="preserve"><value>PLC Connected</value></data>
+  <data name="Form1PlcDisconnected" xml:space="preserve"><value>PLC Disconnected</value></data>
+  <data name="Form1PingTimeout" xml:space="preserve"><value>Timeout</value></data>
+  <data name="Form1PingError" xml:space="preserve"><value>Error</value></data>
+  <data name="Form1HealthCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="Form1HealthWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Form1HealthHealthy" xml:space="preserve"><value>Healthy</value></data>
+  <data name="Form1AlarmStatusActive" xml:space="preserve"><value>Alarm Status : ACTIVE</value></data>
+  <data name="Form1AlarmStatusNormal" xml:space="preserve"><value>Alarm Status : NORMAL</value></data>
+  <data name="Form1ActiveAlarmsFormat" xml:space="preserve"><value>Active Alarms : {0}</value></data>
+  <data name="AlmRptNoReportGenerated" xml:space="preserve"><value>No Report Generated</value></data>
+  <data name="AlmRptSelectTypeAndGenerate" xml:space="preserve"><value>Select a Report Type and click Generate Report.</value></data>
+  <data name="AlmRptPeriodFormat" xml:space="preserve"><value>Generated: {0}    |    Period: {1} to {2}</value></data>
+  <data name="AlmRptNoRecordsFound" xml:space="preserve"><value>    |    No records found for the selected period.</value></data>
+  <data name="DiagStatusIndicator" xml:space="preserve"><value>Connection Status</value></data>
+  <data name="DiagGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="DiagPlcNameTitle" xml:space="preserve"><value>PLC Name :</value></data>
+  <data name="DiagCpuTypeTitle" xml:space="preserve"><value>CPU Type :</value></data>
+  <data name="DiagPlcFamilyTitle" xml:space="preserve"><value>PLC Family :</value></data>
+  <data name="DiagCommDriverTitle" xml:space="preserve"><value>Communication Driver :</value></data>
+  <data name="DiagConnTypeTitle" xml:space="preserve"><value>Connection Type :</value></data>
+  <data name="DiagNetwork" xml:space="preserve"><value>Network</value></data>
+  <data name="DiagIpAddressTitle" xml:space="preserve"><value>PLC IP Address :</value></data>
+  <data name="DiagRackTitle" xml:space="preserve"><value>Rack :</value></data>
+  <data name="DiagSlotTitle" xml:space="preserve"><value>Slot :</value></data>
+  <data name="DiagCommTimeoutTitle" xml:space="preserve"><value>Communication Timeout :</value></data>
+  <data name="DiagKeepAliveTitle" xml:space="preserve"><value>Keep Alive Enabled :</value></data>
+  <data name="DiagSystemHealth" xml:space="preserve"><value>System Health</value></data>
+  <data name="DiagHealthTitle" xml:space="preserve"><value>System Health :</value></data>
+  <data name="DiagAlarmStatusTitle" xml:space="preserve"><value>Alarm Status :</value></data>
+  <data name="DiagActiveAlarmCountTitle" xml:space="preserve"><value>Active Alarms :</value></data>
+  <data name="DiagConnection" xml:space="preserve"><value>Connection</value></data>
+  <data name="DiagConnStateTitle" xml:space="preserve"><value>Connection State :</value></data>
+  <data name="DiagConnectedSinceTitle" xml:space="preserve"><value>Connected Since :</value></data>
+  <data name="DiagConnectionTimeTitle" xml:space="preserve"><value>Connection Duration :</value></data>
+  <data name="DiagLastCommTitle" xml:space="preserve"><value>Last Communication :</value></data>
+  <data name="DiagLastReadTitle" xml:space="preserve"><value>Last Successful Read :</value></data>
+  <data name="DiagLastWriteTitle" xml:space="preserve"><value>Last Successful Write :</value></data>
+  <data name="DiagDeviceInfo" xml:space="preserve"><value>Device Information</value></data>
+  <data name="DiagFirmwareTitle" xml:space="preserve"><value>Firmware Version :</value></data>
+  <data name="DiagHardwareTitle" xml:space="preserve"><value>Hardware Version :</value></data>
+  <data name="DiagOrderNumberTitle" xml:space="preserve"><value>Order Number :</value></data>
+  <data name="DiagSerialNumberTitle" xml:space="preserve"><value>Serial Number :</value></data>
+  <data name="DiagManufacturerTitle" xml:space="preserve"><value>Manufacturer :</value></data>
+  <data name="DiagModuleNameTitle" xml:space="preserve"><value>Module Name :</value></data>
+  <data name="DiagCommunicationInfo" xml:space="preserve"><value>Communication</value></data>
+  <data name="DiagPollingStatusTitle" xml:space="preserve"><value>Polling Status :</value></data>
+  <data name="DiagPollingTitle" xml:space="preserve"><value>Polling Interval :</value></data>
+  <data name="DiagPingTitle" xml:space="preserve"><value>Ping :</value></data>
+  <data name="DiagLatencyTitle" xml:space="preserve"><value>Latency :</value></data>
+  <data name="DiagReadTimeoutTitle" xml:space="preserve"><value>Read Timeout :</value></data>
+  <data name="DiagWriteTimeoutTitle" xml:space="preserve"><value>Write Timeout :</value></data>
+  <data name="DiagNetworkQuality" xml:space="preserve"><value>Network Quality</value></data>
+  <data name="DiagCurrentPingTitle" xml:space="preserve"><value>Current Ping :</value></data>
+  <data name="DiagAvgPingTitle" xml:space="preserve"><value>Average Ping :</value></data>
+  <data name="DiagMinPingTitle" xml:space="preserve"><value>Minimum Ping :</value></data>
+  <data name="DiagMaxPingTitle" xml:space="preserve"><value>Maximum Ping :</value></data>
+  <data name="DiagCurrentLatencyTitle" xml:space="preserve"><value>Current Comm. Latency :</value></data>
+  <data name="DiagAvgLatencyTitle" xml:space="preserve"><value>Average Comm. Latency :</value></data>
+  <data name="DiagPacketLossTitle" xml:space="preserve"><value>Packet Loss :</value></data>
+  <data name="DiagConnectionStatistics" xml:space="preserve"><value>Connection Statistics</value></data>
+  <data name="DiagTotalAttemptsTitle" xml:space="preserve"><value>Total Connection Attempts :</value></data>
+  <data name="DiagSuccessfulConnTitle" xml:space="preserve"><value>Successful Connections :</value></data>
+  <data name="DiagFailedConnTitle" xml:space="preserve"><value>Failed Connections :</value></data>
+  <data name="DiagAutoReconnectCountTitle" xml:space="preserve"><value>Automatic Reconnect Count :</value></data>
+  <data name="DiagManualConnectCountTitle" xml:space="preserve"><value>Manual Connect Count :</value></data>
+  <data name="DiagManualDisconnectCountTitle" xml:space="preserve"><value>Manual Disconnect Count :</value></data>
+  <data name="DiagConnectionLossCountTitle" xml:space="preserve"><value>Connection Loss Count :</value></data>
+  <data name="DiagSessionUptimeTitle" xml:space="preserve"><value>Current Session Uptime :</value></data>
+  <data name="DiagTotalConnectedTimeTitle" xml:space="preserve"><value>Total Connected Time :</value></data>
+  <data name="DiagLongestConnDurationTitle" xml:space="preserve"><value>Longest Connection Duration :</value></data>
+  <data name="DiagAvgConnDurationTitle" xml:space="preserve"><value>Average Connection Duration :</value></data>
+  <data name="DiagLastDisconnectTimeTitle" xml:space="preserve"><value>Last Disconnect Time :</value></data>
+  <data name="DiagCommunicationErrors" xml:space="preserve"><value>Communication Errors</value></data>
+  <data name="DiagTotalCommErrorsTitle" xml:space="preserve"><value>Total Communication Errors :</value></data>
+  <data name="DiagReadErrorsTitle" xml:space="preserve"><value>Read Errors :</value></data>
+  <data name="DiagWriteErrorsTitle" xml:space="preserve"><value>Write Errors :</value></data>
+  <data name="DiagTimeoutErrorsTitle" xml:space="preserve"><value>Timeout Errors :</value></data>
+  <data name="DiagConnectionErrorsTitle" xml:space="preserve"><value>Connection Errors :</value></data>
+  <data name="DiagReconnectFailuresTitle" xml:space="preserve"><value>Reconnect Failures :</value></data>
+  <data name="DiagProtocolErrorsTitle" xml:space="preserve"><value>Protocol Errors :</value></data>
+  <data name="DiagLastErrorTypeTitle" xml:space="preserve"><value>Last Error Type :</value></data>
+  <data name="DiagLastErrorTimeTitle" xml:space="preserve"><value>Last Error Time :</value></data>
+  <data name="DiagLastErrorMessageTitle" xml:space="preserve"><value>Last Error Message :</value></data>
+  <data name="DiagReadWritePerformance" xml:space="preserve"><value>Read / Write Performance</value></data>
+  <data name="DiagReadPerfHeader" xml:space="preserve"><value>Read Performance</value></data>
+  <data name="DiagTotalReadOpsTitle" xml:space="preserve"><value>Total Read Operations :</value></data>
+  <data name="DiagSuccessfulReadsTitle" xml:space="preserve"><value>Successful Reads :</value></data>
+  <data name="DiagFailedReadsTitle" xml:space="preserve"><value>Failed Reads :</value></data>
+  <data name="DiagAvgReadTimeTitle" xml:space="preserve"><value>Average Read Time :</value></data>
+  <data name="DiagMinReadTimeTitle" xml:space="preserve"><value>Minimum Read Time :</value></data>
+  <data name="DiagMaxReadTimeTitle" xml:space="preserve"><value>Maximum Read Time :</value></data>
+  <data name="DiagCurrentReadTimeTitle" xml:space="preserve"><value>Current Read Time :</value></data>
+  <data name="DiagWritePerfHeader" xml:space="preserve"><value>Write Performance</value></data>
+  <data name="DiagTotalWriteOpsTitle" xml:space="preserve"><value>Total Write Operations :</value></data>
+  <data name="DiagSuccessfulWritesTitle" xml:space="preserve"><value>Successful Writes :</value></data>
+  <data name="DiagFailedWritesTitle" xml:space="preserve"><value>Failed Writes :</value></data>
+  <data name="DiagAvgWriteTimeTitle" xml:space="preserve"><value>Average Write Time :</value></data>
+  <data name="DiagMinWriteTimeTitle" xml:space="preserve"><value>Minimum Write Time :</value></data>
+  <data name="DiagMaxWriteTimeTitle" xml:space="preserve"><value>Maximum Write Time :</value></data>
+  <data name="DiagCurrentWriteTimeTitle" xml:space="preserve"><value>Current Write Time :</value></data>
+  <data name="SetCtlPageTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="SetCtlPageDescription" xml:space="preserve"><value>PLC connection, application behavior, and appearance.</value></data>
+  <data name="SetCtlCatTia" xml:space="preserve"><value>TIA Integration</value></data>
+  <data name="SetCtlGrpConnection" xml:space="preserve"><value>PLC Connection</value></data>
+  <data name="SetCtlIpAddress" xml:space="preserve"><value>IP Address:</value></data>
+  <data name="SetCtlCpuType" xml:space="preserve"><value>CPU Type:</value></data>
+  <data name="SetCtlRack" xml:space="preserve"><value>Rack:</value></data>
+  <data name="SetCtlSlot" xml:space="preserve"><value>Slot:</value></data>
+  <data name="SetCtlTimeout" xml:space="preserve"><value>Communication Timeout (ms):</value></data>
+  <data name="SetCtlPollingInterval" xml:space="preserve"><value>Polling Interval (ms):</value></data>
+  <data name="SetCtlAutoConnect" xml:space="preserve"><value>Auto Connect on Startup</value></data>
+  <data name="SetCtlReconnectAuto" xml:space="preserve"><value>Reconnect Automatically</value></data>
+  <data name="SetCtlGrpComm" xml:space="preserve"><value>Communication</value></data>
+  <data name="SetCtlPingBefore" xml:space="preserve"><value>Ping before connecting</value></data>
+  <data name="SetCtlMaxReconnect" xml:space="preserve"><value>Maximum Reconnect Attempts:</value></data>
+  <data name="SetCtlReconnectDelay" xml:space="preserve"><value>Reconnect Delay (s):</value></data>
+  <data name="SetCtlKeepAlive" xml:space="preserve"><value>Enable Keep Alive</value></data>
+  <data name="SetCtlConnPreview" xml:space="preserve"><value>Connection Status Preview:</value></data>
+  <data name="SetCtlGrpApp" xml:space="preserve"><value>Application</value></data>
+  <data name="SetCtlMaxLogEntries" xml:space="preserve"><value>Maximum Log Entries:</value></data>
+  <data name="SetCtlMaxAlarmHistory" xml:space="preserve"><value>Maximum Alarm History:</value></data>
+  <data name="SetCtlConfirmDisconnect" xml:space="preserve"><value>Confirm before disconnect</value></data>
+  <data name="SetCtlGrpTest" xml:space="preserve"><value>Test Connection</value></data>
+  <data name="SetCtlBtnTestConn" xml:space="preserve"><value>Test Connection</value></data>
+  <data name="SetCtlBtnSave" xml:space="preserve"><value>Save Settings</value></data>
+  <data name="SetCtlBtnApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="SetCtlBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="SetCtlBtnRestore" xml:space="preserve"><value>Restore Defaults</value></data>
+  <data name="SetCtlBtnTiaTest" xml:space="preserve"><value>Test TIA Connection</value></data>
+  <data name="SetCtlBtnOpenTia" xml:space="preserve"><value>Open TIA Project</value></data>
+  <data name="SetCtlBtnCloseTia" xml:space="preserve"><value>Close Project</value></data>
+  <data name="SetCtlBtnBrowseDev" xml:space="preserve"><value>Browse Devices</value></data>
+  <data name="SetCtlBtnBrowseProg" xml:space="preserve"><value>Browse Program Blocks</value></data>
+  <data name="SetCtlBtnBrowseDb" xml:space="preserve"><value>Browse Data Blocks</value></data>
+  <data name="SetCtlBtnBrowseDbMem" xml:space="preserve"><value>Browse DB Members</value></data>
+  <data name="SetCtlBtnImportTia" xml:space="preserve"><value>Import from TIA</value></data>
+  <data name="SetCtlBtnPreviewSync" xml:space="preserve"><value>Preview Synchronization</value></data>
+  <data name="SetCtlBtnExecSync" xml:space="preserve"><value>Execute Synchronization</value></data>
+  <data name="SetCtlBtnBrowsePlcs" xml:space="preserve"><value>Browse PLCs</value></data>
+  <data name="PlcMgrPageTitle" xml:space="preserve"><value>PLC Manager</value></data>
+  <data name="PlcMgrPageDesc" xml:space="preserve"><value>Manage Siemens PLC configurations.</value></data>
+  <data name="PlcMgrColName" xml:space="preserve"><value>Name</value></data>
+  <data name="PlcMgrColIpAddress" xml:space="preserve"><value>IP Address</value></data>
+  <data name="PlcMgrColRack" xml:space="preserve"><value>Rack</value></data>
+  <data name="PlcMgrColSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="PlcMgrColCpuType" xml:space="preserve"><value>CPU Type</value></data>
+  <data name="PlcMgrColDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="PlcMgrColStatus" xml:space="preserve"><value>Enabled</value></data>
+  <data name="PlcMgrColConnection" xml:space="preserve"><value>Connection</value></data>
+  <data name="PlcMgrColPolling" xml:space="preserve"><value>Polling</value></data>
+  <data name="PlcMgrColInterval" xml:space="preserve"><value>Interval</value></data>
+  <data name="PlcMgrBtnAdd" xml:space="preserve"><value>Add PLC</value></data>
+  <data name="PlcMgrBtnEdit" xml:space="preserve"><value>Edit PLC</value></data>
+  <data name="PlcMgrBtnDelete" xml:space="preserve"><value>Delete PLC</value></data>
+  <data name="PlcMgrBtnConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="PlcMgrBtnDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="PlcMgrBtnStartPoll" xml:space="preserve"><value>Start Polling</value></data>
+  <data name="PlcMgrBtnStopPoll" xml:space="preserve"><value>Stop Polling</value></data>
+  <data name="PlcMgrBtnStatus" xml:space="preserve"><value>PLC Status</value></data>
+  <data name="TagMgrPageTitle" xml:space="preserve"><value>Tag Manager</value></data>
+  <data name="TagMgrPageDesc" xml:space="preserve"><value>Manage PLC Tags used by the application.</value></data>
+  <data name="TagMgrBtnRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="TagMgrBtnValidate" xml:space="preserve"><value>Validate</value></data>
+  <data name="TagMgrBtnDuplicates" xml:space="preserve"><value>Duplicates</value></data>
+  <data name="TagMgrBtnAddrAnalysis" xml:space="preserve"><value>Address Analysis</value></data>
+  <data name="TagMgrLblFilterGroup" xml:space="preserve"><value>Group:</value></data>
+  <data name="TagMgrLblFilterDataType" xml:space="preserve"><value>Data Type:</value></data>
+  <data name="TagMgrLblFilterStatus" xml:space="preserve"><value>Status:</value></data>
+  <data name="TagMgrColName" xml:space="preserve"><value>Name</value></data>
+  <data name="TagMgrColAddress" xml:space="preserve"><value>PLC Address</value></data>
+  <data name="TagMgrColDataType" xml:space="preserve"><value>Data Type</value></data>
+  <data name="TagMgrColGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="TagMgrColDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="TagMgrColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="TagMgrColAssignedPlc" xml:space="preserve"><value>Assigned PLC</value></data>
+  <data name="TagMgrBtnAdd" xml:space="preserve"><value>Add Tag</value></data>
+  <data name="TagMgrBtnEdit" xml:space="preserve"><value>Edit Tag</value></data>
+  <data name="TagMgrBtnDelete" xml:space="preserve"><value>Delete Tag</value></data>
+  <data name="TagMgrBtnEnable" xml:space="preserve"><value>Enable</value></data>
+  <data name="TagMgrBtnDisable" xml:space="preserve"><value>Disable</value></data>
+  <data name="TagMgrBtnImport" xml:space="preserve"><value>Import</value></data>
+  <data name="TagMgrBtnExport" xml:space="preserve"><value>Export</value></data>
+  <data name="TagMgrBtnAssignPlc" xml:space="preserve"><value>Assign PLC</value></data>
+  <data name="PlcMonGrpWrite" xml:space="preserve"><value>PLC Write</value></data>
+  <data name="PlcMonLblWriteValue" xml:space="preserve"><value>New Value :</value></data>
+  <data name="PlcMonLblWriteVar" xml:space="preserve"><value>Variable :</value></data>
+  <data name="PlcMonBtnWrite" xml:space="preserve"><value>Write</value></data>
+  <data name="PlcMonGrpRead" xml:space="preserve"><value>Plc Read </value></data>
+  <data name="PlcMonBtnRead" xml:space="preserve"><value>Read</value></data>
+  <data name="PlcMonGrpConnection" xml:space="preserve"><value>Connection Settings</value></data>
+  <data name="PlcMonBtnConnect" xml:space="preserve"><value>Connect</value></data>
+  <data name="PlcMonLblSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="PlcMonBtnDisconnect" xml:space="preserve"><value>Disconnect</value></data>
+  <data name="PlcMonLblRack" xml:space="preserve"><value>Rack</value></data>
+  <data name="PlcMonLblIp" xml:space="preserve"><value>IP Address</value></data>
+  <data name="PlcDashFormTitle" xml:space="preserve"><value>PLC Status Dashboard</value></data>
+  <data name="PlcDashColPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="PlcDashColConnection" xml:space="preserve"><value>Connection</value></data>
+  <data name="PlcDashColPolling" xml:space="preserve"><value>Polling</value></data>
+  <data name="PlcDashColAssignedTags" xml:space="preserve"><value>Assigned Tags</value></data>
+  <data name="PlcDashColInterval" xml:space="preserve"><value>Interval</value></data>
+  <data name="PlcDashColUptime" xml:space="preserve"><value>Uptime</value></data>
+  <data name="PlcDashColLastRead" xml:space="preserve"><value>Last Read</value></data>
+  <data name="PlcDashColLastWrite" xml:space="preserve"><value>Last Write</value></data>
+  <data name="PlcDashColLastError" xml:space="preserve"><value>Last Error</value></data>
+  <data name="PlcDashColRecovery" xml:space="preserve"><value>Recovery</value></data>
+  <data name="PlcDashColAttempts" xml:space="preserve"><value>Attempts</value></data>
+  <data name="PlcDashColLastRecovery" xml:space="preserve"><value>Last Recovery</value></data>
+  <data name="PlcDashBtnRefresh" xml:space="preserve"><value>Refresh Status</value></data>
+  <data name="PlcDashBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="PlcEdFormTitle" xml:space="preserve"><value>Add New PLC</value></data>
+  <data name="PlcEdLblPlcName" xml:space="preserve"><value>PLC Name :</value></data>
+  <data name="PlcEdLblIpAddress" xml:space="preserve"><value>IP Address :</value></data>
+  <data name="PlcEdLblRack" xml:space="preserve"><value>Rack :</value></data>
+  <data name="PlcEdLblSlot" xml:space="preserve"><value>Slot :</value></data>
+  <data name="PlcEdLblCpuType" xml:space="preserve"><value>CPU Type :</value></data>
+  <data name="PlcEdLblDescription" xml:space="preserve"><value>Description :</value></data>
+  <data name="PlcEdChkEnabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="PlcEdBtnSave" xml:space="preserve"><value>Save</value></data>
+  <data name="PlcEdBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="TagEdFormTitle" xml:space="preserve"><value>Add New Tag</value></data>
+  <data name="TagEdLblTagName" xml:space="preserve"><value>Tag Name :</value></data>
+  <data name="TagEdLblAddress" xml:space="preserve"><value>PLC Address :</value></data>
+  <data name="TagEdLblDataType" xml:space="preserve"><value>Data Type :</value></data>
+  <data name="TagEdLblGroup" xml:space="preserve"><value>Group :</value></data>
+  <data name="TagEdLblDescription" xml:space="preserve"><value>Description :</value></data>
+  <data name="TagEdChkEnabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="TagEdBtnSave" xml:space="preserve"><value>Save</value></data>
+  <data name="TagEdBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="WatchEdFormTitle" xml:space="preserve"><value>New Watch List</value></data>
+  <data name="WatchEdLblName" xml:space="preserve"><value>Name :</value></data>
+  <data name="WatchEdLblDescription" xml:space="preserve"><value>Description :</value></data>
+  <data name="WatchEdBtnSave" xml:space="preserve"><value>Save</value></data>
+  <data name="WatchEdBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AssignPlcFormTitle" xml:space="preserve"><value>Assign PLC</value></data>
+  <data name="AssignPlcLblInstructions" xml:space="preserve"><value>Select a PLC to assign :</value></data>
+  <data name="AssignPlcBtnAssign" xml:space="preserve"><value>Assign</value></data>
+  <data name="AssignPlcBtnRemove" xml:space="preserve"><value>Remove Assignment</value></data>
+  <data name="AssignPlcBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="WatchPickFormTitle" xml:space="preserve"><value>Add Tag to Watch List</value></data>
+  <data name="WatchPickLblInstructions" xml:space="preserve"><value>Select one or more Tags to add :</value></data>
+  <data name="WatchPickBtnAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="WatchPickBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="PlcBrowseFormTitle" xml:space="preserve"><value>PLC Browser</value></data>
+  <data name="PlcBrowseColName" xml:space="preserve"><value>PLC Name</value></data>
+  <data name="PlcBrowseColDevice" xml:space="preserve"><value>Device Name</value></data>
+  <data name="PlcBrowseColCpuType" xml:space="preserve"><value>CPU Type</value></data>
+  <data name="PlcBrowseColOrder" xml:space="preserve"><value>Order Number</value></data>
+  <data name="PlcBrowseColFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="PlcBrowseColSelected" xml:space="preserve"><value>Selected</value></data>
+  <data name="PlcBrowseBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="DevBrowseFormTitle" xml:space="preserve"><value>Device Browser</value></data>
+  <data name="DevBrowseColName" xml:space="preserve"><value>Name</value></data>
+  <data name="DevBrowseColType" xml:space="preserve"><value>Type</value></data>
+  <data name="DevBrowseColOrder" xml:space="preserve"><value>Order Number</value></data>
+  <data name="DevBrowseColFirmware" xml:space="preserve"><value>Firmware</value></data>
+  <data name="DevBrowseColIsPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="DevBrowseBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="DbBrowseFormTitle" xml:space="preserve"><value>Data Block Browser</value></data>
+  <data name="DbBrowseColName" xml:space="preserve"><value>Name</value></data>
+  <data name="DbBrowseColNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="DbBrowseColType" xml:space="preserve"><value>Type</value></data>
+  <data name="DbBrowseColInstance" xml:space="preserve"><value>Instance DB</value></data>
+  <data name="DbBrowseColSystem" xml:space="preserve"><value>System DB</value></data>
+  <data name="DbBrowseBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="DbMemBrowseFormTitle" xml:space="preserve"><value>Data Block Member Browser</value></data>
+  <data name="DbMemBrowseColBlock" xml:space="preserve"><value>Data Block</value></data>
+  <data name="DbMemBrowseColName" xml:space="preserve"><value>Member</value></data>
+  <data name="DbMemBrowseColDataType" xml:space="preserve"><value>Data Type</value></data>
+  <data name="DbMemBrowseColOffset" xml:space="preserve"><value>Offset</value></data>
+  <data name="DbMemBrowseColComment" xml:space="preserve"><value>Comment</value></data>
+  <data name="DbMemBrowseColArray" xml:space="preserve"><value>Array</value></data>
+  <data name="DbMemBrowseBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ProgBrowseFormTitle" xml:space="preserve"><value>Program Block Browser</value></data>
+  <data name="ProgBrowseColName" xml:space="preserve"><value>Name</value></data>
+  <data name="ProgBrowseColType" xml:space="preserve"><value>Block Type</value></data>
+  <data name="ProgBrowseColLanguage" xml:space="preserve"><value>Language</value></data>
+  <data name="ProgBrowseColSystem" xml:space="preserve"><value>System Block</value></data>
+  <data name="ProgBrowseBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="SyncPreviewFormTitle" xml:space="preserve"><value>Synchronization Preview</value></data>
+  <data name="SyncPreviewColName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="SyncPreviewColAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="SyncPreviewColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="SyncPreviewColDesc" xml:space="preserve"><value>Description</value></data>
+  <data name="SyncPreviewBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="AddrAnalysisFormTitle" xml:space="preserve"><value>Address Analysis</value></data>
+  <data name="AddrAnalysisColArea" xml:space="preserve"><value>Area</value></data>
+  <data name="AddrAnalysisColCount" xml:space="preserve"><value>Count</value></data>
+  <data name="AddrAnalysisBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ValResultsFormTitle" xml:space="preserve"><value>Validation Results</value></data>
+  <data name="ValResultsColName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="ValResultsColAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="ValResultsColError" xml:space="preserve"><value>Error</value></data>
+  <data name="ValResultsBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="DupResultsFormTitle" xml:space="preserve"><value>Duplicate Tags</value></data>
+  <data name="DupResultsColType" xml:space="preserve"><value>Type</value></data>
+  <data name="DupResultsColName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="DupResultsColAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="DupResultsColOccurrences" xml:space="preserve"><value>Occurrences</value></data>
+  <data name="DupResultsBtnClose" xml:space="preserve"><value>Close</value></data>
+  <data name="StatusPaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="StatusHealthy" xml:space="preserve"><value>System Healthy</value></data>
+  <data name="StatusWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="StatusNotTestedYet" xml:space="preserve"><value>Not tested yet.</value></data>
+  <data name="StatusTesting" xml:space="preserve"><value>Testing...</value></data>
+  <data name="StatusSuccessfulPrefix" xml:space="preserve"><value>Successful: </value></data>
+  <data name="StatusFailurePrefix" xml:space="preserve"><value>Failure: </value></data>
+  <data name="StatusConnSuccessMessage" xml:space="preserve"><value>Connection successful.</value></data>
+  <data name="StatusConnFailMessage" xml:space="preserve"><value>Unable to establish a connection. Check the IP address, rack/slot, and network path.</value></data>
+  <data name="StatusChangesDiscarded" xml:space="preserve"><value>Changes discarded.</value></data>
+  <data name="StatusDefaultsRestored" xml:space="preserve"><value>Defaults restored. Press Save or Apply to keep them.</value></data>
+  <data name="CatBackup" xml:space="preserve"><value>Backup</value></data>
+  <data name="BackupGrpConfig" xml:space="preserve"><value>Backup Configuration</value></data>
+  <data name="BackupChkEnabled" xml:space="preserve"><value>Enable Automatic Backup</value></data>
+  <data name="BackupChkOnExit" xml:space="preserve"><value>Backup Before Application Exit</value></data>
+  <data name="BackupLblDirectory" xml:space="preserve"><value>Backup Directory:</value></data>
+  <data name="BackupBtnBrowse" xml:space="preserve"><value>Browse...</value></data>
+  <data name="BackupLblMaxCount" xml:space="preserve"><value>Maximum Backup Count:</value></data>
+  <data name="BackupGrpManual" xml:space="preserve"><value>Manual Backup</value></data>
+  <data name="BackupBtnCreateNow" xml:space="preserve"><value>Create Backup Now</value></data>
+  <data name="BackupGrpHistory" xml:space="preserve"><value>Backup History</value></data>
+  <data name="BackupColName" xml:space="preserve"><value>Backup Name</value></data>
+  <data name="BackupColDate" xml:space="preserve"><value>Date Created</value></data>
+  <data name="BackupColSize" xml:space="preserve"><value>Size</value></data>
+  <data name="BackupBtnRefreshHistory" xml:space="preserve"><value>Refresh History</value></data>
+  <data name="BackupMsgSuccess" xml:space="preserve"><value>Backup created successfully.</value></data>
+  <data name="BackupMsgFailed" xml:space="preserve"><value>Backup failed: {0}</value></data>
+  <data name="BackupBtnRestore" xml:space="preserve"><value>Restore Backup</value></data>
+  <data name="BackupMsgConfirmRestore" xml:space="preserve"><value>Are you sure you want to restore backup &apos;{0}&apos;? All current data will be overwritten and the application will restart.</value></data>
+  <data name="BackupMsgRestoreSuccess" xml:space="preserve"><value>Backup restored successfully. The application will now restart.</value></data>
+  <data name="BackupMsgRestoreFailed" xml:space="preserve"><value>Restore failed: {0}</value></data>
+  <data name="BackupMsgInvalidBackup" xml:space="preserve"><value>Selected backup folder is invalid or corrupted.</value></data>
+  <data name="PdfRptTitle" xml:space="preserve"><value>PDF Report Generation</value></data>
+  <data name="PdfRptMsgSuccess" xml:space="preserve"><value>PDF report generated successfully: {0}</value></data>
+  <data name="PdfRptMsgFailed" xml:space="preserve"><value>PDF report generation failed: {0}</value></data>
+  <data name="PdfRptMsgFileExists" xml:space="preserve"><value>File &apos;{0}&apos; already exists. Do you want to overwrite it?</value></data>
+  <data name="XlsRptTitle" xml:space="preserve"><value>Excel Report Export</value></data>
+  <data name="XlsRptMsgSuccess" xml:space="preserve"><value>Excel report generated successfully: {0}</value></data>
+  <data name="XlsRptMsgFailed" xml:space="preserve"><value>Excel report generation failed: {0}</value></data>
+  <data name="XlsRptMsgFileExists" xml:space="preserve"><value>Excel file &apos;{0}&apos; already exists. Do you want to overwrite it?</value></data>
+  <data name="CsvExpTitle" xml:space="preserve"><value>CSV Data Export</value></data>
+  <data name="CsvExpMsgSuccess" xml:space="preserve"><value>CSV data exported successfully: {0}</value></data>
+  <data name="CsvExpMsgFailed" xml:space="preserve"><value>CSV data export failed: {0}</value></data>
+  <data name="CsvExpMsgFileExists" xml:space="preserve"><value>CSV file &apos;{0}&apos; already exists. Do you want to overwrite it?</value></data>
+  <data name="PntTitle" xml:space="preserve"><value>Report Printing</value></data>
+  <data name="PntMsgSuccess" xml:space="preserve"><value>Report print job completed successfully.</value></data>
+  <data name="PntMsgFailed" xml:space="preserve"><value>Report printing failed: {0}</value></data>
+  <data name="PntMsgNoPrinter" xml:space="preserve"><value>No installed printers were found on this system.</value></data>
+  <data name="AlmRptMsgSuccess" xml:space="preserve"><value>Alarm report generated successfully: {0}</value></data>
+  <data name="AlmRptMsgFailed" xml:space="preserve"><value>Alarm report generation failed: {0}</value></data>
+  <data name="RtmRptTitle" xml:space="preserve"><value>Runtime Statistics Report</value></data>
+  <data name="RtmRptMsgSuccess" xml:space="preserve"><value>Runtime statistics report generated successfully: {0}</value></data>
+  <data name="RtmRptMsgFailed" xml:space="preserve"><value>Runtime statistics report generation failed: {0}</value></data>
+  <data name="ComRptTitle" xml:space="preserve"><value>Communication Report Service</value></data>
+  <data name="ComRptMsgSuccess" xml:space="preserve"><value>Communication report generated successfully: {0}</value></data>
+  <data name="ComRptMsgFailed" xml:space="preserve"><value>Communication report generation failed: {0}</value></data>
+  <data name="PlcRptTitle" xml:space="preserve"><value>PLC Information Report Service</value></data>
+  <data name="PlcRptMsgSuccess" xml:space="preserve"><value>PLC information report generated successfully: {0}</value></data>
+  <data name="PlcRptMsgFailed" xml:space="preserve"><value>PLC information report generation failed: {0}</value></data>
+</root>

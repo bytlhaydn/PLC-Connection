@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class DuplicateResultsForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -53,24 +53,28 @@ Partial Class DuplicateResultsForm
         colDupType.HeaderText = "Type"
         colDupType.Name = "colDupType"
         colDupType.ReadOnly = True
+        colDupType.Tag = "DupResultsColType"
         '
         ' colDupTagName
         '
         colDupTagName.HeaderText = "Tag Name"
         colDupTagName.Name = "colDupTagName"
         colDupTagName.ReadOnly = True
+        colDupTagName.Tag = "DupResultsColName"
         '
         ' colDupAddress
         '
         colDupAddress.HeaderText = "Address"
         colDupAddress.Name = "colDupAddress"
         colDupAddress.ReadOnly = True
+        colDupAddress.Tag = "DupResultsColAddress"
         '
         ' colDupOccurrences
         '
         colDupOccurrences.HeaderText = "Occurrences"
         colDupOccurrences.Name = "colDupOccurrences"
         colDupOccurrences.ReadOnly = True
+        colDupOccurrences.Tag = "DupResultsColOccurrences"
         '
         ' pnlBottom
         '
@@ -90,6 +94,7 @@ Partial Class DuplicateResultsForm
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 32)
         btnClose.TabIndex = 0
+        btnClose.Tag = "DupResultsBtnClose"
         btnClose.Text = "Close"
         btnClose.UseVisualStyleBackColor = True
         '
@@ -105,6 +110,7 @@ Partial Class DuplicateResultsForm
         MinimumSize = New Size(500, 300)
         Name = "DuplicateResultsForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "DupResultsFormTitle"
         Text = "Duplicate Tags"
         CType(dgvDuplicates, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)

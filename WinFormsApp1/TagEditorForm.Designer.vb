@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class TagEditorForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -42,6 +42,7 @@ Partial Class TagEditorForm
         lblTagName.Name = "lblTagName"
         lblTagName.Size = New Size(66, 15)
         lblTagName.TabIndex = 0
+        lblTagName.Tag = "TagEdLblTagName"
         lblTagName.Text = "Tag Name :"
         '
         ' txtTagName
@@ -60,6 +61,7 @@ Partial Class TagEditorForm
         lblAddress.Name = "lblAddress"
         lblAddress.Size = New Size(85, 15)
         lblAddress.TabIndex = 2
+        lblAddress.Tag = "TagEdLblAddress"
         lblAddress.Text = "PLC Address :"
         '
         ' txtAddress
@@ -78,6 +80,7 @@ Partial Class TagEditorForm
         lblDataType.Name = "lblDataType"
         lblDataType.Size = New Size(72, 15)
         lblDataType.TabIndex = 4
+        lblDataType.Tag = "TagEdLblDataType"
         lblDataType.Text = "Data Type :"
         '
         ' cmbDataType
@@ -98,6 +101,7 @@ Partial Class TagEditorForm
         lblGroup.Name = "lblGroup"
         lblGroup.Size = New Size(50, 15)
         lblGroup.TabIndex = 6
+        lblGroup.Tag = "TagEdLblGroup"
         lblGroup.Text = "Group :"
         '
         ' txtGroup
@@ -116,6 +120,7 @@ Partial Class TagEditorForm
         lblDescription.Name = "lblDescription"
         lblDescription.Size = New Size(83, 15)
         lblDescription.TabIndex = 8
+        lblDescription.Tag = "TagEdLblDescription"
         lblDescription.Text = "Description :"
         '
         ' txtDescription
@@ -137,6 +142,7 @@ Partial Class TagEditorForm
         chkEnabled.Name = "chkEnabled"
         chkEnabled.Size = New Size(72, 19)
         chkEnabled.TabIndex = 10
+        chkEnabled.Tag = "TagEdChkEnabled"
         chkEnabled.Text = "Enabled"
         '
         ' btnSave
@@ -146,6 +152,7 @@ Partial Class TagEditorForm
         btnSave.Name = "btnSave"
         btnSave.Size = New Size(100, 32)
         btnSave.TabIndex = 11
+        btnSave.Tag = "TagEdBtnSave"
         btnSave.Text = "Save"
         btnSave.UseVisualStyleBackColor = True
         '
@@ -156,6 +163,7 @@ Partial Class TagEditorForm
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(100, 32)
         btnCancel.TabIndex = 12
+        btnCancel.Tag = "TagEdBtnCancel"
         btnCancel.Text = "Cancel"
         btnCancel.UseVisualStyleBackColor = True
         '
@@ -186,6 +194,7 @@ Partial Class TagEditorForm
         MinimizeBox = False
         Name = "TagEditorForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "TagEdFormTitle"
         Text = "Add New Tag"
         ResumeLayout(False)
         PerformLayout()

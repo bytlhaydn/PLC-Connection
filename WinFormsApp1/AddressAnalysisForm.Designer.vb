@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class AddressAnalysisForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -51,12 +51,14 @@ Partial Class AddressAnalysisForm
         colAreaName.HeaderText = "Area"
         colAreaName.Name = "colAreaName"
         colAreaName.ReadOnly = True
+        colAreaName.Tag = "AddrAnalysisColArea"
         '
         ' colAreaCount
         '
         colAreaCount.HeaderText = "Count"
         colAreaCount.Name = "colAreaCount"
         colAreaCount.ReadOnly = True
+        colAreaCount.Tag = "AddrAnalysisColCount"
         '
         ' pnlBottom
         '
@@ -76,6 +78,7 @@ Partial Class AddressAnalysisForm
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 32)
         btnClose.TabIndex = 0
+        btnClose.Tag = "AddrAnalysisBtnClose"
         btnClose.Text = "Close"
         btnClose.UseVisualStyleBackColor = True
         '
@@ -91,6 +94,7 @@ Partial Class AddressAnalysisForm
         MinimumSize = New Size(320, 260)
         Name = "AddressAnalysisForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "AddrAnalysisFormTitle"
         Text = "Address Analysis"
         CType(dgvAreas, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)

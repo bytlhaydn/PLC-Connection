@@ -975,6 +975,112 @@ Public Class TIAProjectService
 
     End Sub
 
+    ' Enumerates every PLC CPU in the open project (Sprint 14.1) - unlike
+    ' FindPlcSoftware() below (which stops at the first match, used by
+    ' Sprints 13.4-13.9's single-PLC workflows), this visits every
+    ' top-level Device and reuses the exact same per-device search
+    ' (FindPlcSoftwareInItems) that FindPlcSoftware() itself calls, just
+    ' without stopping after the first hit - so multi-PLC projects are
+    ' fully supported without any new detection logic. A Device with no
+    ' PlcSoftware anywhere in its DeviceItem tree (HMI, drive, PC station,
+    ' switch, etc.) is silently skipped - never added to the report.
+    Public Function GetPlcs() As TIAPlcReport
+
+        LoggingService.Instance.LogInfo("PLC enumeration started.", "TIAProjectService")
+
+        If _tiaPortal Is Nothing Then
+
+            Dim message As String = "Cannot enumerate PLCs - TIA Openness has not been initialized."
+            LoggingService.Instance.LogError(message, "TIAProjectService")
+            Throw New InvalidOperationException(message)
+
+        End If
+
+        If _currentProject Is Nothing Then
+
+            Dim message As String = "Cannot enumerate PLCs - no TIA project is currently open."
+            LoggingService.Instance.LogError(message, "TIAProjectService")
+            Throw New InvalidOperationException(message)
+
+        End If
+
+        Try
+
+            Dim report As New TIAPlcReport()
+
+            For Each device As Siemens.Engineering.HW.Device In _currentProject.Devices
+
+                Dim plcSoftware As Siemens.Engineering.SW.PlcSoftware = FindPlcSoftwareInItems(device.DeviceItems)
+
+                If plcSoftware Is Nothing Then
+                    Continue For
+                End If
+
+                report.Plcs.Add(BuildPlcInfo(device, plcSoftware))
+                report.PlcCount += 1
+
+            Next
+
+            ' The first discovered PLC becomes the default selected PLC -
+            ' Sprint 14.2 replaces this with real user-driven selection.
+            If report.Plcs.Count > 0 Then
+                report.Plcs(0).IsSelected = True
+            End If
+
+            LoggingService.Instance.LogInfo($"PLC enumeration completed ({report.PlcCount} PLC(s) found).", "TIAProjectService")
+
+            Return report
+
+        Catch ex As Siemens.Engineering.EngineeringException
+
+            LoggingService.Instance.LogError($"PLC enumeration failed: {ex.Message}", "TIAProjectService")
+            Throw New InvalidOperationException($"Failed to enumerate PLCs: {ex.Message}", ex)
+
+        Catch ex As Exception
+
+            LoggingService.Instance.LogError($"PLC enumeration failed: {ex.Message}", "TIAProjectService")
+            Throw New InvalidOperationException($"Failed to enumerate PLCs: {ex.Message}", ex)
+
+        End Try
+
+    End Function
+
+    ' Name/DeviceName come from the two different real objects a PLC CPU
+    ' is represented by - PlcSoftware.Name (the software/program name) and
+    ' Device.Name (the physical station name); they're often equal in a
+    ' default project but are two distinct Siemens properties. CpuType
+    ' reuses the exact TypeName-with-TypeIdentifier-fallback pattern
+    ' BuildDeviceInfo (Sprint 13.3) already established, and OrderNumber/
+    ' FirmwareVersion reuse the same TryGetAttributeString helper.
+    Private Function BuildPlcInfo(device As Siemens.Engineering.HW.Device, plcSoftware As Siemens.Engineering.SW.PlcSoftware) As TIAPlcInfo
+
+        Dim cpuType As String = TryGetAttributeString(device, "TypeName")
+
+        If String.IsNullOrEmpty(cpuType) Then
+            cpuType = TryGetTypeIdentifier(device)
+        End If
+
+        Return New TIAPlcInfo With {
+            .Name = TryGetPlcSoftwareName(plcSoftware),
+            .DeviceName = TryGetName(device),
+            .OrderNumber = TryGetAttributeString(device, "OrderNumber"),
+            .FirmwareVersion = TryGetAttributeString(device, "FirmwareVersion"),
+            .CpuType = cpuType,
+            .IsSelected = False
+        }
+
+    End Function
+
+    Private Function TryGetPlcSoftwareName(plcSoftware As Siemens.Engineering.SW.PlcSoftware) As String
+
+        Try
+            Return plcSoftware.Name
+        Catch
+            Return String.Empty
+        End Try
+
+    End Function
+
     ' Locates PLC software via the official SoftwareContainer service
     ' rather than any hardcoded DeviceItem index/position - walks every
     ' top-level Device's DeviceItem tree recursively until one item's

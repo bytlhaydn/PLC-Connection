@@ -84,6 +84,116 @@ Public Class TagRepository
 
     End Sub
 
+    ' Sprint 13.9: finds the existing tag by Name (reusing GetByName
+    ' rather than duplicating the lookup) and copies only the fields the
+    ' sprint allows synchronization to touch - Address, DataType,
+    ' Description, Group, Enabled. Name and Id are never modified, so this
+    ' cannot rename a tag or move it under a different Id. Returns False
+    ' (no-op) if no tag with that name exists, letting the caller decide
+    ' how to treat that as a failure rather than silently doing nothing.
+    Public Function UpdateByName(name As String, updatedTag As Tag) As Boolean
+
+        Dim existing As Tag = GetByName(name)
+
+        If existing Is Nothing Then
+            Return False
+        End If
+
+        existing.Address = updatedTag.Address
+        existing.DataType = updatedTag.DataType
+        existing.Description = updatedTag.Description
+        existing.Group = updatedTag.Group
+        existing.Enabled = updatedTag.Enabled
+
+        Return True
+
+    End Function
+
+    ' Sprint 14.7: assigns (or reassigns) a Tag to a PLC - reuses GetById
+    ' rather than a second lookup. plcName is supplied by the caller (which
+    ' already resolved the PLCConfiguration via PLCConfigurationRepository
+    ' to build its PLC picker list), so TagRepository itself never takes a
+    ' dependency on PLCConfigurationRepository. One Tag can only ever have
+    ' one active assignment, so assigning to a different PLC simply
+    ' overwrites PLCId/PLCName - there is no separate "unassign first"
+    ' step required.
+    Public Sub AssignToPLC(tagId As Guid, plcId As Guid, plcName As String)
+
+        Dim existing As Tag = GetById(tagId)
+
+        If existing Is Nothing Then
+            Return
+        End If
+
+        existing.PLCId = plcId
+        existing.PLCName = plcName
+
+    End Sub
+
+    ' Clears only the PLC relationship - the Tag itself, and every other
+    ' field on it, is left untouched.
+    Public Sub RemoveAssignment(tagId As Guid)
+
+        Dim existing As Tag = GetById(tagId)
+
+        If existing Is Nothing Then
+            Return
+        End If
+
+        existing.PLCId = Nothing
+        existing.PLCName = Nothing
+
+    End Sub
+
+    ' Sprint 14.8 will use this to determine which Tags each PLC polls.
+    Public Function GetTagsForPLC(plcId As Guid) As IReadOnlyList(Of Tag)
+
+        Dim results As New List(Of Tag)
+
+        For Each tag As Tag In _tags
+
+            If tag.PLCId.HasValue AndAlso tag.PLCId.Value = plcId Then
+                results.Add(tag)
+            End If
+
+        Next
+
+        Return results.AsReadOnly()
+
+    End Function
+
+    Public Function GetAssignedTags() As IReadOnlyList(Of Tag)
+
+        Dim results As New List(Of Tag)
+
+        For Each tag As Tag In _tags
+
+            If tag.PLCId.HasValue Then
+                results.Add(tag)
+            End If
+
+        Next
+
+        Return results.AsReadOnly()
+
+    End Function
+
+    Public Function GetUnassignedTags() As IReadOnlyList(Of Tag)
+
+        Dim results As New List(Of Tag)
+
+        For Each tag As Tag In _tags
+
+            If Not tag.PLCId.HasValue Then
+                results.Add(tag)
+            End If
+
+        Next
+
+        Return results.AsReadOnly()
+
+    End Function
+
     ' Sprint 11.5: Enable/Disable only ever touch the Enabled flag - both
     ' delegate to the same private helper, which reuses the existing
     ' GetById lookup rather than duplicating a search. Setting Enabled to

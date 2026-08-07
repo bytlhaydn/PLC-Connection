@@ -33,7 +33,7 @@ Namespace My
 
             MessageBox.Show(
         e.Exception.Message,
-        "Unhandled Exception",
+        LocalizationService.Instance.Translate(StringKeys.AppEventsUnhandledExceptionTitle),
         MessageBoxButtons.OK,
         MessageBoxIcon.Error)
 

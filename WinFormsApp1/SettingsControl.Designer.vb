@@ -17,6 +17,12 @@ Partial Class SettingsControl
     'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
+    ' Category navigation (pnlCategoryNav's Labels) and each ISettingsPage
+    ' category's embedded UserControl are built in code-behind (see
+    ' SettingsControl.vb's BuildCategories/BuildNavLabel) - the same
+    ' data-driven approach SettingsForm.vb already used for its own
+    ' category list, rather than hand-authoring one near-identical
+    ' Designer.vb block per category.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         grpConnection = New GroupBox()
@@ -66,6 +72,21 @@ Partial Class SettingsControl
         btnBrowseDbMembers = New Button()
         btnImportFromTia = New Button()
         btnPreviewSynchronization = New Button()
+        btnExecuteSynchronization = New Button()
+        btnBrowsePlcs = New Button()
+        pnlConnectionCategory = New Panel()
+        pnlTiaCategory = New Panel()
+        pnlHeader = New Panel()
+        lblPageDescription = New Label()
+        lblPageTitle = New Label()
+        pnlBody = New Panel()
+        pnlCategoryNav = New Panel()
+        pnlCategoryContent = New Panel()
+        lblCategoryTitle = New Label()
+        pnlCategoryFooter = New Panel()
+        btnCategoryApply = New Button()
+        lblCategoryStatus = New Label()
+        pnlCategoryPageHost = New Panel()
         grpConnection.SuspendLayout()
         CType(numRack, ComponentModel.ISupportInitialize).BeginInit()
         CType(numSlot, ComponentModel.ISupportInitialize).BeginInit()
@@ -78,6 +99,12 @@ Partial Class SettingsControl
         CType(numMaxLogEntries, ComponentModel.ISupportInitialize).BeginInit()
         CType(numMaxAlarmHistory, ComponentModel.ISupportInitialize).BeginInit()
         grpTestConnection.SuspendLayout()
+        pnlConnectionCategory.SuspendLayout()
+        pnlTiaCategory.SuspendLayout()
+        pnlHeader.SuspendLayout()
+        pnlBody.SuspendLayout()
+        pnlCategoryContent.SuspendLayout()
+        pnlCategoryFooter.SuspendLayout()
         SuspendLayout()
         '
         ' grpConnection
@@ -102,6 +129,7 @@ Partial Class SettingsControl
         grpConnection.Size = New Size(580, 340)
         grpConnection.TabIndex = 0
         grpConnection.TabStop = False
+        grpConnection.Tag = "SetCtlGrpConnection"
         grpConnection.Text = "PLC Connection"
         '
         ' lblIpAddress
@@ -112,6 +140,7 @@ Partial Class SettingsControl
         lblIpAddress.Name = "lblIpAddress"
         lblIpAddress.Size = New Size(72, 15)
         lblIpAddress.TabIndex = 0
+        lblIpAddress.Tag = "SetCtlIpAddress"
         lblIpAddress.Text = "IP Address:"
         '
         ' txtIpAddress
@@ -130,6 +159,7 @@ Partial Class SettingsControl
         lblCpuType.Name = "lblCpuType"
         lblCpuType.Size = New Size(62, 15)
         lblCpuType.TabIndex = 2
+        lblCpuType.Tag = "SetCtlCpuType"
         lblCpuType.Text = "CPU Type:"
         '
         ' cmbCpuType
@@ -150,6 +180,7 @@ Partial Class SettingsControl
         lblRack.Name = "lblRack"
         lblRack.Size = New Size(38, 15)
         lblRack.TabIndex = 4
+        lblRack.Tag = "SetCtlRack"
         lblRack.Text = "Rack:"
         '
         ' numRack
@@ -169,6 +200,7 @@ Partial Class SettingsControl
         lblSlot.Name = "lblSlot"
         lblSlot.Size = New Size(30, 15)
         lblSlot.TabIndex = 6
+        lblSlot.Tag = "SetCtlSlot"
         lblSlot.Text = "Slot:"
         '
         ' numSlot
@@ -188,6 +220,7 @@ Partial Class SettingsControl
         lblTimeout.Name = "lblTimeout"
         lblTimeout.Size = New Size(158, 15)
         lblTimeout.TabIndex = 8
+        lblTimeout.Tag = "SetCtlTimeout"
         lblTimeout.Text = "Communication Timeout (ms):"
         '
         ' numTimeout
@@ -210,6 +243,7 @@ Partial Class SettingsControl
         lblPollingInterval.Name = "lblPollingInterval"
         lblPollingInterval.Size = New Size(126, 15)
         lblPollingInterval.TabIndex = 10
+        lblPollingInterval.Tag = "SetCtlPollingInterval"
         lblPollingInterval.Text = "Polling Interval (ms):"
         '
         ' numPollingInterval
@@ -232,6 +266,7 @@ Partial Class SettingsControl
         chkAutoConnect.Name = "chkAutoConnect"
         chkAutoConnect.Size = New Size(159, 19)
         chkAutoConnect.TabIndex = 12
+        chkAutoConnect.Tag = "SetCtlAutoConnect"
         chkAutoConnect.Text = "Auto Connect on Startup"
         '
         ' chkReconnectAutomatically
@@ -242,6 +277,7 @@ Partial Class SettingsControl
         chkReconnectAutomatically.Name = "chkReconnectAutomatically"
         chkReconnectAutomatically.Size = New Size(163, 19)
         chkReconnectAutomatically.TabIndex = 13
+        chkReconnectAutomatically.Tag = "SetCtlReconnectAuto"
         chkReconnectAutomatically.Text = "Reconnect Automatically"
         '
         ' grpCommunication
@@ -260,6 +296,7 @@ Partial Class SettingsControl
         grpCommunication.Size = New Size(480, 340)
         grpCommunication.TabIndex = 1
         grpCommunication.TabStop = False
+        grpCommunication.Tag = "SetCtlGrpComm"
         grpCommunication.Text = "Communication"
         '
         ' chkPingBeforeConnecting
@@ -270,6 +307,7 @@ Partial Class SettingsControl
         chkPingBeforeConnecting.Name = "chkPingBeforeConnecting"
         chkPingBeforeConnecting.Size = New Size(142, 19)
         chkPingBeforeConnecting.TabIndex = 0
+        chkPingBeforeConnecting.Tag = "SetCtlPingBefore"
         chkPingBeforeConnecting.Text = "Ping before connecting"
         '
         ' lblMaxReconnectAttempts
@@ -280,6 +318,7 @@ Partial Class SettingsControl
         lblMaxReconnectAttempts.Name = "lblMaxReconnectAttempts"
         lblMaxReconnectAttempts.Size = New Size(146, 15)
         lblMaxReconnectAttempts.TabIndex = 1
+        lblMaxReconnectAttempts.Tag = "SetCtlMaxReconnect"
         lblMaxReconnectAttempts.Text = "Maximum Reconnect Attempts:"
         '
         ' numMaxReconnectAttempts
@@ -299,6 +338,7 @@ Partial Class SettingsControl
         lblReconnectDelay.Name = "lblReconnectDelay"
         lblReconnectDelay.Size = New Size(126, 15)
         lblReconnectDelay.TabIndex = 3
+        lblReconnectDelay.Tag = "SetCtlReconnectDelay"
         lblReconnectDelay.Text = "Reconnect Delay (s):"
         '
         ' numReconnectDelay
@@ -320,6 +360,7 @@ Partial Class SettingsControl
         chkEnableKeepAlive.Name = "chkEnableKeepAlive"
         chkEnableKeepAlive.Size = New Size(113, 19)
         chkEnableKeepAlive.TabIndex = 5
+        chkEnableKeepAlive.Tag = "SetCtlKeepAlive"
         chkEnableKeepAlive.Text = "Enable Keep Alive"
         '
         ' lblConnectionPreviewTitle
@@ -330,6 +371,7 @@ Partial Class SettingsControl
         lblConnectionPreviewTitle.Name = "lblConnectionPreviewTitle"
         lblConnectionPreviewTitle.Size = New Size(146, 15)
         lblConnectionPreviewTitle.TabIndex = 6
+        lblConnectionPreviewTitle.Tag = "SetCtlConnPreview"
         lblConnectionPreviewTitle.Text = "Connection Status Preview:"
         '
         ' lblConnectionStatusValue
@@ -357,6 +399,7 @@ Partial Class SettingsControl
         grpApplication.Size = New Size(580, 160)
         grpApplication.TabIndex = 2
         grpApplication.TabStop = False
+        grpApplication.Tag = "SetCtlGrpApp"
         grpApplication.Text = "Application"
         '
         ' lblMaxLogEntries
@@ -367,6 +410,7 @@ Partial Class SettingsControl
         lblMaxLogEntries.Name = "lblMaxLogEntries"
         lblMaxLogEntries.Size = New Size(125, 15)
         lblMaxLogEntries.TabIndex = 0
+        lblMaxLogEntries.Tag = "SetCtlMaxLogEntries"
         lblMaxLogEntries.Text = "Maximum Log Entries:"
         '
         ' numMaxLogEntries
@@ -389,6 +433,7 @@ Partial Class SettingsControl
         lblMaxAlarmHistory.Name = "lblMaxAlarmHistory"
         lblMaxAlarmHistory.Size = New Size(142, 15)
         lblMaxAlarmHistory.TabIndex = 2
+        lblMaxAlarmHistory.Tag = "SetCtlMaxAlarmHistory"
         lblMaxAlarmHistory.Text = "Maximum Alarm History:"
         '
         ' numMaxAlarmHistory
@@ -411,6 +456,7 @@ Partial Class SettingsControl
         chkConfirmBeforeDisconnect.Name = "chkConfirmBeforeDisconnect"
         chkConfirmBeforeDisconnect.Size = New Size(166, 19)
         chkConfirmBeforeDisconnect.TabIndex = 4
+        chkConfirmBeforeDisconnect.Tag = "SetCtlConfirmDisconnect"
         chkConfirmBeforeDisconnect.Text = "Confirm before disconnect"
         '
         ' grpTestConnection
@@ -423,6 +469,7 @@ Partial Class SettingsControl
         grpTestConnection.Size = New Size(480, 160)
         grpTestConnection.TabIndex = 3
         grpTestConnection.TabStop = False
+        grpTestConnection.Tag = "SetCtlGrpTest"
         grpTestConnection.Text = "Test Connection"
         '
         ' btnTestConnection
@@ -432,6 +479,7 @@ Partial Class SettingsControl
         btnTestConnection.Name = "btnTestConnection"
         btnTestConnection.Size = New Size(160, 32)
         btnTestConnection.TabIndex = 0
+        btnTestConnection.Tag = "SetCtlBtnTestConn"
         btnTestConnection.Text = "Test Connection"
         btnTestConnection.UseVisualStyleBackColor = True
         '
@@ -454,13 +502,18 @@ Partial Class SettingsControl
         '
         ' btnSave
         '
+        btnSave.BackColor = Color.RoyalBlue
+        btnSave.Cursor = Cursors.Hand
+        btnSave.FlatStyle = FlatStyle.Flat
         btnSave.Font = New Font("Segoe UI", 9.0F)
+        btnSave.ForeColor = Color.White
         btnSave.Location = New Point(20, 590)
         btnSave.Name = "btnSave"
         btnSave.Size = New Size(130, 34)
         btnSave.TabIndex = 5
+        btnSave.Tag = "SetCtlBtnSave"
         btnSave.Text = "Save Settings"
-        btnSave.UseVisualStyleBackColor = True
+        btnSave.UseVisualStyleBackColor = False
         '
         ' btnApply
         '
@@ -469,6 +522,7 @@ Partial Class SettingsControl
         btnApply.Name = "btnApply"
         btnApply.Size = New Size(110, 34)
         btnApply.TabIndex = 6
+        btnApply.Tag = "SetCtlBtnApply"
         btnApply.Text = "Apply"
         btnApply.UseVisualStyleBackColor = True
         '
@@ -479,6 +533,7 @@ Partial Class SettingsControl
         btnCancel.Name = "btnCancel"
         btnCancel.Size = New Size(110, 34)
         btnCancel.TabIndex = 7
+        btnCancel.Tag = "SetCtlBtnCancel"
         btnCancel.Text = "Cancel"
         btnCancel.UseVisualStyleBackColor = True
         '
@@ -489,146 +544,313 @@ Partial Class SettingsControl
         btnRestoreDefaults.Name = "btnRestoreDefaults"
         btnRestoreDefaults.Size = New Size(150, 34)
         btnRestoreDefaults.TabIndex = 8
+        btnRestoreDefaults.Tag = "SetCtlBtnRestore"
         btnRestoreDefaults.Text = "Restore Defaults"
         btnRestoreDefaults.UseVisualStyleBackColor = True
         '
         ' btnTestTiaConnection
         '
-        ' Temporary diagnostic button for Sprint 13.1 (TIA Openness
-        ' Foundation) - not part of the permanent Settings UI.
         btnTestTiaConnection.Font = New Font("Segoe UI", 9.0F)
-        btnTestTiaConnection.Location = New Point(560, 590)
+        btnTestTiaConnection.Location = New Point(20, 20)
         btnTestTiaConnection.Name = "btnTestTiaConnection"
         btnTestTiaConnection.Size = New Size(180, 34)
-        btnTestTiaConnection.TabIndex = 9
+        btnTestTiaConnection.TabIndex = 0
+        btnTestTiaConnection.Tag = "SetCtlBtnTiaTest"
         btnTestTiaConnection.Text = "Test TIA Connection"
         btnTestTiaConnection.UseVisualStyleBackColor = True
         '
         ' btnOpenTiaProject
         '
-        ' Temporary diagnostic button for Sprint 13.2 (Open TIA Project) -
-        ' not part of the permanent Settings UI.
         btnOpenTiaProject.Font = New Font("Segoe UI", 9.0F)
-        btnOpenTiaProject.Location = New Point(750, 590)
+        btnOpenTiaProject.Location = New Point(210, 20)
         btnOpenTiaProject.Name = "btnOpenTiaProject"
         btnOpenTiaProject.Size = New Size(160, 34)
-        btnOpenTiaProject.TabIndex = 10
+        btnOpenTiaProject.TabIndex = 1
+        btnOpenTiaProject.Tag = "SetCtlBtnOpenTia"
         btnOpenTiaProject.Text = "Open TIA Project"
         btnOpenTiaProject.UseVisualStyleBackColor = True
         '
         ' btnCloseTiaProject
         '
-        ' Temporary diagnostic button for Sprint 13.2 (Close Project) -
-        ' not part of the permanent Settings UI.
         btnCloseTiaProject.Font = New Font("Segoe UI", 9.0F)
-        btnCloseTiaProject.Location = New Point(920, 590)
+        btnCloseTiaProject.Location = New Point(380, 20)
         btnCloseTiaProject.Name = "btnCloseTiaProject"
         btnCloseTiaProject.Size = New Size(140, 34)
-        btnCloseTiaProject.TabIndex = 11
+        btnCloseTiaProject.TabIndex = 2
+        btnCloseTiaProject.Tag = "SetCtlBtnCloseTia"
         btnCloseTiaProject.Text = "Close Project"
         btnCloseTiaProject.UseVisualStyleBackColor = True
         '
         ' btnBrowseDevices
         '
-        ' Temporary diagnostic button for Sprint 13.3 (Browse PLC Devices)
-        ' - not part of the permanent Settings UI.
         btnBrowseDevices.Font = New Font("Segoe UI", 9.0F)
-        btnBrowseDevices.Location = New Point(1070, 590)
+        btnBrowseDevices.Location = New Point(530, 20)
         btnBrowseDevices.Name = "btnBrowseDevices"
         btnBrowseDevices.Size = New Size(140, 34)
-        btnBrowseDevices.TabIndex = 12
+        btnBrowseDevices.TabIndex = 3
+        btnBrowseDevices.Tag = "SetCtlBtnBrowseDev"
         btnBrowseDevices.Text = "Browse Devices"
         btnBrowseDevices.UseVisualStyleBackColor = True
         '
         ' btnBrowseProgramBlocks
         '
-        ' Temporary diagnostic button for Sprint 13.4 (Browse PLC Software
-        ' & Program Blocks) - not part of the permanent Settings UI.
         btnBrowseProgramBlocks.Font = New Font("Segoe UI", 9.0F)
-        btnBrowseProgramBlocks.Location = New Point(1220, 590)
+        btnBrowseProgramBlocks.Location = New Point(680, 20)
         btnBrowseProgramBlocks.Name = "btnBrowseProgramBlocks"
         btnBrowseProgramBlocks.Size = New Size(180, 34)
-        btnBrowseProgramBlocks.TabIndex = 13
+        btnBrowseProgramBlocks.TabIndex = 4
+        btnBrowseProgramBlocks.Tag = "SetCtlBtnBrowseProg"
         btnBrowseProgramBlocks.Text = "Browse Program Blocks"
         btnBrowseProgramBlocks.UseVisualStyleBackColor = True
         '
         ' btnBrowseDataBlocks
         '
-        ' Temporary diagnostic button for Sprint 13.5 (Browse Data Blocks)
-        ' - not part of the permanent Settings UI. Placed on its own row
-        ' since the diagnostic button row above is already at the
-        ' control's width limit.
         btnBrowseDataBlocks.Font = New Font("Segoe UI", 9.0F)
-        btnBrowseDataBlocks.Location = New Point(20, 630)
+        btnBrowseDataBlocks.Location = New Point(20, 70)
         btnBrowseDataBlocks.Name = "btnBrowseDataBlocks"
         btnBrowseDataBlocks.Size = New Size(160, 34)
-        btnBrowseDataBlocks.TabIndex = 14
+        btnBrowseDataBlocks.TabIndex = 5
+        btnBrowseDataBlocks.Tag = "SetCtlBtnBrowseDb"
         btnBrowseDataBlocks.Text = "Browse Data Blocks"
         btnBrowseDataBlocks.UseVisualStyleBackColor = True
         '
         ' btnBrowseDbMembers
         '
-        ' Temporary diagnostic button for Sprint 13.6 (Browse Data Block
-        ' Members) - not part of the permanent Settings UI.
         btnBrowseDbMembers.Font = New Font("Segoe UI", 9.0F)
-        btnBrowseDbMembers.Location = New Point(190, 630)
+        btnBrowseDbMembers.Location = New Point(190, 70)
         btnBrowseDbMembers.Name = "btnBrowseDbMembers"
         btnBrowseDbMembers.Size = New Size(160, 34)
-        btnBrowseDbMembers.TabIndex = 15
+        btnBrowseDbMembers.TabIndex = 6
+        btnBrowseDbMembers.Tag = "SetCtlBtnBrowseDbMem"
         btnBrowseDbMembers.Text = "Browse DB Members"
         btnBrowseDbMembers.UseVisualStyleBackColor = True
         '
         ' btnImportFromTia
         '
-        ' Temporary diagnostic button for Sprint 13.7 (Import Data Block
-        ' Members into TagRepository) - not part of the permanent Settings
-        ' UI.
         btnImportFromTia.Font = New Font("Segoe UI", 9.0F)
-        btnImportFromTia.Location = New Point(360, 630)
+        btnImportFromTia.Location = New Point(360, 70)
         btnImportFromTia.Name = "btnImportFromTia"
         btnImportFromTia.Size = New Size(160, 34)
-        btnImportFromTia.TabIndex = 16
+        btnImportFromTia.TabIndex = 7
+        btnImportFromTia.Tag = "SetCtlBtnImportTia"
         btnImportFromTia.Text = "Import from TIA"
         btnImportFromTia.UseVisualStyleBackColor = True
         '
         ' btnPreviewSynchronization
         '
-        ' Temporary diagnostic button for Sprint 13.8 (Preview &
-        ' Incremental Synchronization) - not part of the permanent
-        ' Settings UI.
         btnPreviewSynchronization.Font = New Font("Segoe UI", 9.0F)
-        btnPreviewSynchronization.Location = New Point(530, 630)
+        btnPreviewSynchronization.Location = New Point(530, 70)
         btnPreviewSynchronization.Name = "btnPreviewSynchronization"
         btnPreviewSynchronization.Size = New Size(180, 34)
-        btnPreviewSynchronization.TabIndex = 17
+        btnPreviewSynchronization.TabIndex = 8
+        btnPreviewSynchronization.Tag = "SetCtlBtnPreviewSync"
         btnPreviewSynchronization.Text = "Preview Synchronization"
         btnPreviewSynchronization.UseVisualStyleBackColor = True
+        '
+        ' btnExecuteSynchronization
+        '
+        btnExecuteSynchronization.Font = New Font("Segoe UI", 9.0F)
+        btnExecuteSynchronization.Location = New Point(720, 70)
+        btnExecuteSynchronization.Name = "btnExecuteSynchronization"
+        btnExecuteSynchronization.Size = New Size(180, 34)
+        btnExecuteSynchronization.TabIndex = 9
+        btnExecuteSynchronization.Tag = "SetCtlBtnExecSync"
+        btnExecuteSynchronization.Text = "Execute Synchronization"
+        btnExecuteSynchronization.UseVisualStyleBackColor = True
+        '
+        ' btnBrowsePlcs
+        '
+        btnBrowsePlcs.Font = New Font("Segoe UI", 9.0F)
+        btnBrowsePlcs.Location = New Point(910, 70)
+        btnBrowsePlcs.Name = "btnBrowsePlcs"
+        btnBrowsePlcs.Size = New Size(130, 34)
+        btnBrowsePlcs.TabIndex = 10
+        btnBrowsePlcs.Tag = "SetCtlBtnBrowsePlcs"
+        btnBrowsePlcs.Text = "Browse PLCs"
+        btnBrowsePlcs.UseVisualStyleBackColor = True
+        '
+        ' pnlConnectionCategory
+        '
+        ' Holds this app's original, hand-rolled PLC connection settings
+        ' (IP/Rack/Slot/Timeout/Polling, saved through SettingsService/
+        ' PLCSettings) completely unchanged - only its parent changed, from
+        ' Me directly to this category page, so it can sit alongside the
+        ' newer Controls/Settings/*.vb categories below in the same nav.
+        pnlConnectionCategory.AutoScroll = True
+        pnlConnectionCategory.BackColor = Color.WhiteSmoke
+        pnlConnectionCategory.Controls.Add(grpConnection)
+        pnlConnectionCategory.Controls.Add(grpCommunication)
+        pnlConnectionCategory.Controls.Add(grpApplication)
+        pnlConnectionCategory.Controls.Add(grpTestConnection)
+        pnlConnectionCategory.Controls.Add(lblStatusMessage)
+        pnlConnectionCategory.Controls.Add(btnSave)
+        pnlConnectionCategory.Controls.Add(btnApply)
+        pnlConnectionCategory.Controls.Add(btnCancel)
+        pnlConnectionCategory.Controls.Add(btnRestoreDefaults)
+        pnlConnectionCategory.Dock = DockStyle.Fill
+        pnlConnectionCategory.Location = New Point(0, 0)
+        pnlConnectionCategory.Name = "pnlConnectionCategory"
+        pnlConnectionCategory.Size = New Size(400, 300)
+        pnlConnectionCategory.TabIndex = 0
+        '
+        ' pnlTiaCategory
+        '
+        ' The existing TIA Openness diagnostic buttons, unchanged - only
+        ' their parent and on-screen position changed (they now sit at the
+        ' top of their own category page instead of far down the old single
+        ' long PLC Connection page).
+        pnlTiaCategory.AutoScroll = True
+        pnlTiaCategory.BackColor = Color.WhiteSmoke
+        pnlTiaCategory.Controls.Add(btnTestTiaConnection)
+        pnlTiaCategory.Controls.Add(btnOpenTiaProject)
+        pnlTiaCategory.Controls.Add(btnCloseTiaProject)
+        pnlTiaCategory.Controls.Add(btnBrowseDevices)
+        pnlTiaCategory.Controls.Add(btnBrowseProgramBlocks)
+        pnlTiaCategory.Controls.Add(btnBrowseDataBlocks)
+        pnlTiaCategory.Controls.Add(btnBrowseDbMembers)
+        pnlTiaCategory.Controls.Add(btnImportFromTia)
+        pnlTiaCategory.Controls.Add(btnPreviewSynchronization)
+        pnlTiaCategory.Controls.Add(btnExecuteSynchronization)
+        pnlTiaCategory.Controls.Add(btnBrowsePlcs)
+        pnlTiaCategory.Dock = DockStyle.Fill
+        pnlTiaCategory.Location = New Point(0, 0)
+        pnlTiaCategory.Name = "pnlTiaCategory"
+        pnlTiaCategory.Size = New Size(400, 300)
+        pnlTiaCategory.TabIndex = 0
+        '
+        ' pnlHeader
+        '
+        pnlHeader.BackColor = Color.White
+        pnlHeader.Controls.Add(lblPageDescription)
+        pnlHeader.Controls.Add(lblPageTitle)
+        pnlHeader.Dock = DockStyle.Top
+        pnlHeader.Location = New Point(0, 0)
+        pnlHeader.Name = "pnlHeader"
+        pnlHeader.Size = New Size(1300, 88)
+        pnlHeader.TabIndex = 0
+        '
+        ' lblPageTitle
+        '
+        lblPageTitle.AutoSize = True
+        lblPageTitle.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
+        lblPageTitle.ForeColor = Color.DimGray
+        lblPageTitle.Location = New Point(20, 18)
+        lblPageTitle.Name = "lblPageTitle"
+        lblPageTitle.Size = New Size(100, 30)
+        lblPageTitle.TabIndex = 0
+        lblPageTitle.Tag = "SetCtlPageTitle"
+        lblPageTitle.Text = "Settings"
+        '
+        ' lblPageDescription
+        '
+        lblPageDescription.AutoSize = True
+        lblPageDescription.Font = New Font("Segoe UI", 9.0F, FontStyle.Italic)
+        lblPageDescription.ForeColor = Color.Gray
+        lblPageDescription.Location = New Point(22, 52)
+        lblPageDescription.Name = "lblPageDescription"
+        lblPageDescription.Size = New Size(420, 15)
+        lblPageDescription.TabIndex = 1
+        lblPageDescription.Tag = "SetCtlPageDescription"
+        lblPageDescription.Text = "PLC connection, application behavior, and appearance."
+        '
+        ' pnlBody
+        '
+        pnlBody.Controls.Add(pnlCategoryContent)
+        pnlBody.Controls.Add(pnlCategoryNav)
+        pnlBody.Dock = DockStyle.Fill
+        pnlBody.Location = New Point(0, 88)
+        pnlBody.Name = "pnlBody"
+        pnlBody.Size = New Size(1300, 685)
+        pnlBody.TabIndex = 1
+        '
+        ' pnlCategoryNav
+        '
+        ' Category Label buttons are added here in code-behind
+        ' (BuildCategories/BuildNavLabel) - same data-driven, one-call-per-
+        ' category shape SettingsForm.vb already used for its own nav.
+        pnlCategoryNav.BackColor = Color.FromArgb(45, 45, 48)
+        pnlCategoryNav.Dock = DockStyle.Left
+        pnlCategoryNav.Location = New Point(0, 0)
+        pnlCategoryNav.Name = "pnlCategoryNav"
+        pnlCategoryNav.Size = New Size(230, 685)
+        pnlCategoryNav.TabIndex = 0
+        '
+        ' pnlCategoryContent
+        '
+        pnlCategoryContent.BackColor = Color.WhiteSmoke
+        pnlCategoryContent.Controls.Add(pnlCategoryPageHost)
+        pnlCategoryContent.Controls.Add(pnlCategoryFooter)
+        pnlCategoryContent.Controls.Add(lblCategoryTitle)
+        pnlCategoryContent.Dock = DockStyle.Fill
+        pnlCategoryContent.Location = New Point(230, 0)
+        pnlCategoryContent.Name = "pnlCategoryContent"
+        pnlCategoryContent.Size = New Size(1070, 685)
+        pnlCategoryContent.TabIndex = 1
+        '
+        ' lblCategoryTitle
+        '
+        lblCategoryTitle.BackColor = Color.White
+        lblCategoryTitle.Dock = DockStyle.Top
+        lblCategoryTitle.Font = New Font("Segoe UI", 13.0F, FontStyle.Bold)
+        lblCategoryTitle.ForeColor = Color.FromArgb(40, 40, 40)
+        lblCategoryTitle.Height = 50
+        lblCategoryTitle.Padding = New Padding(20, 14, 0, 0)
+        lblCategoryTitle.Name = "lblCategoryTitle"
+        lblCategoryTitle.TabIndex = 0
+        lblCategoryTitle.Text = "PLC Connection"
+        '
+        ' pnlCategoryFooter
+        '
+        pnlCategoryFooter.BackColor = Color.White
+        pnlCategoryFooter.Controls.Add(lblCategoryStatus)
+        pnlCategoryFooter.Controls.Add(btnCategoryApply)
+        pnlCategoryFooter.Dock = DockStyle.Bottom
+        pnlCategoryFooter.Height = 60
+        pnlCategoryFooter.Name = "pnlCategoryFooter"
+        pnlCategoryFooter.Padding = New Padding(20, 12, 20, 12)
+        pnlCategoryFooter.TabIndex = 2
+        '
+        ' btnCategoryApply
+        '
+        btnCategoryApply.BackColor = Color.RoyalBlue
+        btnCategoryApply.Cursor = Cursors.Hand
+        btnCategoryApply.Dock = DockStyle.Left
+        btnCategoryApply.FlatStyle = FlatStyle.Flat
+        btnCategoryApply.Font = New Font("Segoe UI", 9.0F)
+        btnCategoryApply.ForeColor = Color.White
+        btnCategoryApply.Name = "btnCategoryApply"
+        btnCategoryApply.Tag = "BtnApply"
+        btnCategoryApply.Text = "Apply"
+        btnCategoryApply.UseVisualStyleBackColor = False
+        btnCategoryApply.Width = 130
+        '
+        ' lblCategoryStatus
+        '
+        lblCategoryStatus.Dock = DockStyle.Fill
+        lblCategoryStatus.Font = New Font("Segoe UI", 9.0F, FontStyle.Italic)
+        lblCategoryStatus.Name = "lblCategoryStatus"
+        lblCategoryStatus.Padding = New Padding(16, 8, 0, 0)
+        lblCategoryStatus.TabIndex = 1
+        '
+        ' pnlCategoryPageHost
+        '
+        ' The currently selected category's page is Controls.Clear()'d and
+        ' re-Add()'d here on every nav click (see ShowCategory) - the title
+        ' bar and footer above/below it are never touched by that swap.
+        pnlCategoryPageHost.AutoScroll = True
+        pnlCategoryPageHost.Dock = DockStyle.Fill
+        pnlCategoryPageHost.Name = "pnlCategoryPageHost"
+        pnlCategoryPageHost.TabIndex = 1
         '
         ' SettingsControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         BackColor = Color.WhiteSmoke
-        Controls.Add(grpConnection)
-        Controls.Add(grpCommunication)
-        Controls.Add(grpApplication)
-        Controls.Add(grpTestConnection)
-        Controls.Add(lblStatusMessage)
-        Controls.Add(btnSave)
-        Controls.Add(btnApply)
-        Controls.Add(btnCancel)
-        Controls.Add(btnRestoreDefaults)
-        Controls.Add(btnTestTiaConnection)
-        Controls.Add(btnOpenTiaProject)
-        Controls.Add(btnCloseTiaProject)
-        Controls.Add(btnBrowseDevices)
-        Controls.Add(btnBrowseProgramBlocks)
-        Controls.Add(btnBrowseDataBlocks)
-        Controls.Add(btnBrowseDbMembers)
-        Controls.Add(btnImportFromTia)
-        Controls.Add(btnPreviewSynchronization)
+        Controls.Add(pnlBody)
+        Controls.Add(pnlHeader)
         Name = "SettingsControl"
-        Size = New Size(1614, 761)
+        Size = New Size(1300, 773)
         grpConnection.ResumeLayout(False)
         grpConnection.PerformLayout()
         CType(numRack, ComponentModel.ISupportInitialize).EndInit()
@@ -644,6 +866,13 @@ Partial Class SettingsControl
         CType(numMaxLogEntries, ComponentModel.ISupportInitialize).EndInit()
         CType(numMaxAlarmHistory, ComponentModel.ISupportInitialize).EndInit()
         grpTestConnection.ResumeLayout(False)
+        pnlConnectionCategory.ResumeLayout(False)
+        pnlTiaCategory.ResumeLayout(False)
+        pnlHeader.ResumeLayout(False)
+        pnlHeader.PerformLayout()
+        pnlBody.ResumeLayout(False)
+        pnlCategoryContent.ResumeLayout(False)
+        pnlCategoryFooter.ResumeLayout(False)
         ResumeLayout(False)
     End Sub
 
@@ -694,5 +923,20 @@ Partial Class SettingsControl
     Friend WithEvents btnBrowseDbMembers As Button
     Friend WithEvents btnImportFromTia As Button
     Friend WithEvents btnPreviewSynchronization As Button
+    Friend WithEvents btnExecuteSynchronization As Button
+    Friend WithEvents btnBrowsePlcs As Button
+    Friend WithEvents pnlConnectionCategory As Panel
+    Friend WithEvents pnlTiaCategory As Panel
+    Friend WithEvents pnlHeader As Panel
+    Friend WithEvents lblPageTitle As Label
+    Friend WithEvents lblPageDescription As Label
+    Friend WithEvents pnlBody As Panel
+    Friend WithEvents pnlCategoryNav As Panel
+    Friend WithEvents pnlCategoryContent As Panel
+    Friend WithEvents lblCategoryTitle As Label
+    Friend WithEvents pnlCategoryFooter As Panel
+    Friend WithEvents btnCategoryApply As Button
+    Friend WithEvents lblCategoryStatus As Label
+    Friend WithEvents pnlCategoryPageHost As Panel
 
 End Class

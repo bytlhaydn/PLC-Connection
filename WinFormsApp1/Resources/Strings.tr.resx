@@ -1,0 +1,1172 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>PLC Tanılama Aracı</value>
+  </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Pano</value>
+  </data>
+  <data name="NavPlcMonitor" xml:space="preserve">
+    <value>PLC İzleme</value>
+  </data>
+  <data name="NavDiagnostics" xml:space="preserve">
+    <value>Tanılama</value>
+  </data>
+  <data name="NavAlarms" xml:space="preserve">
+    <value>Alarmlar</value>
+  </data>
+  <data name="NavLogs" xml:space="preserve">
+    <value>Kayıtlar</value>
+  </data>
+  <data name="NavTagManager" xml:space="preserve">
+    <value>Etiket Yöneticisi</value>
+  </data>
+  <data name="NavWatchTable" xml:space="preserve">
+    <value>İzleme Tablosu</value>
+  </data>
+  <data name="NavPlcManager" xml:space="preserve">
+    <value>PLC Yöneticisi</value>
+  </data>
+  <data name="NavTrend" xml:space="preserve">
+    <value>Eğilim</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="NavAlarmHistory" xml:space="preserve">
+    <value>📜  Alarm Geçmişi</value>
+  </data>
+  <data name="NavAlarmTimeline" xml:space="preserve">
+    <value>⏱  Alarm Zaman Çizelgesi</value>
+  </data>
+  <data name="NavAlarmStatistics" xml:space="preserve">
+    <value>📊  Alarm İstatistikleri</value>
+  </data>
+  <data name="NavAlarmReports" xml:space="preserve">
+    <value>📄  Alarm Raporları</value>
+  </data>
+  <data name="NavLogViewer" xml:space="preserve">
+    <value>📜  Kayıt Görüntüleyici</value>
+  </data>
+  <data name="NavAppSettings" xml:space="preserve">
+    <value>⚙  Uygulama Ayarları</value>
+  </data>
+  <data name="CatGeneral" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="CatPolling" xml:space="preserve">
+    <value>Yoklama</value>
+  </data>
+  <data name="CatCommunication" xml:space="preserve">
+    <value>İletişim</value>
+  </data>
+  <data name="CatLogging" xml:space="preserve">
+    <value>Günlükleme</value>
+  </data>
+  <data name="CatDatabase" xml:space="preserve">
+    <value>Veritabanı</value>
+  </data>
+  <data name="CatTheme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="CatLanguage" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="CatAbout" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="BtnOK" xml:space="preserve">
+    <value>Tamam</value>
+  </data>
+  <data name="BtnCancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="BtnApply" xml:space="preserve">
+    <value>Uygula</value>
+  </data>
+  <data name="MsgInvalidSettingsTitle" xml:space="preserve">
+    <value>Geçersiz Ayarlar</value>
+  </data>
+  <data name="PageGeneralTitle" xml:space="preserve">
+    <value>Genel</value>
+  </data>
+  <data name="PageGeneralDescription" xml:space="preserve">
+    <value>Uygulama bilgileri ve dosya konumları.</value>
+  </data>
+  <data name="PagePollingTitle" xml:space="preserve">
+    <value>Yoklama</value>
+  </data>
+  <data name="PagePollingDescription" xml:space="preserve">
+    <value>Yoklama aralığı ve yeniden bağlanma davranışı.</value>
+  </data>
+  <data name="PageCommunicationTitle" xml:space="preserve">
+    <value>İletişim</value>
+  </data>
+  <data name="PageCommunicationDescription" xml:space="preserve">
+    <value>PLC bağlantı zaman aşımları ve yeniden deneme davranışı.</value>
+  </data>
+  <data name="PageLoggingTitle" xml:space="preserve">
+    <value>Günlükleme</value>
+  </data>
+  <data name="PageLoggingDescription" xml:space="preserve">
+    <value>Günlük dosyası seviyesi, boyutu ve saklama süresi.</value>
+  </data>
+  <data name="PageDatabaseTitle" xml:space="preserve">
+    <value>Veritabanı</value>
+  </data>
+  <data name="PageDatabaseDescription" xml:space="preserve">
+    <value>Veritabanı konumu, geçmiş saklama ve depolama davranışı.</value>
+  </data>
+  <data name="PageThemeTitle" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="PageThemeDescription" xml:space="preserve">
+    <value>Uygulama renk teması ve önizleme.</value>
+  </data>
+  <data name="PageAboutTitle" xml:space="preserve">
+    <value>Hakkında</value>
+  </data>
+  <data name="PageAboutDescription" xml:space="preserve">
+    <value>Uygulama bilgileri ve emek verenler.</value>
+  </data>
+  <data name="PageLanguageTitle" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="PageLanguageDescription" xml:space="preserve">
+    <value>Uygulama dili ve önizleme.</value>
+  </data>
+  <data name="LabelLanguage" xml:space="preserve">
+    <value>Dil</value>
+  </data>
+  <data name="CheckboxFollowSystemLanguage" xml:space="preserve">
+    <value>Her Zaman Sistem Dilini Kullan</value>
+  </data>
+  <data name="LanguagePreviewFormat" xml:space="preserve">
+    <value>Geçerli Dil: {0}</value>
+  </data>
+  <data name="NameEnglish" xml:space="preserve">
+    <value>İngilizce</value>
+  </data>
+  <data name="NameTurkish" xml:space="preserve">
+    <value>Türkçe</value>
+  </data>
+  <data name="NameSystem" xml:space="preserve">
+    <value>Sistem Varsayılanı</value>
+  </data>
+  <data name="ValErrSettingsEmpty" xml:space="preserve">
+    <value>Ayarlar boş olamaz.</value>
+  </data>
+  <data name="ValErrSaveFailed" xml:space="preserve">
+    <value>Ayarlar kaydedilemedi. Ayrıntılar için günlüğe bakın.</value>
+  </data>
+  <data name="ValErrPollingInterval" xml:space="preserve">
+    <value>Yoklama Aralığı {0} ms ile {1} ms arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrConnectionTimeout" xml:space="preserve">
+    <value>Bağlantı Zaman Aşımı {0} ms ile {1} ms arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrReadTimeout" xml:space="preserve">
+    <value>Okuma Zaman Aşımı {0} ms ile {1} ms arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrWriteTimeout" xml:space="preserve">
+    <value>Yazma Zaman Aşımı {0} ms ile {1} ms arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrRetryCount" xml:space="preserve">
+    <value>Yeniden Deneme Sayısı {0} ile {1} arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrRetryDelay" xml:space="preserve">
+    <value>Yeniden Deneme Gecikmesi {0} ms ile {1} ms arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrLogLevel" xml:space="preserve">
+    <value>Günlük Seviyesi Trace, Debug, Info, Warning, Error, Critical değerlerinden biri olmalıdır.</value>
+  </data>
+  <data name="ValErrMaxLogFileSize" xml:space="preserve">
+    <value>Maksimum Günlük Dosyası Boyutu {0} MB ile {1} MB arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrMaxLogFiles" xml:space="preserve">
+    <value>Maksimum Günlük Dosyası Sayısı {0} ile {1} arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrMaxRuntimeHistory" xml:space="preserve">
+    <value>Maksimum Çalışma Zamanı Geçmişi Kaydı {0} ile {1} arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrMaxTagReadHistory" xml:space="preserve">
+    <value>Maksimum Etiket Okuma Geçmişi Kaydı {0} ile {1} arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrMaxTagWriteHistory" xml:space="preserve">
+    <value>Maksimum Etiket Yazma Geçmişi Kaydı {0} ile {1} arasında olmalıdır.</value>
+  </data>
+  <data name="ValErrTheme" xml:space="preserve">
+    <value>Tema; Açık, Koyu veya Sistem Varsayılanı değerlerinden biri olmalıdır.</value>
+  </data>
+  <data name="ValErrThemeApplyFailed" xml:space="preserve">
+    <value>Tema kaydedildi ancak tam olarak uygulanamadı. Ayrıntılar için günlüğe bakın.</value>
+  </data>
+  <data name="ValErrLanguage" xml:space="preserve">
+    <value>Dil; İngilizce, Türkçe veya Sistem Varsayılanı değerlerinden biri olmalıdır.</value>
+  </data>
+  <data name="ValErrLanguageApplyFailed" xml:space="preserve">
+    <value>Dil kaydedildi ancak tam olarak uygulanamadı. Ayrıntılar için günlüğe bakın.</value>
+  </data>
+  <data name="AlmCtlPageTitle" xml:space="preserve"><value>Alarmlar</value></data>
+  <data name="AlmCtlPageDescription" xml:space="preserve"><value>PLC'den canlı alarm akışı. Operatör dikkatini temizlemek için onaylayın.</value></data>
+  <data name="AlmCtlLastAlarmCaption" xml:space="preserve"><value>Son Alarm</value></data>
+  <data name="AlmCtlActiveAlarms" xml:space="preserve"><value>Aktif Alarmlar :</value></data>
+  <data name="AlmCtlLastAlarmTime" xml:space="preserve"><value>Son Alarm Zamanı :</value></data>
+  <data name="AlmCtlAcknowledge" xml:space="preserve"><value>Onayla</value></data>
+  <data name="AlmCtlAcknowledgeAll" xml:space="preserve"><value>Tümünü Onayla</value></data>
+  <data name="AlmCtlColTime" xml:space="preserve"><value>Zaman</value></data>
+  <data name="AlmCtlColSeverity" xml:space="preserve"><value>Şiddet</value></data>
+  <data name="AlmCtlColStatus" xml:space="preserve"><value>Durum</value></data>
+  <data name="AlmCtlColTagName" xml:space="preserve"><value>Etiket Adı</value></data>
+  <data name="AlmCtlColDescription" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="AlmCtlColOldValue" xml:space="preserve"><value>Eski Değer</value></data>
+  <data name="AlmCtlColNewValue" xml:space="preserve"><value>Yeni Değer</value></data>
+  <data name="AlmCtlColAcknowledged" xml:space="preserve"><value>Onaylandı</value></data>
+  <data name="AlmHistPageTitle" xml:space="preserve"><value>Alarm Geçmişi</value></data>
+  <data name="AlmHistPageDescription" xml:space="preserve"><value>Temizlenen alarmlar dahil her alarm oluşumu. En yeniden eskiye.</value></data>
+  <data name="AlmHistClearHistory" xml:space="preserve"><value>Geçmişi Temizle</value></data>
+  <data name="AlmHistDetails" xml:space="preserve"><value>Alarm Ayrıntıları</value></data>
+  <data name="AlmHistExportCsv" xml:space="preserve"><value>CSV Dışa Aktar</value></data>
+  <data name="AlmHistExportPdf" xml:space="preserve"><value>PDF Dışa Aktar</value></data>
+  <data name="AlmHistSeverityLabel" xml:space="preserve"><value>Şiddet:</value></data>
+  <data name="AlmHistStateLabel" xml:space="preserve"><value>Durum:</value></data>
+  <data name="AlmHistTagLabel" xml:space="preserve"><value>Etiket:</value></data>
+  <data name="AlmHistDateRangeLabel" xml:space="preserve"><value>Tarih Aralığı:</value></data>
+  <data name="AlmHistApplyFilter" xml:space="preserve"><value>Filtreyi Uygula</value></data>
+  <data name="AlmHistClearFilter" xml:space="preserve"><value>Filtreyi Temizle</value></data>
+  <data name="AlmHistSearchLabel" xml:space="preserve"><value>Ara:</value></data>
+  <data name="AlmHistSearchFieldLabel" xml:space="preserve"><value>Alan:</value></data>
+  <data name="AlmHistCaseSensitive" xml:space="preserve"><value>Büyük/Küçük Harf Duyarlı</value></data>
+  <data name="AlmHistClearSearch" xml:space="preserve"><value>Aramayı Temizle</value></data>
+  <data name="AlmHistColRaisedTime" xml:space="preserve"><value>Oluşma Zamanı</value></data>
+  <data name="AlmHistColClearedTime" xml:space="preserve"><value>Temizlenme Zamanı</value></data>
+  <data name="AlmHistColDuration" xml:space="preserve"><value>Süre</value></data>
+  <data name="AlmHistColSeverity" xml:space="preserve"><value>Şiddet</value></data>
+  <data name="AlmHistColTag" xml:space="preserve"><value>Etiket</value></data>
+  <data name="AlmHistColAlarm" xml:space="preserve"><value>Alarm</value></data>
+  <data name="AlmHistColMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="AlmHistColState" xml:space="preserve"><value>Durum</value></data>
+  <data name="AlmHistColAcknowledged" xml:space="preserve"><value>Onaylandı</value></data>
+  <data name="AlmHistColAcknowledgedBy" xml:space="preserve"><value>Onaylayan</value></data>
+  <data name="AlmHistColAcknowledgedTime" xml:space="preserve"><value>Onaylanma Zamanı</value></data>
+  <data name="AlmTimePageTitle" xml:space="preserve"><value>Alarm Zaman Çizelgesi</value></data>
+  <data name="AlmTimePageDescription" xml:space="preserve"><value>Her alarm Oluşturuldu / Temizlendi olayının kronolojik sırası.</value></data>
+  <data name="AlmTimeAllAlarms" xml:space="preserve"><value>Tüm Alarmlar</value></data>
+  <data name="AlmTimeSelectedAlarm" xml:space="preserve"><value>Seçili Alarm</value></data>
+  <data name="AlmTimeColTime" xml:space="preserve"><value>Zaman</value></data>
+  <data name="AlmTimeColEvent" xml:space="preserve"><value>Olay</value></data>
+  <data name="AlmTimeColSeverity" xml:space="preserve"><value>Şiddet</value></data>
+  <data name="AlmTimeColTag" xml:space="preserve"><value>Etiket</value></data>
+  <data name="AlmTimeColAlarm" xml:space="preserve"><value>Alarm</value></data>
+  <data name="AlmTimeColDescription" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="AlmStatPageTitle" xml:space="preserve"><value>Alarm İstatistikleri</value></data>
+  <data name="AlmStatPageDescription" xml:space="preserve"><value>Alarm Geçmişinden hesaplanan canlı, salt okunur istatistikler.</value></data>
+  <data name="AlmStatTotal" xml:space="preserve"><value>Toplam Alarm</value></data>
+  <data name="AlmStatActive" xml:space="preserve"><value>Aktif</value></data>
+  <data name="AlmStatCleared" xml:space="preserve"><value>Temizlendi</value></data>
+  <data name="AlmStatAcknowledged" xml:space="preserve"><value>Onaylandı</value></data>
+  <data name="AlmStatCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="AlmStatWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="AlmStatInformation" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="AlmStatAvgDuration" xml:space="preserve"><value>Ortalama Süre</value></data>
+  <data name="AlmStatLongestDuration" xml:space="preserve"><value>En Uzun Süre</value></data>
+  <data name="AlmStatMostFrequent" xml:space="preserve"><value>En Sık Görülen Alarm</value></data>
+  <data name="AlmStatSeverityDistribution" xml:space="preserve"><value>Şiddet Dağılımı</value></data>
+  <data name="AlmStatAlarmFrequency" xml:space="preserve"><value>Alarm Sıklığı (İlk 10)</value></data>
+  <data name="AlmRptPageTitle" xml:space="preserve"><value>Alarm Raporları</value></data>
+  <data name="AlmRptPageDescription" xml:space="preserve"><value>Profesyonel bir Alarm Raporu oluşturun ve dışa aktarmadan önce inceleyin.</value></data>
+  <data name="AlmRptReportTypeLabel" xml:space="preserve"><value>Rapor Türü:</value></data>
+  <data name="AlmRptDateRangeLabel" xml:space="preserve"><value>Tarih Aralığı:</value></data>
+  <data name="AlmRptToLabel" xml:space="preserve"><value>ile</value></data>
+  <data name="AlmRptGenerateReport" xml:space="preserve"><value>Rapor Oluştur</value></data>
+  <data name="AlmRptTotal" xml:space="preserve"><value>Toplam Alarm</value></data>
+  <data name="AlmRptActive" xml:space="preserve"><value>Aktif</value></data>
+  <data name="AlmRptCleared" xml:space="preserve"><value>Temizlendi</value></data>
+  <data name="AlmRptAcknowledged" xml:space="preserve"><value>Onaylandı</value></data>
+  <data name="AlmRptCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="AlmRptWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="AlmRptInformation" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="AlmRptAvgDuration" xml:space="preserve"><value>Ortalama Süre</value></data>
+  <data name="AlmRptLongestDuration" xml:space="preserve"><value>En Uzun Süre</value></data>
+  <data name="AlmRptTopAlarms" xml:space="preserve"><value>En Sık Görülen İlk 10 Alarm</value></data>
+  <data name="AlmRptColAlarmName" xml:space="preserve"><value>Alarm Adı</value></data>
+  <data name="AlmRptColOccurrences" xml:space="preserve"><value>Oluşum Sayısı</value></data>
+  <data name="AlmRptColRaisedTime" xml:space="preserve"><value>Oluşma Zamanı</value></data>
+  <data name="AlmRptColClearedTime" xml:space="preserve"><value>Temizlenme Zamanı</value></data>
+  <data name="AlmRptColDuration" xml:space="preserve"><value>Süre</value></data>
+  <data name="AlmRptColSeverity" xml:space="preserve"><value>Şiddet</value></data>
+  <data name="AlmRptColState" xml:space="preserve"><value>Durum</value></data>
+  <data name="AlmRptColAcknowledged" xml:space="preserve"><value>Onaylandı</value></data>
+  <data name="AlmRptColTagName" xml:space="preserve"><value>Etiket Adı</value></data>
+  <data name="AlmRptColAlarmName2" xml:space="preserve"><value>Alarm Adı</value></data>
+  <data name="AlmRptColMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="AlmRptExportPdf" xml:space="preserve"><value>PDF Dışa Aktar</value></data>
+  <data name="AlmRptPrint" xml:space="preserve"><value>Yazdır</value></data>
+  <data name="AlmDetGeneral" xml:space="preserve"><value>Genel</value></data>
+  <data name="AlmDetAlarmName" xml:space="preserve"><value>Alarm Adı:</value></data>
+  <data name="AlmDetMessage" xml:space="preserve"><value>Mesaj:</value></data>
+  <data name="AlmDetSeverity" xml:space="preserve"><value>Şiddet:</value></data>
+  <data name="AlmDetState" xml:space="preserve"><value>Durum:</value></data>
+  <data name="AlmDetTagGroup" xml:space="preserve"><value>Etiket</value></data>
+  <data name="AlmDetPlc" xml:space="preserve"><value>PLC:</value></data>
+  <data name="AlmDetTagName" xml:space="preserve"><value>Etiket Adı:</value></data>
+  <data name="AlmDetAddress" xml:space="preserve"><value>Adres:</value></data>
+  <data name="AlmDetDataType" xml:space="preserve"><value>Veri Türü:</value></data>
+  <data name="AlmDetCurrentValue" xml:space="preserve"><value>Geçerli Değer:</value></data>
+  <data name="AlmDetTiming" xml:space="preserve"><value>Zamanlama</value></data>
+  <data name="AlmDetRaisedTime" xml:space="preserve"><value>Oluşma Zamanı:</value></data>
+  <data name="AlmDetClearedTime" xml:space="preserve"><value>Temizlenme Zamanı:</value></data>
+  <data name="AlmDetDuration" xml:space="preserve"><value>Süre:</value></data>
+  <data name="AlmDetClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="AlmDetFormTitle" xml:space="preserve"><value>Alarm Ayrıntıları</value></data>
+  <data name="TrendPageTitle" xml:space="preserve"><value>Eğilim İzleme</value></data>
+  <data name="TrendPageDescription" xml:space="preserve"><value>Birlikte tek bir grafikte çizmek için Etiket Yöneticisinden birden çok Etiket ekleyin.</value></data>
+  <data name="TrendAvailableTags" xml:space="preserve"><value>Kullanılabilir Etiketler</value></data>
+  <data name="TrendAddToTrend" xml:space="preserve"><value>Eğilime Ekle  →</value></data>
+  <data name="TrendSelectedTags" xml:space="preserve"><value>Seçili Eğilim Etiketleri</value></data>
+  <data name="TrendRemoveTag" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="TrendRemoveAllTags" xml:space="preserve"><value>Tümünü Kaldır</value></data>
+  <data name="TrendLegend" xml:space="preserve"><value>Gösterge:</value></data>
+  <data name="TrendZoomIn" xml:space="preserve"><value>Yakınlaştır</value></data>
+  <data name="TrendZoomOut" xml:space="preserve"><value>Uzaklaştır</value></data>
+  <data name="TrendPanLeft" xml:space="preserve"><value>◄ Kaydır</value></data>
+  <data name="TrendPanRight" xml:space="preserve"><value>Kaydır ►</value></data>
+  <data name="TrendResetView" xml:space="preserve"><value>Görünümü Sıfırla</value></data>
+  <data name="TrendTimeRangeLabel" xml:space="preserve"><value>Zaman Aralığı:</value></data>
+  <data name="TrendApplyCustomRange" xml:space="preserve"><value>Uygula</value></data>
+  <data name="TrendResetToLive" xml:space="preserve"><value>Canlıya Sıfırla</value></data>
+  <data name="TrendExportCsv" xml:space="preserve"><value>CSV Dışa Aktar</value></data>
+  <data name="TrendExportPng" xml:space="preserve"><value>PNG Dışa Aktar</value></data>
+  <data name="LogsPageTitle" xml:space="preserve"><value>Kayıtlar</value></data>
+  <data name="LogsPageDescription" xml:space="preserve"><value>Uygulamadan canlı tanılama ve olay kaydı.</value></data>
+  <data name="LogsKpiTotal" xml:space="preserve"><value>Toplam</value></data>
+  <data name="LogsKpiInfo" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="LogsKpiWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="LogsKpiError" xml:space="preserve"><value>Hata</value></data>
+  <data name="LogsKpiCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="LogsColTime" xml:space="preserve"><value>Zaman</value></data>
+  <data name="LogsColLevel" xml:space="preserve"><value>Seviye</value></data>
+  <data name="LogsColSource" xml:space="preserve"><value>Kaynak</value></data>
+  <data name="LogsColMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="LogsColHistoryTime" xml:space="preserve"><value>Zaman</value></data>
+  <data name="LogsColHistoryTag" xml:space="preserve"><value>Etiket</value></data>
+  <data name="LogsColHistoryOldValue" xml:space="preserve"><value>Eski Değer</value></data>
+  <data name="LogsColHistoryNewValue" xml:space="preserve"><value>Yeni Değer</value></data>
+  <data name="LogViewPageTitle" xml:space="preserve"><value>Kayıt Görüntüleyici</value></data>
+  <data name="LogViewPageDescription" xml:space="preserve"><value>Uygulama tarafından oluşturulan her sistem kaydı, canlı.</value></data>
+  <data name="LogViewPause" xml:space="preserve"><value>Duraklat</value></data>
+  <data name="LogViewResume" xml:space="preserve"><value>Devam Et</value></data>
+  <data name="LogViewClear" xml:space="preserve"><value>Temizle</value></data>
+  <data name="LogViewAutoScroll" xml:space="preserve"><value>Otomatik Kaydır</value></data>
+  <data name="LogViewOpenLogFolder" xml:space="preserve"><value>Kayıt Klasörünü Aç</value></data>
+  <data name="LogViewCurrentLogFile" xml:space="preserve"><value>Geçerli Kayıt Dosyası:</value></data>
+  <data name="LogViewExportCsv" xml:space="preserve"><value>CSV Dışa Aktar</value></data>
+  <data name="LogViewExportTxt" xml:space="preserve"><value>TXT Dışa Aktar</value></data>
+  <data name="LogViewExportPdf" xml:space="preserve"><value>PDF Dışa Aktar</value></data>
+  <data name="LogViewLevelsLabel" xml:space="preserve"><value>Seviyeler:</value></data>
+  <data name="LogViewShowInfo" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="LogViewShowWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="LogViewShowError" xml:space="preserve"><value>Hata</value></data>
+  <data name="LogViewShowCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="LogViewShowDebug" xml:space="preserve"><value>Hata Ayıklama</value></data>
+  <data name="LogViewSourceLabel" xml:space="preserve"><value>Kaynak:</value></data>
+  <data name="LogViewTimeRangeLabel" xml:space="preserve"><value>Zaman Aralığı:</value></data>
+  <data name="LogViewApplyFilter" xml:space="preserve"><value>Filtreyi Uygula</value></data>
+  <data name="LogViewClearFilter" xml:space="preserve"><value>Filtreyi Temizle</value></data>
+  <data name="LogViewSearchLabel" xml:space="preserve"><value>Ara:</value></data>
+  <data name="LogViewSearchFieldLabel" xml:space="preserve"><value>Alan:</value></data>
+  <data name="LogViewCaseSensitive" xml:space="preserve"><value>Büyük/Küçük Harf Duyarlı</value></data>
+  <data name="LogViewClearSearch" xml:space="preserve"><value>Aramayı Temizle</value></data>
+  <data name="LogViewColTime" xml:space="preserve"><value>Zaman</value></data>
+  <data name="LogViewColLevel" xml:space="preserve"><value>Seviye</value></data>
+  <data name="LogViewColSource" xml:space="preserve"><value>Kaynak</value></data>
+  <data name="LogViewColMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="LogViewColThread" xml:space="preserve"><value>İş Parçacığı</value></data>
+  <data name="WatchPageTitle" xml:space="preserve"><value>İzleme Tablosu</value></data>
+  <data name="WatchPageDescription" xml:space="preserve"><value>Etiket Yöneticisindeki mevcut Etiketleri İzleme Listelerinde düzenleyin.</value></data>
+  <data name="WatchListsTitle" xml:space="preserve"><value>İzleme Listeleri</value></data>
+  <data name="WatchNewWatchList" xml:space="preserve"><value>Yeni İzleme Listesi</value></data>
+  <data name="WatchRename" xml:space="preserve"><value>Yeniden Adlandır</value></data>
+  <data name="WatchDelete" xml:space="preserve"><value>Sil</value></data>
+  <data name="WatchColTagName" xml:space="preserve"><value>Etiket Adı</value></data>
+  <data name="WatchColPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="WatchColAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="WatchColDataType" xml:space="preserve"><value>Veri Türü</value></data>
+  <data name="WatchColPreviousValue" xml:space="preserve"><value>Önceki Değer</value></data>
+  <data name="WatchColCurrentValue" xml:space="preserve"><value>Geçerli Değer</value></data>
+  <data name="WatchColQuality" xml:space="preserve"><value>Kalite</value></data>
+  <data name="WatchColTimestamp" xml:space="preserve"><value>Zaman Damgası</value></data>
+  <data name="WatchColLastChanged" xml:space="preserve"><value>Son Değişiklik</value></data>
+  <data name="WatchAddTag" xml:space="preserve"><value>Etiket Ekle</value></data>
+  <data name="WatchRemoveTag" xml:space="preserve"><value>Etiketi Kaldır</value></data>
+  <data name="WatchRefresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="WatchRefreshSelected" xml:space="preserve"><value>Seçileni Yenile</value></data>
+  <data name="WatchAutoRefresh" xml:space="preserve"><value>Otomatik Yenile</value></data>
+  <data name="WatchLastRefreshLabel" xml:space="preserve"><value>Son Yenileme:</value></data>
+  <data name="WatchApply" xml:space="preserve"><value>Uygula</value></data>
+  <data name="WatchOperatingModeLabel" xml:space="preserve"><value>Çalışma Modu:</value></data>
+  <data name="DashPageTitle" xml:space="preserve"><value>Pano</value></data>
+  <data name="DashPageDescription" xml:space="preserve"><value>PLC bağlantıları, etiketler, alarmlar ve iletişim sağlığına canlı genel bakış.</value></data>
+  <data name="DashConnectedPlcsCard" xml:space="preserve"><value>Bağlı PLC'ler</value></data>
+  <data name="DashPollingPlcsCard" xml:space="preserve"><value>Yoklanan PLC'ler</value></data>
+  <data name="DashActiveAlarmsCard" xml:space="preserve"><value>Aktif Alarmlar</value></data>
+  <data name="DashCommErrorsCard" xml:space="preserve"><value>İletişim Hataları</value></data>
+  <data name="DashTotalTagsCard" xml:space="preserve"><value>Toplam Etiket</value></data>
+  <data name="DashAssignedTagsCard" xml:space="preserve"><value>Atanmış Etiketler</value></data>
+  <data name="DashUnassignedTagsCard" xml:space="preserve"><value>Atanmamış Etiketler</value></data>
+  <data name="DashUptimeCard" xml:space="preserve"><value>Uygulama Çalışma Süresi</value></data>
+  <data name="DashSystemSummaryGroup" xml:space="preserve"><value>Sistem Özeti</value></data>
+  <data name="DashTotalPlcsField" xml:space="preserve"><value>Toplam PLC :</value></data>
+  <data name="DashConnectedField" xml:space="preserve"><value>Bağlı :</value></data>
+  <data name="DashDisconnectedField" xml:space="preserve"><value>Bağlantısı Kesik :</value></data>
+  <data name="DashPollingField" xml:space="preserve"><value>Yoklanıyor :</value></data>
+  <data name="DashReadStatisticsGroup" xml:space="preserve"><value>Okuma İstatistikleri</value></data>
+  <data name="DashResetStatisticsButton" xml:space="preserve"><value>İstatistikleri Sıfırla</value></data>
+  <data name="DashTotalReadsField" xml:space="preserve"><value>Toplam Okuma :</value></data>
+  <data name="DashSuccessfulReadsField" xml:space="preserve"><value>Başarılı Okuma :</value></data>
+  <data name="DashFailedReadsField" xml:space="preserve"><value>Başarısız Okuma :</value></data>
+  <data name="DashSuccessRateField" xml:space="preserve"><value>Başarı Oranı :</value></data>
+  <data name="DashCurrentLatencyField" xml:space="preserve"><value>Geçerli Gecikme :</value></data>
+  <data name="DashAverageLatencyField" xml:space="preserve"><value>Ortalama Gecikme :</value></data>
+  <data name="DashMinimumLatencyField" xml:space="preserve"><value>Minimum Gecikme :</value></data>
+  <data name="DashMaximumLatencyField" xml:space="preserve"><value>Maksimum Gecikme :</value></data>
+  <data name="DashLastReadTimeField" xml:space="preserve"><value>Son Okuma Zamanı :</value></data>
+  <data name="DashWriteStatisticsGroup" xml:space="preserve"><value>Yazma İstatistikleri</value></data>
+  <data name="DashTotalWritesField" xml:space="preserve"><value>Toplam Yazma :</value></data>
+  <data name="DashSuccessfulWritesField" xml:space="preserve"><value>Başarılı Yazma :</value></data>
+  <data name="DashFailedWritesField" xml:space="preserve"><value>Başarısız Yazma :</value></data>
+  <data name="DashLastWriteTimeField" xml:space="preserve"><value>Son Yazma Zamanı :</value></data>
+  <data name="DashPendingWritesField" xml:space="preserve"><value>Bekleyen Yazmalar :</value></data>
+  <data name="DashAlarmStatisticsGroup" xml:space="preserve"><value>Alarm İstatistikleri</value></data>
+  <data name="DashTotalAlarmsField" xml:space="preserve"><value>Toplam Alarm :</value></data>
+  <data name="DashActiveAlarmsField" xml:space="preserve"><value>Aktif Alarmlar :</value></data>
+  <data name="DashClearedAlarmsField" xml:space="preserve"><value>Temizlenen Alarmlar :</value></data>
+  <data name="DashAcknowledgedAlarmsField" xml:space="preserve"><value>Onaylanan Alarmlar :</value></data>
+  <data name="DashHighPriorityField" xml:space="preserve"><value>Yüksek Öncelik :</value></data>
+  <data name="DashMediumPriorityField" xml:space="preserve"><value>Orta Öncelik :</value></data>
+  <data name="DashLowPriorityField" xml:space="preserve"><value>Düşük Öncelik :</value></data>
+  <data name="DashAlarmRateField" xml:space="preserve"><value>Alarm Oranı :</value></data>
+  <data name="DashLastAlarmTimeField" xml:space="preserve"><value>Son Alarm Zamanı :</value></data>
+  <data name="DashMostRecentAlarmField" xml:space="preserve"><value>En Son Alarm :</value></data>
+  <data name="DashConnectionAnalyticsGroup" xml:space="preserve"><value>Bağlantı Analitiği</value></data>
+  <data name="DashConnectedPlcsField" xml:space="preserve"><value>Bağlı PLC'ler :</value></data>
+  <data name="DashDisconnectedPlcsField" xml:space="preserve"><value>Bağlantısı Kesik PLC'ler :</value></data>
+  <data name="DashRecoveringPlcsField" xml:space="preserve"><value>Kurtarılan PLC'ler :</value></data>
+  <data name="DashConnectionAttemptsField" xml:space="preserve"><value>Bağlantı Denemeleri :</value></data>
+  <data name="DashSuccessfulConnectionsField" xml:space="preserve"><value>Başarılı Bağlantılar :</value></data>
+  <data name="DashFailedConnectionsField" xml:space="preserve"><value>Başarısız Bağlantılar :</value></data>
+  <data name="DashConnectionSuccessRateField" xml:space="preserve"><value>Bağlantı Başarı Oranı :</value></data>
+  <data name="DashAverageConnectionDurationField" xml:space="preserve"><value>Ortalama Bağlantı Süresi :</value></data>
+  <data name="DashLongestConnectionDurationField" xml:space="preserve"><value>En Uzun Bağlantı Süresi :</value></data>
+  <data name="DashTotalConnectedTimeField" xml:space="preserve"><value>Toplam Bağlı Kalma Süresi :</value></data>
+  <data name="DashMostReliablePlcField" xml:space="preserve"><value>En Güvenilir PLC :</value></data>
+  <data name="DashLeastReliablePlcField" xml:space="preserve"><value>En Az Güvenilir PLC :</value></data>
+  <data name="DashRuntimeStatisticsGroup" xml:space="preserve"><value>Çalışma Zamanı İstatistikleri</value></data>
+  <data name="DashCpuUsageField" xml:space="preserve"><value>CPU Kullanımı :</value></data>
+  <data name="DashManagedMemoryField" xml:space="preserve"><value>Yönetilen Bellek :</value></data>
+  <data name="DashWorkingSetField" xml:space="preserve"><value>Çalışma Kümesi :</value></data>
+  <data name="DashThreadCountField" xml:space="preserve"><value>İş Parçacığı Sayısı :</value></data>
+  <data name="DashPollingPlcsField" xml:space="preserve"><value>Yoklanan PLC'ler :</value></data>
+  <data name="DashPerformanceDashboardGroup" xml:space="preserve"><value>Performans Panosu</value></data>
+  <data name="DashOverallHealthCard" xml:space="preserve"><value>Genel Sağlık</value></data>
+  <data name="DashCommHealthCard" xml:space="preserve"><value>İletişim Sağlığı</value></data>
+  <data name="DashPlcHealthCard" xml:space="preserve"><value>PLC Sağlığı</value></data>
+  <data name="DashSystemHealthCard" xml:space="preserve"><value>Sistem Sağlığı</value></data>
+  <data name="DashPerformanceScoreCard" xml:space="preserve"><value>Performans Puanı</value></data>
+  <data name="DashReadSuccessRateField" xml:space="preserve"><value>Okuma Başarı Oranı :</value></data>
+  <data name="DashWriteSuccessRateField" xml:space="preserve"><value>Yazma Başarı Oranı :</value></data>
+  <data name="DashCommErrorsField" xml:space="preserve"><value>İletişim Hataları :</value></data>
+  <data name="DashAlarmCountField" xml:space="preserve"><value>Alarm Sayısı :</value></data>
+  <data name="DashMemoryUsageField" xml:space="preserve"><value>Bellek Kullanımı :</value></data>
+  <data name="DashAppUptimeField" xml:space="preserve"><value>Uygulama Çalışma Süresi :</value></data>
+  <data name="MsgValidationTitle" xml:space="preserve"><value>Doğrulama</value></data>
+  <data name="MsgIpEmpty" xml:space="preserve"><value>IP Adresi boş olamaz.</value></data>
+  <data name="MsgIpInvalid" xml:space="preserve"><value>Geçersiz IP Adresi.</value></data>
+  <data name="MsgRackNotNumeric" xml:space="preserve"><value>Rack sayısal olmalıdır.</value></data>
+  <data name="MsgRackNegative" xml:space="preserve"><value>Rack negatif olamaz.</value></data>
+  <data name="MsgSlotNotNumeric" xml:space="preserve"><value>Slot sayısal olmalıdır.</value></data>
+  <data name="MsgSlotNegative" xml:space="preserve"><value>Slot negatif olamaz.</value></data>
+  <data name="MsgPollingIntervalInvalid" xml:space="preserve"><value>Yoklama Aralığı geçersiz.</value></data>
+  <data name="MsgPollingIntervalRange" xml:space="preserve"><value>Yoklama Aralığı 100 ile 60000 ms arasında olmalıdır.</value></data>
+  <data name="MsgPlcAlreadyConnected" xml:space="preserve"><value>PLC zaten bağlı.</value></data>
+  <data name="MsgEnterIpAddress" xml:space="preserve"><value>Lütfen bir IP Adresi girin.</value></data>
+  <data name="MsgRackMustBeValidNumber" xml:space="preserve"><value>Rack geçerli bir sayı olmalıdır.</value></data>
+  <data name="MsgSlotMustBeValidNumber" xml:space="preserve"><value>Slot geçerli bir sayı olmalıdır.</value></data>
+  <data name="MsgPlcConnectedSuccessfully" xml:space="preserve"><value>PLC başarıyla bağlandı.</value></data>
+  <data name="MsgPlcConnectionFailed" xml:space="preserve"><value>PLC bağlantısı başarısız oldu.</value></data>
+  <data name="MsgConfirmDisconnectTitle" xml:space="preserve"><value>Bağlantı Kesmeyi Onayla</value></data>
+  <data name="MsgConfirmDisconnectBody" xml:space="preserve"><value>PLC bağlantısı kesilsin mi?</value></data>
+  <data name="MsgPlcDisconnected" xml:space="preserve"><value>PLC bağlantısı kesildi.</value></data>
+  <data name="MsgPlcNotConnected" xml:space="preserve"><value>PLC bağlı değil.</value></data>
+  <data name="MsgEnterValue" xml:space="preserve"><value>Lütfen bir değer girin.</value></data>
+  <data name="MsgEnterSerialNumber" xml:space="preserve"><value>Lütfen bir seri numarası girin.</value></data>
+  <data name="MsgEnterTypeCode" xml:space="preserve"><value>Lütfen bir tür kodu girin.</value></data>
+  <data name="MsgSelectVariable" xml:space="preserve"><value>Lütfen bir değişken seçin.</value></data>
+  <data name="MsgWriteSuccessful" xml:space="preserve"><value>Yazma başarılı.</value></data>
+  <data name="MsgWriteErrorPrefix" xml:space="preserve"><value>Yazma Hatası : </value></data>
+  <data name="MsgReadErrorPrefix" xml:space="preserve"><value>Okuma Hatası : </value></data>
+  <data name="MsgSettingsWindowTitle" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="MsgSettingsWindowOpenFailed" xml:space="preserve"><value>Ayarlar penceresi açılamadı. Ayrıntılar için günlüğe bakın.</value></data>
+  <data name="MsgSelectPlc" xml:space="preserve"><value>Lütfen bir PLC seçin.</value></data>
+  <data name="MsgValidationErrorTitle" xml:space="preserve"><value>Doğrulama Hatası</value></data>
+  <data name="MsgWatchListNameEmpty" xml:space="preserve"><value>İzleme Listesi adı boş olamaz.</value></data>
+  <data name="MsgWatchListNameExists" xml:space="preserve"><value>Bu adla bir İzleme Listesi zaten mevcut.</value></data>
+  <data name="MsgSelectAtLeastOneTag" xml:space="preserve"><value>Lütfen en az bir Etiket seçin.</value></data>
+  <data name="MsgSelectAlarmToAcknowledge" xml:space="preserve"><value>Onaylamak için bir Alarm seçin.</value></data>
+  <data name="MsgAlarmAlreadyClearedCannotAck" xml:space="preserve"><value>Bu alarm zaten temizlendi ve artık onaylanamaz.</value></data>
+  <data name="MsgAlarmAlreadyAcknowledged" xml:space="preserve"><value>Bu alarm zaten onaylandı.</value></data>
+  <data name="MsgNoActiveAlarmsToAcknowledge" xml:space="preserve"><value>Onaylanacak Aktif Alarm yok.</value></data>
+  <data name="MsgAlarmDetailsUnavailableEvent" xml:space="preserve"><value>Bu olay için alarm ayrıntıları kullanılamıyor.</value></data>
+  <data name="TrendAutoScaleOn" xml:space="preserve"><value>Otomatik Ölçek: Açık</value></data>
+  <data name="TrendAutoScaleOff" xml:space="preserve"><value>Otomatik Ölçek: Kapalı</value></data>
+  <data name="TrendLiveOn" xml:space="preserve"><value>Canlı: Açık</value></data>
+  <data name="TrendLiveOff" xml:space="preserve"><value>Canlı: Kapalı</value></data>
+  <data name="TrendAutoScrollOn" xml:space="preserve"><value>Otomatik Kaydırma: Açık</value></data>
+  <data name="TrendAutoScrollOff" xml:space="preserve"><value>Otomatik Kaydırma: Kapalı</value></data>
+  <data name="AlmTimeSortOldestFirst" xml:space="preserve"><value>Sırala: Önce En Eski</value></data>
+  <data name="AlmTimeSortNewestFirst" xml:space="preserve"><value>Sırala: Önce En Yeni</value></data>
+  <data name="PollingEnableCheckbox" xml:space="preserve"><value>Yoklamayı Etkinleştir</value></data>
+  <data name="PollingIntervalLabel" xml:space="preserve"><value>Yoklama Aralığı</value></data>
+  <data name="PollingIntervalUnits" xml:space="preserve"><value>ms  (250 - 10000)</value></data>
+  <data name="PollingAutoStart" xml:space="preserve"><value>Yoklamayı Otomatik Başlat</value></data>
+  <data name="PollingPauseWhenDisconnected" xml:space="preserve"><value>Bağlantı Kesilince Yoklamayı Duraklat</value></data>
+  <data name="CommConnectionTimeoutLabel" xml:space="preserve"><value>Bağlantı Zaman Aşımı</value></data>
+  <data name="CommConnectionTimeoutUnits" xml:space="preserve"><value>ms  (1000 - 60000)</value></data>
+  <data name="CommReadTimeoutLabel" xml:space="preserve"><value>Okuma Zaman Aşımı</value></data>
+  <data name="CommReadTimeoutUnits" xml:space="preserve"><value>ms  (100 - 30000)</value></data>
+  <data name="CommWriteTimeoutLabel" xml:space="preserve"><value>Yazma Zaman Aşımı</value></data>
+  <data name="CommWriteTimeoutUnits" xml:space="preserve"><value>ms  (100 - 30000)</value></data>
+  <data name="CommRetryCountLabel" xml:space="preserve"><value>Yeniden Deneme Sayısı</value></data>
+  <data name="CommRetryCountUnits" xml:space="preserve"><value>deneme  (0 - 10)</value></data>
+  <data name="CommRetryDelayLabel" xml:space="preserve"><value>Yeniden Deneme Gecikmesi</value></data>
+  <data name="CommRetryDelayUnits" xml:space="preserve"><value>ms  (100 - 10000)</value></data>
+  <data name="CommAutoReconnect" xml:space="preserve"><value>Otomatik Yeniden Bağlan</value></data>
+  <data name="LoggingEnableFileLogging" xml:space="preserve"><value>Dosya Günlüklemeyi Etkinleştir</value></data>
+  <data name="LoggingLogLevelLabel" xml:space="preserve"><value>Günlük Seviyesi</value></data>
+  <data name="LoggingMaxFileSizeLabel" xml:space="preserve"><value>Maksimum Günlük Dosyası Boyutu</value></data>
+  <data name="LoggingMaxFileSizeUnits" xml:space="preserve"><value>MB  (1 - 500)</value></data>
+  <data name="LoggingMaxFilesLabel" xml:space="preserve"><value>Maksimum Günlük Dosyası Sayısı</value></data>
+  <data name="LoggingMaxFilesUnits" xml:space="preserve"><value>dosya  (1 - 100)</value></data>
+  <data name="LoggingAutoFlush" xml:space="preserve"><value>Günlük Dosyasını Otomatik Temizle</value></data>
+  <data name="DbPathLabel" xml:space="preserve"><value>Veritabanı Yolu</value></data>
+  <data name="DbAutoCleanup" xml:space="preserve"><value>Otomatik Temizlemeyi Etkinleştir</value></data>
+  <data name="DbMaxRuntimeHistoryLabel" xml:space="preserve"><value>Maksimum Çalışma Zamanı Geçmişi Kaydı</value></data>
+  <data name="DbRecordsUnits" xml:space="preserve"><value>kayıt  (1.000 - 1.000.000)</value></data>
+  <data name="DbMaxTagReadHistoryLabel" xml:space="preserve"><value>Maksimum Etiket Okuma Geçmişi Kaydı</value></data>
+  <data name="DbMaxTagWriteHistoryLabel" xml:space="preserve"><value>Maksimum Etiket Yazma Geçmişi Kaydı</value></data>
+  <data name="DbWalMode" xml:space="preserve"><value>WAL Modunu Etkinleştir</value></data>
+  <data name="DbRestartNote" xml:space="preserve"><value>Değişiklikler uygulamanın bir sonraki başlatılışında geçerli olur.</value></data>
+  <data name="DbForeignKeys" xml:space="preserve"><value>Yabancı Anahtarları Etkinleştir</value></data>
+  <data name="ThemeFieldLabel" xml:space="preserve"><value>Tema</value></data>
+  <data name="ThemeFollowSystemCheckbox" xml:space="preserve"><value>Her Zaman Sistem Temasını Kullan</value></data>
+  <data name="ThemePreviewFormat" xml:space="preserve"><value>Önizleme ({0})</value></data>
+  <data name="ThemePreviewSampleHeader" xml:space="preserve"><value>Örnek Başlık</value></data>
+  <data name="ThemePreviewSampleBody" xml:space="preserve"><value>Örnek gövde metni</value></data>
+  <data name="ThemePreviewMutedText" xml:space="preserve"><value>Soluk açıklama metni</value></data>
+  <data name="ThemePreviewSampleInput" xml:space="preserve"><value>Örnek giriş</value></data>
+  <data name="ThemePreviewSampleButton" xml:space="preserve"><value>Örnek Düğme</value></data>
+  <data name="ThemeNameLight" xml:space="preserve"><value>Açık</value></data>
+  <data name="ThemeNameDark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="ThemeNameSystem" xml:space="preserve"><value>Sistem Varsayılanı</value></data>
+  <data name="GenAppNameLabel" xml:space="preserve"><value>Uygulama Adı</value></data>
+  <data name="GenAppVersionLabel" xml:space="preserve"><value>Uygulama Sürümü</value></data>
+  <data name="GenBuildInfoLabel" xml:space="preserve"><value>Yapı Bilgisi</value></data>
+  <data name="GenDatabasePathLabel" xml:space="preserve"><value>Geçerli Veritabanı Yolu</value></data>
+  <data name="GenLogFolderLabel" xml:space="preserve"><value>Geçerli Kayıt Klasörü</value></data>
+  <data name="GenConfigFileLabel" xml:space="preserve"><value>Geçerli Yapılandırma Dosyası</value></data>
+  <data name="AboutComingSoon" xml:space="preserve"><value>ℹ  Gelecek bir sprintte gelecek.</value></data>
+  <data name="AlmHistSevAll" xml:space="preserve"><value>Tüm Şiddetler</value></data>
+  <data name="AlmHistSevInformation" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="AlmHistSevWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="AlmHistSevAlarm" xml:space="preserve"><value>Alarm</value></data>
+  <data name="AlmHistSevCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="AlmHistStateAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="AlmHistStateActive" xml:space="preserve"><value>Aktif</value></data>
+  <data name="AlmHistStateCleared" xml:space="preserve"><value>Temizlendi</value></data>
+  <data name="AlmHistDateAllTime" xml:space="preserve"><value>Tüm Zamanlar</value></data>
+  <data name="AlmHistDateToday" xml:space="preserve"><value>Bugün</value></data>
+  <data name="AlmHistDateLast24Hours" xml:space="preserve"><value>Son 24 Saat</value></data>
+  <data name="AlmHistDateLast7Days" xml:space="preserve"><value>Son 7 Gün</value></data>
+  <data name="AlmHistDateLast30Days" xml:space="preserve"><value>Son 30 Gün</value></data>
+  <data name="AlmHistDateCustomRange" xml:space="preserve"><value>Özel Aralık</value></data>
+  <data name="AlmHistSearchAllFields" xml:space="preserve"><value>Tüm Alanlar</value></data>
+  <data name="AlmHistSearchTagName" xml:space="preserve"><value>Etiket Adı</value></data>
+  <data name="AlmHistSearchAlarmName" xml:space="preserve"><value>Alarm Adı</value></data>
+  <data name="AlmHistSearchMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="LogViewTimeAllTime" xml:space="preserve"><value>Tüm Zamanlar</value></data>
+  <data name="LogViewTimeLastMinute" xml:space="preserve"><value>Son Dakika</value></data>
+  <data name="LogViewTimeLast5Minutes" xml:space="preserve"><value>Son 5 Dakika</value></data>
+  <data name="LogViewTimeLastHour" xml:space="preserve"><value>Son Saat</value></data>
+  <data name="LogViewTimeToday" xml:space="preserve"><value>Bugün</value></data>
+  <data name="LogViewTimeCustomRange" xml:space="preserve"><value>Özel Aralık</value></data>
+  <data name="LogViewSearchAllFields" xml:space="preserve"><value>Tüm Alanlar</value></data>
+  <data name="LogViewSearchMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="LogViewSearchSource" xml:space="preserve"><value>Kaynak</value></data>
+  <data name="LogViewSearchLevel" xml:space="preserve"><value>Seviye</value></data>
+  <data name="AlmRptTypeDaily" xml:space="preserve"><value>Günlük</value></data>
+  <data name="AlmRptTypeWeekly" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="AlmRptTypeMonthly" xml:space="preserve"><value>Aylık</value></data>
+  <data name="AlmRptTypeCustom" xml:space="preserve"><value>Özel</value></data>
+  <data name="MsgExportSuccess" xml:space="preserve"><value>Dışa aktarma başarıyla tamamlandı.</value></data>
+  <data name="MsgExportFailed" xml:space="preserve"><value>Dışa aktarma başarısız oldu.</value></data>
+  <data name="MsgReasonFormat" xml:space="preserve"><value>Neden: {0}</value></data>
+  <data name="MsgExportedRecordsFormat" xml:space="preserve"><value>Dışa Aktarılan: {0} kayıt</value></data>
+  <data name="MsgExportedFileFormat" xml:space="preserve"><value>Dosya: {0}</value></data>
+  <data name="AlmHistNoHistoryToClear" xml:space="preserve"><value>Temizlenecek Alarm Geçmişi yok.</value></data>
+  <data name="AlmHistClearHistoryTitle" xml:space="preserve"><value>Alarm Geçmişini Temizle</value></data>
+  <data name="AlmHistClearHistoryWarning" xml:space="preserve"><value>Bu, her Alarm Geçmişi kaydını kalıcı olarak kaldıracaktır.</value></data>
+  <data name="AlmHistClearHistoryContinue" xml:space="preserve"><value>Aktif alarmlar etkilenmez. Devam edilsin mi?</value></data>
+  <data name="AlmHistSelectRow" xml:space="preserve"><value>Lütfen bir Alarm Geçmişi satırı seçin.</value></data>
+  <data name="AlmHistDetailsUnavailableRow" xml:space="preserve"><value>Bu satır için alarm ayrıntıları kullanılamıyor.</value></data>
+  <data name="AlmHistDetailsCouldNotBeBuilt" xml:space="preserve"><value>Alarm ayrıntıları oluşturulamadı.</value></data>
+  <data name="AlmHistExportTitle" xml:space="preserve"><value>Alarm Dışa Aktarma</value></data>
+  <data name="MsgFileFormat" xml:space="preserve"><value>Dosya: {0}</value></data>
+  <data name="AlmRptStartBeforeEnd" xml:space="preserve"><value>Başlangıç Tarihi Bitiş Tarihinden önce olmalıdır.</value></data>
+  <data name="AlmRptGenerationFailed" xml:space="preserve"><value>Rapor oluşturma başarısız oldu. Ayrıntılar için Kayıtlar sayfasına bakın.</value></data>
+  <data name="AlmRptGenerateFirst" xml:space="preserve"><value>Lütfen önce bir rapor oluşturun.</value></data>
+  <data name="AlmRptTitle" xml:space="preserve"><value>Alarm Raporu</value></data>
+  <data name="AlmRptExportSuccess" xml:space="preserve"><value>Rapor başarıyla dışa aktarıldı.</value></data>
+  <data name="AlmRptRecordsFormat" xml:space="preserve"><value>Kayıtlar: {0}</value></data>
+  <data name="AlmRptPrintPrepFailed" xml:space="preserve"><value>Rapor yazdırma için hazırlanamadı.</value></data>
+  <data name="AlmRptPrintFailed" xml:space="preserve"><value>Yazdırma başarısız oldu. PDF destekleyen bir uygulamanın kurulu ve PDF dosyaları için varsayılan işleyici olarak ayarlandığından emin olun.</value></data>
+  <data name="LogViewFolderOpenFailed" xml:space="preserve"><value>Kayıtlar klasörü açılamadı.</value></data>
+  <data name="LogViewExportTitle" xml:space="preserve"><value>Kayıt Dışa Aktarma</value></data>
+  <data name="LogViewExportedEntriesFormat" xml:space="preserve"><value>Dışa Aktarılan: {0} kayıt</value></data>
+  <data name="TrendSelectTagToAdd" xml:space="preserve"><value>Lütfen eklemek için bir Etiket seçin.</value></data>
+  <data name="TrendCouldNotAddFormat" xml:space="preserve"><value>"{0}" Eğilim Grafiğine eklenemedi.</value></data>
+  <data name="TrendSelectSeriesToRemove" xml:space="preserve"><value>Lütfen kaldırmak için bir Eğilim Serisi seçin.</value></data>
+  <data name="TrendNoSeriesToRemove" xml:space="preserve"><value>Kaldırılacak Eğilim Serisi yok.</value></data>
+  <data name="TrendExportTitle" xml:space="preserve"><value>Eğilim Dışa Aktarma</value></data>
+  <data name="TrendExportedPointsFormat" xml:space="preserve"><value>Dışa Aktarılan: {0} nokta</value></data>
+  <data name="WatchSelectWatchListFirst" xml:space="preserve"><value>Lütfen önce bir İzleme Listesi seçin.</value></data>
+  <data name="WatchSelectListToRename" xml:space="preserve"><value>Lütfen yeniden adlandırmak için bir İzleme Listesi seçin.</value></data>
+  <data name="WatchSelectListToDelete" xml:space="preserve"><value>Lütfen silmek için bir İzleme Listesi seçin.</value></data>
+  <data name="WatchConfirmDeleteTitle" xml:space="preserve"><value>Silmeyi Onayla</value></data>
+  <data name="WatchConfirmDeleteFormat" xml:space="preserve"><value>'{0}' İzleme Listesi silinsin mi? Etiket referansları kaldırılacak - Etiketlerin kendisi etkilenmeyecek.</value></data>
+  <data name="WatchSelectTagToRemove" xml:space="preserve"><value>Lütfen kaldırmak için bir Etiket seçin.</value></data>
+  <data name="WatchSelectTagToRefresh" xml:space="preserve"><value>Lütfen yenilemek için bir Etiket seçin.</value></data>
+  <data name="WatchSelectTagToWrite" xml:space="preserve"><value>Lütfen yazmak için bir Etiket seçin.</value></data>
+  <data name="WatchMonitorModeTitle" xml:space="preserve"><value>İzleme Modu</value></data>
+  <data name="WatchEditingDisabledMonitorMode" xml:space="preserve"><value>İzleme Modu etkinken düzenleme devre dışıdır.</value></data>
+  <data name="WatchForceModeTitle" xml:space="preserve"><value>Zorlama Modu</value></data>
+  <data name="WatchForceModeNotSupported" xml:space="preserve"><value>Bu PLC için Zorlama Modu desteklenmiyor.</value></data>
+  <data name="WatchValidationFailedTitle" xml:space="preserve"><value>Doğrulama Başarısız</value></data>
+  <data name="WatchWriteRejectedFormat" xml:space="preserve"><value>Yazma reddedildi: {0}</value></data>
+  <data name="WatchWriteFailedTitle" xml:space="preserve"><value>Yazma Başarısız</value></data>
+  <data name="WatchWriteFailedFormat" xml:space="preserve"><value>Yazma başarısız: {0}</value></data>
+  <data name="SetCtlApplySettingsTitle" xml:space="preserve"><value>Ayarları Uygula</value></data>
+  <data name="SetCtlApplySettingsBody" xml:space="preserve"><value>Ayarlar kaydedildi. Şimdi uygulansın mı?</value></data>
+  <data name="SetCtlTestConnectionTitle" xml:space="preserve"><value>TIA Bağlantısını Test Et</value></data>
+  <data name="SetCtlTestConnectionSuccess" xml:space="preserve"><value>TIA Portal başarıyla başlatıldı.</value></data>
+  <data name="SetCtlVersionFormat" xml:space="preserve"><value>Sürüm: {0}</value></data>
+  <data name="SetCtlInitFailed" xml:space="preserve"><value>Başlatma başarısız oldu.</value></data>
+  <data name="SetCtlOpenProjectTitle" xml:space="preserve"><value>TIA Projesi Aç</value></data>
+  <data name="SetCtlProjectOpenedSuccess" xml:space="preserve"><value>Proje başarıyla açıldı</value></data>
+  <data name="SetCtlProjectFormat" xml:space="preserve"><value>Proje: {0}</value></data>
+  <data name="SetCtlOpenProjectFailed" xml:space="preserve"><value>Proje açılamadı.</value></data>
+  <data name="SetCtlCloseProjectTitle" xml:space="preserve"><value>TIA Projesini Kapat</value></data>
+  <data name="SetCtlProjectClosedSuccess" xml:space="preserve"><value>Proje başarıyla kapatıldı.</value></data>
+  <data name="SetCtlBrowseDevicesTitle" xml:space="preserve"><value>Cihazlara Gözat</value></data>
+  <data name="SetCtlDeviceEnumComplete" xml:space="preserve"><value>Cihaz Numaralandırma Tamamlandı</value></data>
+  <data name="SetCtlDevicesFormat" xml:space="preserve"><value>Cihazlar: {0}</value></data>
+  <data name="SetCtlPlcsFormat" xml:space="preserve"><value>PLC'ler: {0}</value></data>
+  <data name="SetCtlDeviceEnumFailed" xml:space="preserve"><value>Cihaz numaralandırma başarısız oldu.</value></data>
+  <data name="SetCtlBrowseProgramBlocksTitle" xml:space="preserve"><value>Program Bloklarına Gözat</value></data>
+  <data name="SetCtlProgramBlockEnumComplete" xml:space="preserve"><value>Program Bloğu Numaralandırma Tamamlandı</value></data>
+  <data name="SetCtlBlocksFormat" xml:space="preserve"><value>Bloklar: {0}</value></data>
+  <data name="SetCtlDbFormat" xml:space="preserve"><value>DB: {0}</value></data>
+  <data name="SetCtlFbFormat" xml:space="preserve"><value>FB: {0}</value></data>
+  <data name="SetCtlFcFormat" xml:space="preserve"><value>FC: {0}</value></data>
+  <data name="SetCtlObFormat" xml:space="preserve"><value>OB: {0}</value></data>
+  <data name="SetCtlProgramBlockEnumFailed" xml:space="preserve"><value>Program bloğu numaralandırma başarısız oldu.</value></data>
+  <data name="SetCtlBrowseDataBlocksTitle" xml:space="preserve"><value>Veri Bloklarına Gözat</value></data>
+  <data name="SetCtlDataBlockEnumComplete" xml:space="preserve"><value>Veri Bloğu Numaralandırma Tamamlandı</value></data>
+  <data name="SetCtlTotalDbFormat" xml:space="preserve"><value>Toplam DB: {0}</value></data>
+  <data name="SetCtlGlobalDbFormat" xml:space="preserve"><value>Genel DB: {0}</value></data>
+  <data name="SetCtlInstanceDbFormat" xml:space="preserve"><value>Örnek DB: {0}</value></data>
+  <data name="SetCtlSystemDbFormat" xml:space="preserve"><value>Sistem DB: {0}</value></data>
+  <data name="SetCtlDataBlockEnumFailed" xml:space="preserve"><value>Veri Bloğu numaralandırma başarısız oldu.</value></data>
+  <data name="SetCtlBrowseDbMembersTitle" xml:space="preserve"><value>DB Üyelerine Gözat</value></data>
+  <data name="SetCtlDbMemberEnumComplete" xml:space="preserve"><value>DB Üyesi Numaralandırma Tamamlandı</value></data>
+  <data name="SetCtlDataBlocksFormat" xml:space="preserve"><value>Veri Blokları: {0}</value></data>
+  <data name="SetCtlMembersFormat" xml:space="preserve"><value>Üyeler: {0}</value></data>
+  <data name="SetCtlDbMemberEnumFailed" xml:space="preserve"><value>DB üyesi numaralandırma başarısız oldu.</value></data>
+  <data name="SetCtlImportFromTiaTitle" xml:space="preserve"><value>TIA'dan İçe Aktar</value></data>
+  <data name="SetCtlImportComplete" xml:space="preserve"><value>İçe aktarma tamamlandı.</value></data>
+  <data name="SetCtlImportedFormat" xml:space="preserve"><value>İçe Aktarılan: {0}</value></data>
+  <data name="SetCtlSkippedFormat" xml:space="preserve"><value>Atlanan: {0}</value></data>
+  <data name="SetCtlValidationErrorsFormat" xml:space="preserve"><value>Doğrulama hataları: {0}</value></data>
+  <data name="SetCtlImportFailed" xml:space="preserve"><value>İçe aktarma başarısız oldu.</value></data>
+  <data name="SetCtlPreviewSyncTitle" xml:space="preserve"><value>Senkronizasyonu Önizle</value></data>
+  <data name="SetCtlSyncPreview" xml:space="preserve"><value>Senkronizasyon Önizlemesi</value></data>
+  <data name="SetCtlNewFormat" xml:space="preserve"><value>Yeni: {0}</value></data>
+  <data name="SetCtlExistingFormat" xml:space="preserve"><value>Mevcut: {0}</value></data>
+  <data name="SetCtlChangedFormat" xml:space="preserve"><value>Değişen: {0}</value></data>
+  <data name="SetCtlInvalidFormat" xml:space="preserve"><value>Geçersiz: {0}</value></data>
+  <data name="SetCtlSyncPreviewFailed" xml:space="preserve"><value>Senkronizasyon önizlemesi başarısız oldu.</value></data>
+  <data name="SetCtlExecuteSyncTitle" xml:space="preserve"><value>Senkronizasyonu Çalıştır</value></data>
+  <data name="SetCtlSyncComplete" xml:space="preserve"><value>Senkronizasyon Tamamlandı</value></data>
+  <data name="SetCtlAddedFormat" xml:space="preserve"><value>Eklenen: {0}</value></data>
+  <data name="SetCtlUpdatedFormat" xml:space="preserve"><value>Güncellenen: {0}</value></data>
+  <data name="SetCtlFailedFormat" xml:space="preserve"><value>Başarısız: {0}</value></data>
+  <data name="SetCtlSyncFailed" xml:space="preserve"><value>Senkronizasyon başarısız oldu.</value></data>
+  <data name="SetCtlBrowsePlcsTitle" xml:space="preserve"><value>PLC'lere Gözat</value></data>
+  <data name="SetCtlPlcEnumComplete" xml:space="preserve"><value>PLC Numaralandırma Tamamlandı</value></data>
+  <data name="SetCtlPlcsFoundFormat" xml:space="preserve"><value>Bulunan PLC: {0}</value></data>
+  <data name="SetCtlPlcEnumFailed" xml:space="preserve"><value>PLC numaralandırma başarısız oldu.</value></data>
+  <data name="TagMgrSelectTagToEdit" xml:space="preserve"><value>Lütfen düzenlemek için bir etiket seçin.</value></data>
+  <data name="TagMgrSelectTag" xml:space="preserve"><value>Lütfen bir etiket seçin.</value></data>
+  <data name="TagMgrImportTitle" xml:space="preserve"><value>Etiketleri İçe Aktar</value></data>
+  <data name="TagMgrExportTitle" xml:space="preserve"><value>Etiketleri Dışa Aktar</value></data>
+  <data name="TagMgrExportedTagsFormat" xml:space="preserve"><value>Dışa Aktarılan: {0} Etiket</value></data>
+  <data name="TagMgrAssignPlcTitle" xml:space="preserve"><value>PLC Ata</value></data>
+  <data name="TagMgrPlcNoLongerExists" xml:space="preserve"><value>Seçilen PLC artık mevcut değil.</value></data>
+  <data name="TagMgrValidateTagsTitle" xml:space="preserve"><value>Etiketleri Doğrula</value></data>
+  <data name="TagMgrRepositoryValidationComplete" xml:space="preserve"><value>Depo Doğrulaması Tamamlandı</value></data>
+  <data name="TagMgrTotalTagsFormat" xml:space="preserve"><value>Toplam Etiket: {0}</value></data>
+  <data name="TagMgrValidFormat" xml:space="preserve"><value>Geçerli: {0}</value></data>
+  <data name="TagMgrInvalidFormat" xml:space="preserve"><value>Geçersiz: {0}</value></data>
+  <data name="TagMgrDuplicateTagsTitle" xml:space="preserve"><value>Yinelenen Etiketler</value></data>
+  <data name="TagMgrDuplicateAnalysisComplete" xml:space="preserve"><value>Yineleme Analizi Tamamlandı</value></data>
+  <data name="TagMgrDuplicateNamesFormat" xml:space="preserve"><value>Yinelenen Adlar: {0}</value></data>
+  <data name="TagMgrDuplicateAddressesFormat" xml:space="preserve"><value>Yinelenen Adresler: {0}</value></data>
+  <data name="TagMgrAddressAnalysisTitle" xml:space="preserve"><value>Adres Analizi</value></data>
+  <data name="TagMgrAddressAnalysisComplete" xml:space="preserve"><value>Adres Analizi Tamamlandı</value></data>
+  <data name="TagMgrInputsFormat" xml:space="preserve"><value>Girişler: {0}</value></data>
+  <data name="TagMgrOutputsFormat" xml:space="preserve"><value>Çıkışlar: {0}</value></data>
+  <data name="TagMgrMarkersFormat" xml:space="preserve"><value>Bayraklar: {0}</value></data>
+  <data name="TagMgrDataBlocksFormat" xml:space="preserve"><value>Veri Blokları: {0}</value></data>
+  <data name="TagMgrUniqueDbsFormat" xml:space="preserve"><value>Benzersiz DB: {0}</value></data>
+  <data name="StatusEnabled" xml:space="preserve"><value>🟢 Etkin</value></data>
+  <data name="StatusDisabled" xml:space="preserve"><value>⚪ Devre Dışı</value></data>
+  <data name="StatusConnected" xml:space="preserve"><value>🟢 Bağlı</value></data>
+  <data name="StatusDisconnected" xml:space="preserve"><value>⚪ Bağlı Değil</value></data>
+  <data name="StatusConnecting" xml:space="preserve"><value>🟡 Bağlanıyor...</value></data>
+  <data name="StatusRunning" xml:space="preserve"><value>🟢 Çalışıyor</value></data>
+  <data name="StatusStopped" xml:space="preserve"><value>⚪ Durduruldu</value></data>
+  <data name="StatusUnassigned" xml:space="preserve"><value>Atanmamış</value></data>
+  <data name="PlcMgrSelectPlc" xml:space="preserve"><value>Lütfen bir PLC seçin.</value></data>
+  <data name="PlcMgrDeletePlcTitle" xml:space="preserve"><value>PLC Sil</value></data>
+  <data name="PlcMgrPlcCurrentlyConnected" xml:space="preserve"><value>Seçilen PLC şu anda bağlı.</value></data>
+  <data name="PlcMgrDisconnectBeforeDeleting" xml:space="preserve"><value>Silmeden önce bağlantısını kesin.</value></data>
+  <data name="PlcMgrConfirmDeleteFormat" xml:space="preserve"><value>"{0}" öğesini silmek istediğinizden emin misiniz?</value></data>
+  <data name="PlcMgrConnectPlcTitle" xml:space="preserve"><value>PLC Bağlan</value></data>
+  <data name="PlcMgrFailedToConnectFormat" xml:space="preserve"><value>"{0}" öğesine bağlanılamadı.</value></data>
+  <data name="PlcMgrStartPollingTitle" xml:space="preserve"><value>Yoklamayı Başlat</value></data>
+  <data name="PlcMgrNotConnectedFormat" xml:space="preserve"><value>"{0}" bağlı değil.</value></data>
+  <data name="PlcMgrConnectBeforePolling" xml:space="preserve"><value>Yoklamayı başlatmadan önce bağlanın.</value></data>
+  <data name="PlcMgrFailedToStartPollingFormat" xml:space="preserve"><value>"{0}" için yoklama başlatılamadı.</value></data>
+  <data name="PlcDashRefreshFailed" xml:space="preserve"><value>PLC durumu yenilenemedi.</value></data>
+  <data name="PlcDashRefreshStatusTitle" xml:space="preserve"><value>Durumu Yenile</value></data>
+  <data name="AppEventsUnhandledExceptionTitle" xml:space="preserve"><value>İşlenmeyen Özel Durum</value></data>
+  <data name="ValidationErrorTitle" xml:space="preserve"><value>Doğrulama Hatası</value></data>
+  <data name="TagMgrFilterAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="TagMgrFilterEnabled" xml:space="preserve"><value>Etkin</value></data>
+  <data name="TagMgrFilterDisabled" xml:space="preserve"><value>Devre Dışı</value></data>
+  <data name="TrendRangeLast30Seconds" xml:space="preserve"><value>Son 30 Saniye</value></data>
+  <data name="TrendRangeLast1Minute" xml:space="preserve"><value>Son 1 Dakika</value></data>
+  <data name="TrendRangeLast5Minutes" xml:space="preserve"><value>Son 5 Dakika</value></data>
+  <data name="TrendRangeLast15Minutes" xml:space="preserve"><value>Son 15 Dakika</value></data>
+  <data name="TrendRangeLast30Minutes" xml:space="preserve"><value>Son 30 Dakika</value></data>
+  <data name="TrendRangeLast1Hour" xml:space="preserve"><value>Son 1 Saat</value></data>
+  <data name="TrendRangeCustom" xml:space="preserve"><value>Özel</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="SeverityError" xml:space="preserve"><value>Hata</value></data>
+  <data name="AlarmStateActive" xml:space="preserve"><value>Aktif</value></data>
+  <data name="AlarmStateCleared" xml:space="preserve"><value>Temizlendi</value></data>
+  <data name="EventTypeRaised" xml:space="preserve"><value>Oluştu</value></data>
+  <data name="BoolYes" xml:space="preserve"><value>Evet</value></data>
+  <data name="BoolNo" xml:space="preserve"><value>Hayır</value></data>
+  <data name="Form1PlcConnected" xml:space="preserve"><value>PLC Bağlı</value></data>
+  <data name="Form1PlcDisconnected" xml:space="preserve"><value>PLC Bağlı Değil</value></data>
+  <data name="Form1PingTimeout" xml:space="preserve"><value>Zaman Aşımı</value></data>
+  <data name="Form1PingError" xml:space="preserve"><value>Hata</value></data>
+  <data name="Form1HealthCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="Form1HealthWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="Form1HealthHealthy" xml:space="preserve"><value>Sağlıklı</value></data>
+  <data name="Form1AlarmStatusActive" xml:space="preserve"><value>Alarm Durumu : AKTİF</value></data>
+  <data name="Form1AlarmStatusNormal" xml:space="preserve"><value>Alarm Durumu : NORMAL</value></data>
+  <data name="Form1ActiveAlarmsFormat" xml:space="preserve"><value>Aktif Alarmlar : {0}</value></data>
+  <data name="AlmRptNoReportGenerated" xml:space="preserve"><value>Rapor Oluşturulmadı</value></data>
+  <data name="AlmRptSelectTypeAndGenerate" xml:space="preserve"><value>Bir Rapor Türü seçin ve Rapor Oluştur'a tıklayın.</value></data>
+  <data name="AlmRptPeriodFormat" xml:space="preserve"><value>Oluşturuldu: {0}    |    Dönem: {1} - {2}</value></data>
+  <data name="AlmRptNoRecordsFound" xml:space="preserve"><value>    |    Seçilen dönem için kayıt bulunamadı.</value></data>
+  <data name="DiagStatusIndicator" xml:space="preserve"><value>Bağlantı Durumu</value></data>
+  <data name="DiagGeneral" xml:space="preserve"><value>Genel</value></data>
+  <data name="DiagPlcNameTitle" xml:space="preserve"><value>PLC Adı :</value></data>
+  <data name="DiagCpuTypeTitle" xml:space="preserve"><value>CPU Tipi :</value></data>
+  <data name="DiagPlcFamilyTitle" xml:space="preserve"><value>PLC Ailesi :</value></data>
+  <data name="DiagCommDriverTitle" xml:space="preserve"><value>İletişim Sürücüsü :</value></data>
+  <data name="DiagConnTypeTitle" xml:space="preserve"><value>Bağlantı Tipi :</value></data>
+  <data name="DiagNetwork" xml:space="preserve"><value>Ağ</value></data>
+  <data name="DiagIpAddressTitle" xml:space="preserve"><value>PLC IP Adresi :</value></data>
+  <data name="DiagRackTitle" xml:space="preserve"><value>Rack :</value></data>
+  <data name="DiagSlotTitle" xml:space="preserve"><value>Slot :</value></data>
+  <data name="DiagCommTimeoutTitle" xml:space="preserve"><value>İletişim Zaman Aşımı :</value></data>
+  <data name="DiagKeepAliveTitle" xml:space="preserve"><value>Keep Alive Etkin :</value></data>
+  <data name="DiagSystemHealth" xml:space="preserve"><value>Sistem Sağlığı</value></data>
+  <data name="DiagHealthTitle" xml:space="preserve"><value>Sistem Sağlığı :</value></data>
+  <data name="DiagAlarmStatusTitle" xml:space="preserve"><value>Alarm Durumu :</value></data>
+  <data name="DiagActiveAlarmCountTitle" xml:space="preserve"><value>Aktif Alarmlar :</value></data>
+  <data name="DiagConnection" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="DiagConnStateTitle" xml:space="preserve"><value>Bağlantı Durumu :</value></data>
+  <data name="DiagConnectedSinceTitle" xml:space="preserve"><value>Bağlantı Başlangıcı :</value></data>
+  <data name="DiagConnectionTimeTitle" xml:space="preserve"><value>Bağlantı Süresi :</value></data>
+  <data name="DiagLastCommTitle" xml:space="preserve"><value>Son İletişim :</value></data>
+  <data name="DiagLastReadTitle" xml:space="preserve"><value>Son Başarılı Okuma :</value></data>
+  <data name="DiagLastWriteTitle" xml:space="preserve"><value>Son Başarılı Yazma :</value></data>
+  <data name="DiagDeviceInfo" xml:space="preserve"><value>Cihaz Bilgisi</value></data>
+  <data name="DiagFirmwareTitle" xml:space="preserve"><value>Ürün Yazılımı Sürümü :</value></data>
+  <data name="DiagHardwareTitle" xml:space="preserve"><value>Donanım Sürümü :</value></data>
+  <data name="DiagOrderNumberTitle" xml:space="preserve"><value>Sipariş Numarası :</value></data>
+  <data name="DiagSerialNumberTitle" xml:space="preserve"><value>Seri Numarası :</value></data>
+  <data name="DiagManufacturerTitle" xml:space="preserve"><value>Üretici :</value></data>
+  <data name="DiagModuleNameTitle" xml:space="preserve"><value>Modül Adı :</value></data>
+  <data name="DiagCommunicationInfo" xml:space="preserve"><value>İletişim</value></data>
+  <data name="DiagPollingStatusTitle" xml:space="preserve"><value>Yoklama Durumu :</value></data>
+  <data name="DiagPollingTitle" xml:space="preserve"><value>Yoklama Aralığı :</value></data>
+  <data name="DiagPingTitle" xml:space="preserve"><value>Ping :</value></data>
+  <data name="DiagLatencyTitle" xml:space="preserve"><value>Gecikme :</value></data>
+  <data name="DiagReadTimeoutTitle" xml:space="preserve"><value>Okuma Zaman Aşımı :</value></data>
+  <data name="DiagWriteTimeoutTitle" xml:space="preserve"><value>Yazma Zaman Aşımı :</value></data>
+  <data name="DiagNetworkQuality" xml:space="preserve"><value>Ağ Kalitesi</value></data>
+  <data name="DiagCurrentPingTitle" xml:space="preserve"><value>Anlık Ping :</value></data>
+  <data name="DiagAvgPingTitle" xml:space="preserve"><value>Ortalama Ping :</value></data>
+  <data name="DiagMinPingTitle" xml:space="preserve"><value>Minimum Ping :</value></data>
+  <data name="DiagMaxPingTitle" xml:space="preserve"><value>Maksimum Ping :</value></data>
+  <data name="DiagCurrentLatencyTitle" xml:space="preserve"><value>Anlık İletişim Gecikmesi :</value></data>
+  <data name="DiagAvgLatencyTitle" xml:space="preserve"><value>Ortalama İletişim Gecikmesi :</value></data>
+  <data name="DiagPacketLossTitle" xml:space="preserve"><value>Paket Kaybı :</value></data>
+  <data name="DiagConnectionStatistics" xml:space="preserve"><value>Bağlantı İstatistikleri</value></data>
+  <data name="DiagTotalAttemptsTitle" xml:space="preserve"><value>Toplam Bağlantı Denemesi :</value></data>
+  <data name="DiagSuccessfulConnTitle" xml:space="preserve"><value>Başarılı Bağlantılar :</value></data>
+  <data name="DiagFailedConnTitle" xml:space="preserve"><value>Başarısız Bağlantılar :</value></data>
+  <data name="DiagAutoReconnectCountTitle" xml:space="preserve"><value>Otomatik Yeniden Bağlanma Sayısı :</value></data>
+  <data name="DiagManualConnectCountTitle" xml:space="preserve"><value>Manuel Bağlanma Sayısı :</value></data>
+  <data name="DiagManualDisconnectCountTitle" xml:space="preserve"><value>Manuel Bağlantı Kesme Sayısı :</value></data>
+  <data name="DiagConnectionLossCountTitle" xml:space="preserve"><value>Bağlantı Kaybı Sayısı :</value></data>
+  <data name="DiagSessionUptimeTitle" xml:space="preserve"><value>Mevcut Oturum Süresi :</value></data>
+  <data name="DiagTotalConnectedTimeTitle" xml:space="preserve"><value>Toplam Bağlı Kalma Süresi :</value></data>
+  <data name="DiagLongestConnDurationTitle" xml:space="preserve"><value>En Uzun Bağlantı Süresi :</value></data>
+  <data name="DiagAvgConnDurationTitle" xml:space="preserve"><value>Ortalama Bağlantı Süresi :</value></data>
+  <data name="DiagLastDisconnectTimeTitle" xml:space="preserve"><value>Son Bağlantı Kesme Zamanı :</value></data>
+  <data name="DiagCommunicationErrors" xml:space="preserve"><value>İletişim Hataları</value></data>
+  <data name="DiagTotalCommErrorsTitle" xml:space="preserve"><value>Toplam İletişim Hatası :</value></data>
+  <data name="DiagReadErrorsTitle" xml:space="preserve"><value>Okuma Hataları :</value></data>
+  <data name="DiagWriteErrorsTitle" xml:space="preserve"><value>Yazma Hataları :</value></data>
+  <data name="DiagTimeoutErrorsTitle" xml:space="preserve"><value>Zaman Aşımı Hataları :</value></data>
+  <data name="DiagConnectionErrorsTitle" xml:space="preserve"><value>Bağlantı Hataları :</value></data>
+  <data name="DiagReconnectFailuresTitle" xml:space="preserve"><value>Yeniden Bağlanma Hataları :</value></data>
+  <data name="DiagProtocolErrorsTitle" xml:space="preserve"><value>Protokol Hataları :</value></data>
+  <data name="DiagLastErrorTypeTitle" xml:space="preserve"><value>Son Hata Türü :</value></data>
+  <data name="DiagLastErrorTimeTitle" xml:space="preserve"><value>Son Hata Zamanı :</value></data>
+  <data name="DiagLastErrorMessageTitle" xml:space="preserve"><value>Son Hata Mesajı :</value></data>
+  <data name="DiagReadWritePerformance" xml:space="preserve"><value>Okuma / Yazma Performansı</value></data>
+  <data name="DiagReadPerfHeader" xml:space="preserve"><value>Okuma Performansı</value></data>
+  <data name="DiagTotalReadOpsTitle" xml:space="preserve"><value>Toplam Okuma İşlemi :</value></data>
+  <data name="DiagSuccessfulReadsTitle" xml:space="preserve"><value>Başarılı Okumalar :</value></data>
+  <data name="DiagFailedReadsTitle" xml:space="preserve"><value>Başarısız Okumalar :</value></data>
+  <data name="DiagAvgReadTimeTitle" xml:space="preserve"><value>Ortalama Okuma Süresi :</value></data>
+  <data name="DiagMinReadTimeTitle" xml:space="preserve"><value>Minimum Okuma Süresi :</value></data>
+  <data name="DiagMaxReadTimeTitle" xml:space="preserve"><value>Maksimum Okuma Süresi :</value></data>
+  <data name="DiagCurrentReadTimeTitle" xml:space="preserve"><value>Anlık Okuma Süresi :</value></data>
+  <data name="DiagWritePerfHeader" xml:space="preserve"><value>Yazma Performansı</value></data>
+  <data name="DiagTotalWriteOpsTitle" xml:space="preserve"><value>Toplam Yazma İşlemi :</value></data>
+  <data name="DiagSuccessfulWritesTitle" xml:space="preserve"><value>Başarılı Yazmalar :</value></data>
+  <data name="DiagFailedWritesTitle" xml:space="preserve"><value>Başarısız Yazmalar :</value></data>
+  <data name="DiagAvgWriteTimeTitle" xml:space="preserve"><value>Ortalama Yazma Süresi :</value></data>
+  <data name="DiagMinWriteTimeTitle" xml:space="preserve"><value>Minimum Yazma Süresi :</value></data>
+  <data name="DiagMaxWriteTimeTitle" xml:space="preserve"><value>Maksimum Yazma Süresi :</value></data>
+  <data name="DiagCurrentWriteTimeTitle" xml:space="preserve"><value>Anlık Yazma Süresi :</value></data>
+  <data name="SetCtlPageTitle" xml:space="preserve"><value>Ayarlar</value></data>
+  <data name="SetCtlPageDescription" xml:space="preserve"><value>PLC bağlantısı, uygulama davranışı ve görünüm.</value></data>
+  <data name="SetCtlCatTia" xml:space="preserve"><value>TIA Entegrasyonu</value></data>
+  <data name="SetCtlGrpConnection" xml:space="preserve"><value>PLC Bağlantısı</value></data>
+  <data name="SetCtlIpAddress" xml:space="preserve"><value>IP Adresi:</value></data>
+  <data name="SetCtlCpuType" xml:space="preserve"><value>CPU Tipi:</value></data>
+  <data name="SetCtlRack" xml:space="preserve"><value>Rack:</value></data>
+  <data name="SetCtlSlot" xml:space="preserve"><value>Slot:</value></data>
+  <data name="SetCtlTimeout" xml:space="preserve"><value>İletişim Zaman Aşımı (ms):</value></data>
+  <data name="SetCtlPollingInterval" xml:space="preserve"><value>Periyot Zamanı (ms):</value></data>
+  <data name="SetCtlAutoConnect" xml:space="preserve"><value>Başlangıçta Otomatik Bağlan</value></data>
+  <data name="SetCtlReconnectAuto" xml:space="preserve"><value>Otomatik Yeniden Bağlan</value></data>
+  <data name="SetCtlGrpComm" xml:space="preserve"><value>İletişim</value></data>
+  <data name="SetCtlPingBefore" xml:space="preserve"><value>Bağlanmadan önce Ping at</value></data>
+  <data name="SetCtlMaxReconnect" xml:space="preserve"><value>Maksimum Yeniden Bağlanma Denemesi:</value></data>
+  <data name="SetCtlReconnectDelay" xml:space="preserve"><value>Yeniden Bağlanma Gecikmesi (sn):</value></data>
+  <data name="SetCtlKeepAlive" xml:space="preserve"><value>Keep Alive Etkinleştir</value></data>
+  <data name="SetCtlConnPreview" xml:space="preserve"><value>Bağlantı Durumu Önizleme:</value></data>
+  <data name="SetCtlGrpApp" xml:space="preserve"><value>Uygulama</value></data>
+  <data name="SetCtlMaxLogEntries" xml:space="preserve"><value>Maksimum Log Kaydı Sayısı:</value></data>
+  <data name="SetCtlMaxAlarmHistory" xml:space="preserve"><value>Maksimum Alarm Geçmişi:</value></data>
+  <data name="SetCtlConfirmDisconnect" xml:space="preserve"><value>Bağlantıyı keserken onayla</value></data>
+  <data name="SetCtlGrpTest" xml:space="preserve"><value>Bağlantıyı Test Et</value></data>
+  <data name="SetCtlBtnTestConn" xml:space="preserve"><value>Bağlantıyı Test Et</value></data>
+  <data name="SetCtlBtnSave" xml:space="preserve"><value>Ayarları Kaydet</value></data>
+  <data name="SetCtlBtnApply" xml:space="preserve"><value>Uygula</value></data>
+  <data name="SetCtlBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="SetCtlBtnRestore" xml:space="preserve"><value>Varsayılanlara Dön</value></data>
+  <data name="SetCtlBtnTiaTest" xml:space="preserve"><value>TIA Bağlantısını Test Et</value></data>
+  <data name="SetCtlBtnOpenTia" xml:space="preserve"><value>TIA Projesini Aç</value></data>
+  <data name="SetCtlBtnCloseTia" xml:space="preserve"><value>Projeyi Kapat</value></data>
+  <data name="SetCtlBtnBrowseDev" xml:space="preserve"><value>Cihazlara Göz At</value></data>
+  <data name="SetCtlBtnBrowseProg" xml:space="preserve"><value>Program Bloklarına Göz At</value></data>
+  <data name="SetCtlBtnBrowseDb" xml:space="preserve"><value>Data Bloklarına Göz At</value></data>
+  <data name="SetCtlBtnBrowseDbMem" xml:space="preserve"><value>DB Üyelerine Göz At</value></data>
+  <data name="SetCtlBtnImportTia" xml:space="preserve"><value>TIA&apos;dan İçe Aktar</value></data>
+  <data name="SetCtlBtnPreviewSync" xml:space="preserve"><value>Senkronizasyon Önizle</value></data>
+  <data name="SetCtlBtnExecSync" xml:space="preserve"><value>Senkronizasyonu Çalıştır</value></data>
+  <data name="SetCtlBtnBrowsePlcs" xml:space="preserve"><value>PLC&apos;lere Göz At</value></data>
+  <data name="PlcMgrPageTitle" xml:space="preserve"><value>PLC Yöneticisi</value></data>
+  <data name="PlcMgrPageDesc" xml:space="preserve"><value>Siemens PLC konfigürasyonlarını yönetin.</value></data>
+  <data name="PlcMgrColName" xml:space="preserve"><value>Ad</value></data>
+  <data name="PlcMgrColIpAddress" xml:space="preserve"><value>IP Adresi</value></data>
+  <data name="PlcMgrColRack" xml:space="preserve"><value>Rack</value></data>
+  <data name="PlcMgrColSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="PlcMgrColCpuType" xml:space="preserve"><value>CPU Tipi</value></data>
+  <data name="PlcMgrColDescription" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="PlcMgrColStatus" xml:space="preserve"><value>Etkin</value></data>
+  <data name="PlcMgrColConnection" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="PlcMgrColPolling" xml:space="preserve"><value>Periyodik Okuma</value></data>
+  <data name="PlcMgrColInterval" xml:space="preserve"><value>Aralık</value></data>
+  <data name="PlcMgrBtnAdd" xml:space="preserve"><value>PLC Ekle</value></data>
+  <data name="PlcMgrBtnEdit" xml:space="preserve"><value>PLC Düzenle</value></data>
+  <data name="PlcMgrBtnDelete" xml:space="preserve"><value>PLC Sil</value></data>
+  <data name="PlcMgrBtnConnect" xml:space="preserve"><value>Bağlan</value></data>
+  <data name="PlcMgrBtnDisconnect" xml:space="preserve"><value>Bağlantıyı Kes</value></data>
+  <data name="PlcMgrBtnStartPoll" xml:space="preserve"><value>Okumayı Başlat</value></data>
+  <data name="PlcMgrBtnStopPoll" xml:space="preserve"><value>Okumayı Durdur</value></data>
+  <data name="PlcMgrBtnStatus" xml:space="preserve"><value>PLC Durumu</value></data>
+  <data name="TagMgrPageTitle" xml:space="preserve"><value>Tag Yöneticisi</value></data>
+  <data name="TagMgrPageDesc" xml:space="preserve"><value>Uygulama tarafından kullanılan PLC Tag&apos;lerini yönetin.</value></data>
+  <data name="TagMgrBtnRefresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="TagMgrBtnValidate" xml:space="preserve"><value>Doğrula</value></data>
+  <data name="TagMgrBtnDuplicates" xml:space="preserve"><value>Çift Kayıtlar</value></data>
+  <data name="TagMgrBtnAddrAnalysis" xml:space="preserve"><value>Adres Analizi</value></data>
+  <data name="TagMgrLblFilterGroup" xml:space="preserve"><value>Grup:</value></data>
+  <data name="TagMgrLblFilterDataType" xml:space="preserve"><value>Veri Tipi:</value></data>
+  <data name="TagMgrLblFilterStatus" xml:space="preserve"><value>Durum:</value></data>
+  <data name="TagMgrColName" xml:space="preserve"><value>Ad</value></data>
+  <data name="TagMgrColAddress" xml:space="preserve"><value>PLC Adresi</value></data>
+  <data name="TagMgrColDataType" xml:space="preserve"><value>Veri Tipi</value></data>
+  <data name="TagMgrColGroup" xml:space="preserve"><value>Grup</value></data>
+  <data name="TagMgrColDescription" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="TagMgrColStatus" xml:space="preserve"><value>Durum</value></data>
+  <data name="TagMgrColAssignedPlc" xml:space="preserve"><value>Atanan PLC</value></data>
+  <data name="TagMgrBtnAdd" xml:space="preserve"><value>Tag Ekle</value></data>
+  <data name="TagMgrBtnEdit" xml:space="preserve"><value>Tag Düzenle</value></data>
+  <data name="TagMgrBtnDelete" xml:space="preserve"><value>Tag Sil</value></data>
+  <data name="TagMgrBtnEnable" xml:space="preserve"><value>Etkinleştir</value></data>
+  <data name="TagMgrBtnDisable" xml:space="preserve"><value>Devre Dışı Bırak</value></data>
+  <data name="TagMgrBtnImport" xml:space="preserve"><value>İçe Aktar</value></data>
+  <data name="TagMgrBtnExport" xml:space="preserve"><value>Dışa Aktar</value></data>
+  <data name="TagMgrBtnAssignPlc" xml:space="preserve"><value>PLC Ata</value></data>
+  <data name="PlcMonGrpWrite" xml:space="preserve"><value>PLC Yazma</value></data>
+  <data name="PlcMonLblWriteValue" xml:space="preserve"><value>Yeni Değer :</value></data>
+  <data name="PlcMonLblWriteVar" xml:space="preserve"><value>Değişken :</value></data>
+  <data name="PlcMonBtnWrite" xml:space="preserve"><value>Yaz</value></data>
+  <data name="PlcMonGrpRead" xml:space="preserve"><value>PLC Okuma</value></data>
+  <data name="PlcMonBtnRead" xml:space="preserve"><value>Oku</value></data>
+  <data name="PlcMonGrpConnection" xml:space="preserve"><value>Bağlantı Ayarları</value></data>
+  <data name="PlcMonBtnConnect" xml:space="preserve"><value>Bağlan</value></data>
+  <data name="PlcMonLblSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="PlcMonBtnDisconnect" xml:space="preserve"><value>Bağlantıyı Kes</value></data>
+  <data name="PlcMonLblRack" xml:space="preserve"><value>Rack</value></data>
+  <data name="PlcMonLblIp" xml:space="preserve"><value>IP Adresi</value></data>
+  <data name="PlcDashFormTitle" xml:space="preserve"><value>PLC Durum Panosu</value></data>
+  <data name="PlcDashColPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="PlcDashColConnection" xml:space="preserve"><value>Bağlantı</value></data>
+  <data name="PlcDashColPolling" xml:space="preserve"><value>Periyodik Okuma</value></data>
+  <data name="PlcDashColAssignedTags" xml:space="preserve"><value>Atanan Tagler</value></data>
+  <data name="PlcDashColInterval" xml:space="preserve"><value>Aralık</value></data>
+  <data name="PlcDashColUptime" xml:space="preserve"><value>Çalışma Süresi</value></data>
+  <data name="PlcDashColLastRead" xml:space="preserve"><value>Son Okuma</value></data>
+  <data name="PlcDashColLastWrite" xml:space="preserve"><value>Son Yazma</value></data>
+  <data name="PlcDashColLastError" xml:space="preserve"><value>Son Hata</value></data>
+  <data name="PlcDashColRecovery" xml:space="preserve"><value>Kurtarma</value></data>
+  <data name="PlcDashColAttempts" xml:space="preserve"><value>Denemeler</value></data>
+  <data name="PlcDashColLastRecovery" xml:space="preserve"><value>Son Kurtarma</value></data>
+  <data name="PlcDashBtnRefresh" xml:space="preserve"><value>Durumu Yenile</value></data>
+  <data name="PlcDashBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="PlcEdFormTitle" xml:space="preserve"><value>Yeni PLC Ekle</value></data>
+  <data name="PlcEdLblPlcName" xml:space="preserve"><value>PLC Adı :</value></data>
+  <data name="PlcEdLblIpAddress" xml:space="preserve"><value>IP Adresi :</value></data>
+  <data name="PlcEdLblRack" xml:space="preserve"><value>Rack :</value></data>
+  <data name="PlcEdLblSlot" xml:space="preserve"><value>Slot :</value></data>
+  <data name="PlcEdLblCpuType" xml:space="preserve"><value>CPU Tipi :</value></data>
+  <data name="PlcEdLblDescription" xml:space="preserve"><value>Açıklama :</value></data>
+  <data name="PlcEdChkEnabled" xml:space="preserve"><value>Etkin</value></data>
+  <data name="PlcEdBtnSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="PlcEdBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="TagEdFormTitle" xml:space="preserve"><value>Yeni Tag Ekle</value></data>
+  <data name="TagEdLblTagName" xml:space="preserve"><value>Tag Adı :</value></data>
+  <data name="TagEdLblAddress" xml:space="preserve"><value>PLC Adresi :</value></data>
+  <data name="TagEdLblDataType" xml:space="preserve"><value>Veri Tipi :</value></data>
+  <data name="TagEdLblGroup" xml:space="preserve"><value>Grup :</value></data>
+  <data name="TagEdLblDescription" xml:space="preserve"><value>Açıklama :</value></data>
+  <data name="TagEdChkEnabled" xml:space="preserve"><value>Etkin</value></data>
+  <data name="TagEdBtnSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="TagEdBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="WatchEdFormTitle" xml:space="preserve"><value>Yeni İzleme Listesi</value></data>
+  <data name="WatchEdLblName" xml:space="preserve"><value>Adı :</value></data>
+  <data name="WatchEdLblDescription" xml:space="preserve"><value>Açıklama :</value></data>
+  <data name="WatchEdBtnSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="WatchEdBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="AssignPlcFormTitle" xml:space="preserve"><value>PLC Ata</value></data>
+  <data name="AssignPlcLblInstructions" xml:space="preserve"><value>Atamak için bir PLC seçin :</value></data>
+  <data name="AssignPlcBtnAssign" xml:space="preserve"><value>Ata</value></data>
+  <data name="AssignPlcBtnRemove" xml:space="preserve"><value>Atamayı Kaldır</value></data>
+  <data name="AssignPlcBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="WatchPickFormTitle" xml:space="preserve"><value>İzleme Listesine Tag Ekle</value></data>
+  <data name="WatchPickLblInstructions" xml:space="preserve"><value>Eklemek için bir veya daha fazla Tag seçin :</value></data>
+  <data name="WatchPickBtnAdd" xml:space="preserve"><value>Ekle</value></data>
+  <data name="WatchPickBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="PlcBrowseFormTitle" xml:space="preserve"><value>PLC Tarayıcı</value></data>
+  <data name="PlcBrowseColName" xml:space="preserve"><value>PLC Adı</value></data>
+  <data name="PlcBrowseColDevice" xml:space="preserve"><value>Cihaz Adı</value></data>
+  <data name="PlcBrowseColCpuType" xml:space="preserve"><value>CPU Tipi</value></data>
+  <data name="PlcBrowseColOrder" xml:space="preserve"><value>Sipariş Numarası</value></data>
+  <data name="PlcBrowseColFirmware" xml:space="preserve"><value>Yazılım Sürümü</value></data>
+  <data name="PlcBrowseColSelected" xml:space="preserve"><value>Seçildi</value></data>
+  <data name="PlcBrowseBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="DevBrowseFormTitle" xml:space="preserve"><value>Cihaz Tarayıcı</value></data>
+  <data name="DevBrowseColName" xml:space="preserve"><value>Ad</value></data>
+  <data name="DevBrowseColType" xml:space="preserve"><value>Tip</value></data>
+  <data name="DevBrowseColOrder" xml:space="preserve"><value>Sipariş Numarası</value></data>
+  <data name="DevBrowseColFirmware" xml:space="preserve"><value>Yazılım Sürümü</value></data>
+  <data name="DevBrowseColIsPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="DevBrowseBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="DbBrowseFormTitle" xml:space="preserve"><value>Data Blok Tarayıcı</value></data>
+  <data name="DbBrowseColName" xml:space="preserve"><value>Ad</value></data>
+  <data name="DbBrowseColNumber" xml:space="preserve"><value>Numara</value></data>
+  <data name="DbBrowseColType" xml:space="preserve"><value>Tip</value></data>
+  <data name="DbBrowseColInstance" xml:space="preserve"><value>İnfaz DB</value></data>
+  <data name="DbBrowseColSystem" xml:space="preserve"><value>Sistem DB</value></data>
+  <data name="DbBrowseBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="DbMemBrowseFormTitle" xml:space="preserve"><value>Data Blok Üye Tarayıcı</value></data>
+  <data name="DbMemBrowseColBlock" xml:space="preserve"><value>Data Blok</value></data>
+  <data name="DbMemBrowseColName" xml:space="preserve"><value>Üye</value></data>
+  <data name="DbMemBrowseColDataType" xml:space="preserve"><value>Veri Tipi</value></data>
+  <data name="DbMemBrowseColOffset" xml:space="preserve"><value>Ofset</value></data>
+  <data name="DbMemBrowseColComment" xml:space="preserve"><value>Yorum</value></data>
+  <data name="DbMemBrowseColArray" xml:space="preserve"><value>Dizi</value></data>
+  <data name="DbMemBrowseBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="ProgBrowseFormTitle" xml:space="preserve"><value>Program Blok Tarayıcı</value></data>
+  <data name="ProgBrowseColName" xml:space="preserve"><value>Ad</value></data>
+  <data name="ProgBrowseColType" xml:space="preserve"><value>Blok Tipi</value></data>
+  <data name="ProgBrowseColLanguage" xml:space="preserve"><value>Dil</value></data>
+  <data name="ProgBrowseColSystem" xml:space="preserve"><value>Sistem Bloğu</value></data>
+  <data name="ProgBrowseBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="SyncPreviewFormTitle" xml:space="preserve"><value>Senkronizasyon Önizleme</value></data>
+  <data name="SyncPreviewColName" xml:space="preserve"><value>Tag Adı</value></data>
+  <data name="SyncPreviewColAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="SyncPreviewColStatus" xml:space="preserve"><value>Durum</value></data>
+  <data name="SyncPreviewColDesc" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="SyncPreviewBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="AddrAnalysisFormTitle" xml:space="preserve"><value>Adres Analizi</value></data>
+  <data name="AddrAnalysisColArea" xml:space="preserve"><value>Alan</value></data>
+  <data name="AddrAnalysisColCount" xml:space="preserve"><value>Adet</value></data>
+  <data name="AddrAnalysisBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="ValResultsFormTitle" xml:space="preserve"><value>Doğrulama Sonuçları</value></data>
+  <data name="ValResultsColName" xml:space="preserve"><value>Tag Adı</value></data>
+  <data name="ValResultsColAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="ValResultsColError" xml:space="preserve"><value>Hata</value></data>
+  <data name="ValResultsBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="DupResultsFormTitle" xml:space="preserve"><value>Çift Kayıtlı Tagler</value></data>
+  <data name="DupResultsColType" xml:space="preserve"><value>Tip</value></data>
+  <data name="DupResultsColName" xml:space="preserve"><value>Tag Adı</value></data>
+  <data name="DupResultsColAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="DupResultsColOccurrences" xml:space="preserve"><value>Tekrar Sayısı</value></data>
+  <data name="DupResultsBtnClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="StatusPaused" xml:space="preserve"><value>Duraklatıldı</value></data>
+  <data name="StatusHealthy" xml:space="preserve"><value>Sistem Sağlıklı</value></data>
+  <data name="StatusWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="StatusNotTestedYet" xml:space="preserve"><value>Henüz test edilmedi.</value></data>
+  <data name="StatusTesting" xml:space="preserve"><value>Test ediliyor...</value></data>
+  <data name="StatusSuccessfulPrefix" xml:space="preserve"><value>Başarılı: </value></data>
+  <data name="StatusFailurePrefix" xml:space="preserve"><value>Başarısız: </value></data>
+  <data name="StatusConnSuccessMessage" xml:space="preserve"><value>Bağlantı başarılı.</value></data>
+  <data name="StatusConnFailMessage" xml:space="preserve"><value>Bağlantı kurulamadı. IP adresini, rack/slot bilgilerini ve ağ bağlantısını kontrol edin.</value></data>
+  <data name="StatusChangesDiscarded" xml:space="preserve"><value>Değişiklikler iptal edildi.</value></data>
+  <data name="StatusDefaultsRestored" xml:space="preserve"><value>Varsayılan ayarlar yüklendi. Kaydetmek için Kaydet veya Uygula butonuna basın.</value></data>
+  <data name="CatBackup" xml:space="preserve"><value>Yedekleme</value></data>
+  <data name="BackupGrpConfig" xml:space="preserve"><value>Yedekleme Yapılandırması</value></data>
+  <data name="BackupChkEnabled" xml:space="preserve"><value>Otomatik Yedeklemeyi Etkinleştir</value></data>
+  <data name="BackupChkOnExit" xml:space="preserve"><value>Uygulama Çıkışında Yedek Al</value></data>
+  <data name="BackupLblDirectory" xml:space="preserve"><value>Yedekleme Dizini:</value></data>
+  <data name="BackupBtnBrowse" xml:space="preserve"><value>Göz At...</value></data>
+  <data name="BackupLblMaxCount" xml:space="preserve"><value>Maksimum Yedek Sayısı:</value></data>
+  <data name="BackupGrpManual" xml:space="preserve"><value>Elle Yedek Alma</value></data>
+  <data name="BackupBtnCreateNow" xml:space="preserve"><value>�?imdi Yedek Oluştur</value></data>
+  <data name="BackupGrpHistory" xml:space="preserve"><value>Yedekleme Geçmişi</value></data>
+  <data name="BackupColName" xml:space="preserve"><value>Yedek Adı</value></data>
+  <data name="BackupColDate" xml:space="preserve"><value>Oluşturulma Tarihi</value></data>
+  <data name="BackupColSize" xml:space="preserve"><value>Boyut</value></data>
+  <data name="BackupBtnRefreshHistory" xml:space="preserve"><value>Geçmişi Yenile</value></data>
+  <data name="BackupMsgSuccess" xml:space="preserve"><value>Yedek başarıyla oluşturuldu.</value></data>
+  <data name="BackupMsgFailed" xml:space="preserve"><value>Yedek oluşturulamadı: {0}</value></data>
+  <data name="BackupBtnRestore" xml:space="preserve"><value>Yedekten Geri Yükle</value></data>
+  <data name="BackupMsgConfirmRestore" xml:space="preserve"><value>&apos;{0}&apos; yedeğini geri yüklemek istediğinize emin misiniz? Mevcut verilerin üzerine yazılacak ve uygulama yeniden başlatılacaktır.</value></data>
+  <data name="BackupMsgRestoreSuccess" xml:space="preserve"><value>Yedek başarıyla geri yüklendi. Uygulama şimdi yeniden başlatılacak.</value></data>
+  <data name="BackupMsgRestoreFailed" xml:space="preserve"><value>Geri yükleme başarısız oldu: {0}</value></data>
+  <data name="BackupMsgInvalidBackup" xml:space="preserve"><value>Seçilen yedek klasörü geçersiz veya bozuk.</value></data>
+  <data name="PdfRptTitle" xml:space="preserve"><value>PDF Rapor Oluşturma</value></data>
+  <data name="PdfRptMsgSuccess" xml:space="preserve"><value>PDF raporu başarıyla oluşturuldu: {0}</value></data>
+  <data name="PdfRptMsgFailed" xml:space="preserve"><value>PDF raporu oluşturulamadı: {0}</value></data>
+  <data name="PdfRptMsgFileExists" xml:space="preserve"><value>&apos;{0}&apos; dosyası zaten mevcut. Üzerine yazmak istiyor musunuz?</value></data>
+  <data name="XlsRptTitle" xml:space="preserve"><value>Excel Rapor Dışa Aktarma</value></data>
+  <data name="XlsRptMsgSuccess" xml:space="preserve"><value>Excel raporu başarıyla oluşturuldu: {0}</value></data>
+  <data name="XlsRptMsgFailed" xml:space="preserve"><value>Excel raporu oluşturulamadı: {0}</value></data>
+  <data name="XlsRptMsgFileExists" xml:space="preserve"><value>&apos;{0}&apos; Excel dosyası zaten mevcut. Üzerine yazmak istiyor musunuz?</value></data>
+  <data name="CsvExpTitle" xml:space="preserve"><value>CSV Veri Dışa Aktarma</value></data>
+  <data name="CsvExpMsgSuccess" xml:space="preserve"><value>CSV verisi başarıyla dışa aktarıldı: {0}</value></data>
+  <data name="CsvExpMsgFailed" xml:space="preserve"><value>CSV verisi dışa aktarılamadı: {0}</value></data>
+  <data name="CsvExpMsgFileExists" xml:space="preserve"><value>&apos;{0}&apos; CSV dosyası zaten mevcut. Üzerine yazmak istiyor musunuz?</value></data>
+  <data name="PntTitle" xml:space="preserve"><value>Rapor Yazdırma</value></data>
+  <data name="PntMsgSuccess" xml:space="preserve"><value>Rapor yazdırma işlemi başarıyla tamamlandı.</value></data>
+  <data name="PntMsgFailed" xml:space="preserve"><value>Rapor yazdırma başarısız oldu: {0}</value></data>
+  <data name="PntMsgNoPrinter" xml:space="preserve"><value>Bu sistemde yüklü yazıcı bulunamadı.</value></data>
+  <data name="AlmRptMsgSuccess" xml:space="preserve"><value>Alarm raporu başarıyla oluşturuldu: {0}</value></data>
+  <data name="AlmRptMsgFailed" xml:space="preserve"><value>Alarm raporu oluşturulamadı: {0}</value></data>
+  <data name="RtmRptTitle" xml:space="preserve"><value>Çalışma Zamanı İstatistik Raporu</value></data>
+  <data name="RtmRptMsgSuccess" xml:space="preserve"><value>Çalışma zamanı istatistik raporu başarıyla oluşturuldu: {0}</value></data>
+  <data name="RtmRptMsgFailed" xml:space="preserve"><value>Çalışma zamanı istatistik raporu oluşturulamadı: {0}</value></data>
+  <data name="ComRptTitle" xml:space="preserve"><value>İletişim Raporu Servisi</value></data>
+  <data name="ComRptMsgSuccess" xml:space="preserve"><value>İletişim raporu başarıyla oluşturuldu: {0}</value></data>
+  <data name="ComRptMsgFailed" xml:space="preserve"><value>İletişim raporu oluşturulamadı: {0}</value></data>
+  <data name="PlcRptTitle" xml:space="preserve"><value>PLC Bilgi Raporu Servisi</value></data>
+  <data name="PlcRptMsgSuccess" xml:space="preserve"><value>PLC bilgi raporu başarıyla oluşturuldu: {0}</value></data>
+  <data name="PlcRptMsgFailed" xml:space="preserve"><value>PLC bilgi raporu oluşturulamadı: {0}</value></data>
+</root>

@@ -1,6 +1,6 @@
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class DeviceBrowserForm
-    Inherits System.Windows.Forms.Form
+    Inherits ThemedForm
 
     'Form overrides dispose to clean up the component list.
     <System.Diagnostics.DebuggerNonUserCode()> _
@@ -54,30 +54,35 @@ Partial Class DeviceBrowserForm
         colDevName.HeaderText = "Name"
         colDevName.Name = "colDevName"
         colDevName.ReadOnly = True
+        colDevName.Tag = "DevBrowseColName"
         '
         ' colDevType
         '
         colDevType.HeaderText = "Type"
         colDevType.Name = "colDevType"
         colDevType.ReadOnly = True
+        colDevType.Tag = "DevBrowseColType"
         '
         ' colDevOrderNumber
         '
         colDevOrderNumber.HeaderText = "Order Number"
         colDevOrderNumber.Name = "colDevOrderNumber"
         colDevOrderNumber.ReadOnly = True
+        colDevOrderNumber.Tag = "DevBrowseColOrder"
         '
         ' colDevFirmware
         '
         colDevFirmware.HeaderText = "Firmware"
         colDevFirmware.Name = "colDevFirmware"
         colDevFirmware.ReadOnly = True
+        colDevFirmware.Tag = "DevBrowseColFirmware"
         '
         ' colDevIsPlc
         '
         colDevIsPlc.HeaderText = "PLC"
         colDevIsPlc.Name = "colDevIsPlc"
         colDevIsPlc.ReadOnly = True
+        colDevIsPlc.Tag = "DevBrowseColIsPlc"
         '
         ' pnlBottom
         '
@@ -97,6 +102,7 @@ Partial Class DeviceBrowserForm
         btnClose.Name = "btnClose"
         btnClose.Size = New Size(100, 32)
         btnClose.TabIndex = 0
+        btnClose.Tag = "DevBrowseBtnClose"
         btnClose.Text = "Close"
         btnClose.UseVisualStyleBackColor = True
         '
@@ -112,6 +118,7 @@ Partial Class DeviceBrowserForm
         MinimumSize = New Size(600, 300)
         Name = "DeviceBrowserForm"
         StartPosition = FormStartPosition.CenterParent
+        Tag = "DevBrowseFormTitle"
         Text = "Device Browser"
         CType(dgvDevices, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)
