@@ -106,9 +106,26 @@ Public Class ThemeSettingsControl
 
     End Sub
 
+    ' Picking a theme from the dropdown is a deliberate, explicit choice -
+    ' "Always Follow System Theme" being left checked would silently
+    ' override it (ResolveEffectiveTheme ignores the dropdown entirely
+    ' whenever FollowSystemTheme is True), which is exactly what made a
+    ' user's own Dark selection stay resolved to Light here. Unchecking it
+    ' the moment the user touches the dropdown makes their selection
+    ' actually take effect, without removing the checkbox for whoever
+    ' really does want to follow the OS.
     Private Sub cboTheme_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboTheme.SelectedIndexChanged
 
         If _isLoadingForm Then Return
+
+        If chkFollowSystemTheme.Checked Then
+
+            _isLoadingForm = True
+            chkFollowSystemTheme.Checked = False
+            _isLoadingForm = False
+
+        End If
+
         UpdatePreview()
 
     End Sub

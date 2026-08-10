@@ -11,6 +11,10 @@ Imports Microsoft.Data.Sqlite
 ' Sprint 22.2 adds one more table, TagReadHistory, Sprint 22.3 adds
 ' TagWriteHistory, and Sprint 23.2 adds ApplicationSettings - all purely
 ' additive; none of the original tables are ever altered.
+'
+' Tag Manager TIA Integration Task adds Tags - unlike every table above
+' (append-only event logs), this one holds exactly one row per
+' TagRepository entry, kept in sync via upsert rather than insert-only.
 Public Class DatabaseInitializer
 
     Private ReadOnly _connectionFactory As SQLiteConnectionFactory
@@ -32,6 +36,7 @@ Public Class DatabaseInitializer
             CreateTagReadHistoryTable(connection)
             CreateTagWriteHistoryTable(connection)
             CreateApplicationSettingsTable(connection)
+            CreateTagsTable(connection)
 
         End Using
 
@@ -167,6 +172,31 @@ Public Class DatabaseInitializer
             "CREATE TABLE IF NOT EXISTS ApplicationSettings (
                 Key TEXT PRIMARY KEY,
                 Value TEXT
+            );")
+
+    End Sub
+
+    ' Tag Manager TIA Integration Task: columns mirror Models\Tag.vb.
+    ' "Group" is quoted since GROUP is a SQL keyword. One row per Tag,
+    ' upserted by Id (TagRepository's own primary key) rather than
+    ' append-only like the history tables above - the same table backs
+    ' every existing TagRepository caller (Tag Manager, Watch Table, Trend,
+    ' PLC Monitor, ...) unchanged, and both the CSV and TIA import paths
+    ' write through it via the exact same TagRepository.Add/Update calls
+    ' they already made when the repository was in-memory only.
+    Private Sub CreateTagsTable(connection As SqliteConnection)
+
+        ExecuteDdl(connection,
+            "CREATE TABLE IF NOT EXISTS Tags (
+                Id TEXT PRIMARY KEY,
+                Name TEXT NOT NULL,
+                Address TEXT,
+                DataType TEXT,
+                ""Group"" TEXT,
+                Description TEXT,
+                Enabled INTEGER NOT NULL,
+                PLCId TEXT,
+                PLCName TEXT
             );")
 
     End Sub

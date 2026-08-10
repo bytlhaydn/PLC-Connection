@@ -214,7 +214,7 @@ Public Class DashboardControl
             .AutoSize = True,
             .Padding = New Padding(15, 16, 0, 0),
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
         header.Controls.Add(titleLbl)
 
@@ -247,7 +247,7 @@ Public Class DashboardControl
             .Location = New Point(20, 14),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
 
     End Function
@@ -299,7 +299,7 @@ Public Class DashboardControl
             .Location = New Point(260, y),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 9.0F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
 
         parent.Controls.Add(captionLbl)
@@ -363,7 +363,7 @@ Public Class DashboardControl
             .Location = New Point(x + 90, y),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 8.5F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
 
         parent.Controls.Add(captionLbl)
@@ -507,7 +507,7 @@ Public Class DashboardControl
             .AutoSize = True,
             .MaximumSize = New Size(1080, 0),
             .Font = New Font("Segoe UI", 8.5F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
         card.Controls.Add(mostRecentCaption)
         card.Controls.Add(mostRecentValue)

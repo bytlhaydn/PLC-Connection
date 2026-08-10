@@ -65,19 +65,19 @@
     <value>Settings</value>
   </data>
   <data name="NavAlarmHistory" xml:space="preserve">
-    <value>📜  Alarm History</value>
+    <value>Alarm History</value>
   </data>
   <data name="NavAlarmTimeline" xml:space="preserve">
-    <value>⏱  Alarm Timeline</value>
+    <value>Alarm Timeline</value>
   </data>
   <data name="NavAlarmStatistics" xml:space="preserve">
-    <value>📊  Alarm Statistics</value>
+    <value>Alarm Statistics</value>
   </data>
   <data name="NavAlarmReports" xml:space="preserve">
-    <value>📄  Alarm Reports</value>
+    <value>Alarm Reports</value>
   </data>
   <data name="NavLogViewer" xml:space="preserve">
-    <value>📜  Log Viewer</value>
+    <value>Log Viewer</value>
   </data>
   <data name="NavAppSettings" xml:space="preserve">
     <value>⚙  App Settings</value>
@@ -263,6 +263,10 @@
   <data name="AlmCtlColAcknowledged" xml:space="preserve"><value>Acknowledged</value></data>
   <data name="AlmHistPageTitle" xml:space="preserve"><value>Alarm History</value></data>
   <data name="AlmHistPageDescription" xml:space="preserve"><value>Every alarm occurrence, including cleared alarms. Newest first.</value></data>
+  <data name="AlmHistKpiTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="AlmHistKpiActive" xml:space="preserve"><value>Active</value></data>
+  <data name="AlmHistKpiCleared" xml:space="preserve"><value>Cleared</value></data>
+  <data name="AlmHistKpiDisplayed" xml:space="preserve"><value>Displayed</value></data>
   <data name="AlmHistClearHistory" xml:space="preserve"><value>Clear History</value></data>
   <data name="AlmHistDetails" xml:space="preserve"><value>Alarm Details</value></data>
   <data name="AlmHistExportCsv" xml:space="preserve"><value>Export CSV</value></data>
@@ -298,6 +302,10 @@
   <data name="AlmTimeColTag" xml:space="preserve"><value>Tag</value></data>
   <data name="AlmTimeColAlarm" xml:space="preserve"><value>Alarm</value></data>
   <data name="AlmTimeColDescription" xml:space="preserve"><value>Description</value></data>
+  <data name="AlmTimeKpiTotal" xml:space="preserve"><value>Total Events</value></data>
+  <data name="AlmTimeKpiRaised" xml:space="preserve"><value>Raised</value></data>
+  <data name="AlmTimeKpiCleared" xml:space="preserve"><value>Cleared</value></data>
+  <data name="AlmTimeKpiDisplayed" xml:space="preserve"><value>Displayed</value></data>
   <data name="AlmStatPageTitle" xml:space="preserve"><value>Alarm Statistics</value></data>
   <data name="AlmStatPageDescription" xml:space="preserve"><value>Live, read-only statistics calculated from Alarm History.</value></data>
   <data name="AlmStatTotal" xml:space="preserve"><value>Total Alarms</value></data>
@@ -360,6 +368,10 @@
   <data name="AlmDetFormTitle" xml:space="preserve"><value>Alarm Details</value></data>
   <data name="TrendPageTitle" xml:space="preserve"><value>Trend Monitoring</value></data>
   <data name="TrendPageDescription" xml:space="preserve"><value>Add multiple Tags from Tag Manager to plot them together on one chart.</value></data>
+  <data name="TrendKpiSeries" xml:space="preserve"><value>Trend Series</value></data>
+  <data name="TrendKpiVisible" xml:space="preserve"><value>Visible</value></data>
+  <data name="TrendKpiLive" xml:space="preserve"><value>Live</value></data>
+  <data name="TrendKpiAutoScroll" xml:space="preserve"><value>Auto Scroll</value></data>
   <data name="TrendAvailableTags" xml:space="preserve"><value>Available Tags</value></data>
   <data name="TrendAddToTrend" xml:space="preserve"><value>Add to Trend  →</value></data>
   <data name="TrendSelectedTags" xml:space="preserve"><value>Selected Trend Tags</value></data>
@@ -421,9 +433,17 @@
   <data name="LogViewColSource" xml:space="preserve"><value>Source</value></data>
   <data name="LogViewColMessage" xml:space="preserve"><value>Message</value></data>
   <data name="LogViewColThread" xml:space="preserve"><value>Thread</value></data>
+  <data name="LogViewKpiTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="LogViewKpiWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LogViewKpiError" xml:space="preserve"><value>Error</value></data>
+  <data name="LogViewKpiCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="LogViewKpiDisplayed" xml:space="preserve"><value>Displayed</value></data>
   <data name="WatchPageTitle" xml:space="preserve"><value>Watch Table</value></data>
   <data name="WatchPageDescription" xml:space="preserve"><value>Organize existing Tags from Tag Manager into Watch Lists.</value></data>
   <data name="WatchListsTitle" xml:space="preserve"><value>Watch Lists</value></data>
+  <data name="WatchKpiLists" xml:space="preserve"><value>Watch Lists</value></data>
+  <data name="WatchKpiTags" xml:space="preserve"><value>Tags in List</value></data>
+  <data name="WatchKpiMode" xml:space="preserve"><value>Operating Mode</value></data>
   <data name="WatchNewWatchList" xml:space="preserve"><value>New Watch List</value></data>
   <data name="WatchRename" xml:space="preserve"><value>Rename</value></data>
   <data name="WatchDelete" xml:space="preserve"><value>Delete</value></data>
@@ -959,6 +979,10 @@
   <data name="SetCtlBtnBrowsePlcs" xml:space="preserve"><value>Browse PLCs</value></data>
   <data name="PlcMgrPageTitle" xml:space="preserve"><value>PLC Manager</value></data>
   <data name="PlcMgrPageDesc" xml:space="preserve"><value>Manage Siemens PLC configurations.</value></data>
+  <data name="PlcMgrKpiTotal" xml:space="preserve"><value>Total PLCs</value></data>
+  <data name="PlcMgrKpiConnected" xml:space="preserve"><value>Connected</value></data>
+  <data name="PlcMgrKpiDisconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="PlcMgrKpiPolling" xml:space="preserve"><value>Polling Active</value></data>
   <data name="PlcMgrColName" xml:space="preserve"><value>Name</value></data>
   <data name="PlcMgrColIpAddress" xml:space="preserve"><value>IP Address</value></data>
   <data name="PlcMgrColRack" xml:space="preserve"><value>Rack</value></data>
@@ -979,6 +1003,11 @@
   <data name="PlcMgrBtnStatus" xml:space="preserve"><value>PLC Status</value></data>
   <data name="TagMgrPageTitle" xml:space="preserve"><value>Tag Manager</value></data>
   <data name="TagMgrPageDesc" xml:space="preserve"><value>Manage PLC Tags used by the application.</value></data>
+  <data name="TagMgrKpiTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="TagMgrKpiEnabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="TagMgrKpiDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="TagMgrKpiAssigned" xml:space="preserve"><value>Assigned</value></data>
+  <data name="TagMgrKpiUnassigned" xml:space="preserve"><value>Unassigned</value></data>
   <data name="TagMgrBtnRefresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="TagMgrBtnValidate" xml:space="preserve"><value>Validate</value></data>
   <data name="TagMgrBtnDuplicates" xml:space="preserve"><value>Duplicates</value></data>
@@ -998,7 +1027,7 @@
   <data name="TagMgrBtnDelete" xml:space="preserve"><value>Delete Tag</value></data>
   <data name="TagMgrBtnEnable" xml:space="preserve"><value>Enable</value></data>
   <data name="TagMgrBtnDisable" xml:space="preserve"><value>Disable</value></data>
-  <data name="TagMgrBtnImport" xml:space="preserve"><value>Import</value></data>
+  <data name="TagMgrBtnImport" xml:space="preserve"><value>Import ▼</value></data>
   <data name="TagMgrBtnExport" xml:space="preserve"><value>Export</value></data>
   <data name="TagMgrBtnAssignPlc" xml:space="preserve"><value>Assign PLC</value></data>
   <data name="PlcMonGrpWrite" xml:space="preserve"><value>PLC Write</value></data>

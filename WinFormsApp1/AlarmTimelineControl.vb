@@ -24,6 +24,13 @@ Public Class AlarmTimelineControl
     ' live Raised event.
     Private ReadOnly _knownSelectorAlarmIds As New HashSet(Of Guid)
 
+    ' Professional/color polish pass: KPI tiles built in pnlKpiBar (see
+    ' BuildKpiBar) - Total/Raised/Cleared come from a full
+    ' AlarmTimelineService.GetTimeline() scan, Displayed is just the grid's
+    ' own current row count, matching the same pattern AlarmHistoryControl's
+    ' KPI bar already uses.
+    Private ReadOnly _kpiValues As New Dictionary(Of String, Label)
+
     Public Sub New(timelineService As AlarmTimelineService, detailsService As AlarmDetailsService)
 
         InitializeComponent()
@@ -32,6 +39,9 @@ Public Class AlarmTimelineControl
         _detailsService = detailsService
 
         InitializeGrid()
+        BuildKpiBar()
+        ApplyIcons()
+        AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
 
         ' "Generate the timeline only once" - a no-op if some earlier page
         ' visit (or another control sharing this service) already built it.
@@ -42,6 +52,132 @@ Public Class AlarmTimelineControl
 
         AddHandler _timelineService.TimelineEventAdded, AddressOf TimelineService_TimelineEventAdded
         AddHandler Me.VisibleChanged, AddressOf AlarmTimelineControl_VisibleChanged
+
+    End Sub
+
+    ' btnToggleSort sits on its own colored background now (see
+    ' AlarmTimelineControl.Designer.vb) - same fix every other colored-
+    ' button page this session uses - so its icon is requested with an
+    ' explicit white TintColor instead of IconService's default theme-
+    ' foreground color, which would be nearly invisible here.
+    Private Sub ApplyIcons()
+
+        Dim options As New IconOptions With {.Size = IconSize.Size20, .TintColor = Color.White}
+
+        ApplyButtonIcon(btnToggleSort, IconType.ActionFilter, options)
+
+    End Sub
+
+    Private Sub ApplyButtonIcon(btn As Button, iconType As IconType, options As IconOptions)
+
+        btn.Image = IconService.Instance.GetIcon(iconType, options)
+        btn.ImageAlign = ContentAlignment.MiddleLeft
+        btn.TextImageRelation = TextImageRelation.ImageBeforeText
+
+    End Sub
+
+    Private Sub OnThemeChanged(effectiveTheme As AppTheme)
+
+        If InvokeRequired Then
+            Invoke(Sub() OnThemeChanged(effectiveTheme))
+            Return
+        End If
+
+        ApplyIcons()
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' KPI bar (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub BuildKpiBar()
+
+        Dim table As New TableLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .ColumnCount = 4,
+            .RowCount = 1
+        }
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        For i As Integer = 0 To 3
+            table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
+        Next
+
+        AddKpiTile(table, 0, "AlmTimeKpiTotal", "Total Events", Color.Black, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 1, "AlmTimeKpiRaised", "Raised", Color.Firebrick, Color.FromArgb(255, 240, 240))
+        AddKpiTile(table, 2, "AlmTimeKpiCleared", "Cleared", Color.SeaGreen, Color.FromArgb(240, 250, 241))
+        AddKpiTile(table, 3, "AlmTimeKpiDisplayed", "Displayed", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
+
+        pnlKpiBar.Controls.Add(table)
+
+    End Sub
+
+    Private Sub AddKpiTile(table As TableLayoutPanel, column As Integer, captionKey As String, captionFallback As String, valueColor As Color, tileBackColor As Color)
+
+        Dim card As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = tileBackColor,
+            .Margin = New Padding(6, 0, 6, 0)
+        }
+
+        Dim valueLbl As New Label() With {
+            .Text = "0",
+            .Dock = DockStyle.Fill,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = valueColor,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        Dim captionLbl As New Label() With {
+            .Text = captionFallback,
+            .Tag = captionKey,
+            .Dock = DockStyle.Bottom,
+            .Height = 22,
+            .Font = New Font("Segoe UI", 8.5F),
+            .ForeColor = Color.Gray,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        card.Controls.Add(valueLbl)
+        card.Controls.Add(captionLbl)
+
+        table.Controls.Add(card, column, 0)
+        _kpiValues(captionFallback) = valueLbl
+
+    End Sub
+
+    Private Sub RefreshKpiBar()
+
+        Dim allEvents As IReadOnlyList(Of AlarmTimelineEntry) = _timelineService.GetTimeline()
+
+        Dim raisedCount As Integer = 0
+        Dim clearedCount As Integer = 0
+
+        For Each timelineEntry As AlarmTimelineEntry In allEvents
+
+            If timelineEntry.EventType = AlarmEventType.Raised Then
+                raisedCount += 1
+            ElseIf timelineEntry.EventType = AlarmEventType.Cleared Then
+                clearedCount += 1
+            End If
+
+        Next
+
+        SetKpiValue("Total Events", allEvents.Count.ToString())
+        SetKpiValue("Raised", raisedCount.ToString())
+        SetKpiValue("Cleared", clearedCount.ToString())
+        SetKpiValue("Displayed", dgvTimeline.Rows.Count.ToString())
+
+    End Sub
+
+    Private Sub SetKpiValue(key As String, text As String)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+            lbl.Text = text
+        End If
 
     End Sub
 
@@ -61,6 +197,45 @@ Public Class AlarmTimelineControl
         dgvTimeline.ReadOnly = True
         dgvTimeline.MultiSelect = False
         dgvTimeline.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+
+        ' Professional/color polish pass: same modern grid styling already
+        ' applied to every other redesigned grid this session - header
+        ' color/font, taller rows, softer selection/grid-line colors. No
+        ' column or data-binding behavior changes.
+        dgvTimeline.EnableHeadersVisualStyles = False
+        dgvTimeline.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 246, 248)
+        dgvTimeline.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
+        dgvTimeline.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        dgvTimeline.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
+        dgvTimeline.ColumnHeadersHeight = 36
+        dgvTimeline.RowTemplate.Height = 32
+        dgvTimeline.DefaultCellStyle.Font = New Font("Segoe UI", 9.5F)
+        dgvTimeline.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 224, 255)
+        dgvTimeline.DefaultCellStyle.SelectionForeColor = Color.Black
+        dgvTimeline.DefaultCellStyle.Padding = New Padding(6, 0, 4, 0)
+        dgvTimeline.GridColor = Color.FromArgb(232, 232, 232)
+
+    End Sub
+
+    Private Sub dgvTimeline_CellMouseEnter(sender As Object, e As DataGridViewCellEventArgs) Handles dgvTimeline.CellMouseEnter
+
+        If e.RowIndex >= 0 Then
+            dgvTimeline.Rows(e.RowIndex).DefaultCellStyle.BackColor = Color.FromArgb(224, 236, 255)
+        End If
+
+    End Sub
+
+    Private Sub dgvTimeline_CellMouseLeave(sender As Object, e As DataGridViewCellEventArgs) Handles dgvTimeline.CellMouseLeave
+
+        If e.RowIndex >= 0 AndAlso e.RowIndex < dgvTimeline.Rows.Count Then
+
+            Dim timelineEntry As AlarmTimelineEntry = TryCast(dgvTimeline.Rows(e.RowIndex).Tag, AlarmTimelineEntry)
+
+            If timelineEntry IsNot Nothing Then
+                ApplyRowColor(dgvTimeline.Rows(e.RowIndex), timelineEntry.EventType)
+            End If
+
+        End If
 
     End Sub
 
@@ -147,6 +322,18 @@ Public Class AlarmTimelineControl
     ' never a second sort.
     Private Sub RefreshGrid()
 
+        ' Setting rbAllAlarms.Checked = True inside InitializeComponent()
+        ' fires rbAllAlarms_CheckedChanged - and therefore this method -
+        ' before the constructor has assigned _timelineService, which is
+        ' the actual, longstanding cause of the "Timeline grid refresh
+        ' failed: Object reference not set to an instance of an object."
+        ' error logged on every startup. That first, premature call has
+        ' nothing to render yet - RefreshGrid() runs again once construction
+        ' finishes anyway - so it's simply skipped.
+        If _timelineService Is Nothing Then
+            Return
+        End If
+
         Try
 
             dgvTimeline.Rows.Clear()
@@ -180,6 +367,8 @@ Public Class AlarmTimelineControl
             For Each timelineEntry As AlarmTimelineEntry In orderedEvents
                 AddTimelineRow(timelineEntry, insertAtTop:=False)
             Next
+
+            RefreshKpiBar()
 
         Catch ex As Exception
 
@@ -223,6 +412,8 @@ Public Class AlarmTimelineControl
             If belongsInView Then
                 AddTimelineRow(timelineEntry, insertAtTop:=_sortNewestFirst)
             End If
+
+            RefreshKpiBar()
 
         Catch ex As Exception
 
@@ -278,18 +469,19 @@ Public Class AlarmTimelineControl
 
     End Sub
 
-    ' "Raised: Red. Cleared: Green." - the same two colors
-    ' AlarmHistoryControl already uses for Active/Cleared rows, reused here
-    ' rather than introducing a second color scheme.
+    ' "Raised: Red. Cleared: Green." - the same softer, more professional
+    ' tint AlarmHistoryControl already uses for its own Active/Cleared rows
+    ' (replacing the original flat LightPink/LightGreen fill), so the two
+    ' pages read consistently.
     Private Sub ApplyRowColor(row As DataGridViewRow, eventType As AlarmEventType)
 
         Select Case eventType
 
             Case AlarmEventType.Raised
-                row.DefaultCellStyle.BackColor = Color.LightPink
+                row.DefaultCellStyle.BackColor = Color.FromArgb(255, 240, 241)
 
             Case AlarmEventType.Cleared
-                row.DefaultCellStyle.BackColor = Color.LightGreen
+                row.DefaultCellStyle.BackColor = Color.FromArgb(240, 250, 242)
 
         End Select
 

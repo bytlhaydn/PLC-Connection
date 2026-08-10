@@ -187,7 +187,7 @@ Public Class LogsControl
             table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
         Next
 
-        AddKpiTile(table, 0, "LogsKpiTotal", "Total", Color.FromArgb(60, 60, 60), Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 0, "LogsKpiTotal", "Total", Color.Black, Color.FromArgb(244, 245, 247))
         AddKpiTile(table, 1, "LogsKpiInfo", "Info", Color.SteelBlue, Color.FromArgb(235, 242, 255))
         AddKpiTile(table, 2, "LogsKpiWarning", "Warning", Color.FromArgb(230, 126, 34), Color.FromArgb(255, 246, 235))
         AddKpiTile(table, 3, "LogsKpiError", "Error", Color.Firebrick, Color.FromArgb(255, 240, 240))

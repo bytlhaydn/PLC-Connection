@@ -203,7 +203,7 @@ Public Class DiagnosticsControl
             .Location = New Point(20, 14),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
 
     End Function
@@ -225,7 +225,7 @@ Public Class DiagnosticsControl
             .AutoSize = True,
             .Padding = New Padding(15, 16, 0, 0),
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
         header.Controls.Add(titleLbl)
 
@@ -292,7 +292,7 @@ Public Class DiagnosticsControl
             .Location = New Point(x, y + 18),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 10.0F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
 
         parent.Controls.Add(captionLbl)
@@ -605,7 +605,7 @@ Public Class DiagnosticsControl
             .Location = New Point(260, y),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 9.0F, FontStyle.Bold),
-            .ForeColor = Color.FromArgb(40, 40, 40)
+            .ForeColor = Color.Black
         }
 
         parent.Controls.Add(captionLbl)
@@ -2083,7 +2083,7 @@ Public Class DiagnosticsControl
             .Location = New Point(18, y),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 9.0F),
-            .ForeColor = Color.FromArgb(60, 60, 60)
+            .ForeColor = Color.Black
         }
 
         _warningsContainer.Controls.Add(dot)

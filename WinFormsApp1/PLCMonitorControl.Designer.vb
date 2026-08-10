@@ -198,7 +198,7 @@ Partial Class PLCMonitorControl
         '
         lblPlcNameValue.AutoSize = True
         lblPlcNameValue.Font = New Font("Segoe UI", 11.0F, FontStyle.Bold)
-        lblPlcNameValue.ForeColor = Color.FromArgb(40, 40, 40)
+        lblPlcNameValue.ForeColor = Color.Black
         lblPlcNameValue.Location = New Point(60, 12)
         lblPlcNameValue.Name = "lblPlcNameValue"
         lblPlcNameValue.Size = New Size(120, 20)
@@ -292,7 +292,7 @@ Partial Class PLCMonitorControl
         '
         lblReadHeader.AutoSize = True
         lblReadHeader.Font = New Font("Segoe UI", 12.0F, FontStyle.Bold)
-        lblReadHeader.ForeColor = Color.FromArgb(40, 40, 40)
+        lblReadHeader.ForeColor = Color.Black
         lblReadHeader.Location = New Point(16, 16)
         lblReadHeader.Name = "lblReadHeader"
         lblReadHeader.Size = New Size(146, 25)
@@ -412,7 +412,7 @@ Partial Class PLCMonitorControl
         '
         lblWriteHeader.AutoSize = True
         lblWriteHeader.Font = New Font("Segoe UI", 12.0F, FontStyle.Bold)
-        lblWriteHeader.ForeColor = Color.FromArgb(40, 40, 40)
+        lblWriteHeader.ForeColor = Color.Black
         lblWriteHeader.Location = New Point(16, 16)
         lblWriteHeader.Name = "lblWriteHeader"
         lblWriteHeader.Size = New Size(112, 25)
@@ -433,7 +433,7 @@ Partial Class PLCMonitorControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
+        BackColor = Color.FromArgb(214, 230, 250)
         Controls.Add(tblMainSplit)
         Controls.Add(pnlStatusBar)
         Controls.Add(pnlConnectionBar)

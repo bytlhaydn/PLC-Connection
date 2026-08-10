@@ -25,9 +25,25 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="peksSiemens">
-      <HintPath>..\..\..\..\Desktop\peksSiemens.dll</HintPath>
-    </Reference>
+    <!-- TIA Openness Reference Audit: peksSiemens removed - a stray,
+         non-portable reference (HintPath pointed at a Desktop file on one
+         developer's machine) with no relation to Siemens.Engineering; grep
+         across the whole solution confirmed zero code ever used its
+         namespace. It was not the cause of the Contract.dll mismatch below,
+         but it was dead weight being copied into every build's output. -->
+    <!-- Siemens.Engineering is the ONLY Siemens.Engineering.* assembly this
+         project references directly, and TIAProjectService.vb is the only
+         file allowed to use it (see that file's own header comment). Its
+         further runtime dependency on Siemens.Engineering.Contract.dll is
+         resolved by Siemens's own Openness runtime (via the TIA Portal V18
+         installation's registry entry / internal assembly-resolution
+         logic), never via this project file - Contract.dll is not, and
+         should not be, referenced here, since doing so would not change
+         which physical file Siemens's own resolver loads at runtime. See
+         the TIA Openness DLL Audit report for why this currently fails on
+         a machine whose installed Siemens.Engineering.dll and
+         Siemens.Engineering.Contract.dll are from two different patch
+         levels of the same V18 installation. -->
     <Reference Include="Siemens.Engineering">
       <HintPath>C:\Program Files\Siemens\Automation\Portal V18\PublicAPI\V18\Siemens.Engineering.dll</HintPath>
     </Reference>

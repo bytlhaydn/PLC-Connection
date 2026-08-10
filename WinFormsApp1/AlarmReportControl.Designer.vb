@@ -17,6 +17,9 @@ Partial Class AlarmReportControl
     'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
+    ' pnlKpiBar's tiles are built in code (see AlarmReportControl.vb's
+    ' BuildKpiBar) - the same data-driven approach already used for every
+    ' other redesigned page's KPI row this session.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         pnlHeader = New Panel()
@@ -33,29 +36,13 @@ Partial Class AlarmReportControl
         pnlReportMeta = New Panel()
         lblReportTitleValue = New Label()
         lblReportMetaValue = New Label()
-        pnlStatsCards = New Panel()
-        lblTotalCaption = New Label()
-        lblTotalValue = New Label()
-        lblActiveCaption = New Label()
-        lblActiveValue = New Label()
-        lblClearedCaption = New Label()
-        lblClearedValue = New Label()
-        lblAcknowledgedCaption = New Label()
-        lblAcknowledgedValue = New Label()
-        lblCriticalCaption = New Label()
-        lblCriticalValue = New Label()
-        lblWarningCaption = New Label()
-        lblWarningValue = New Label()
-        lblInformationCaption = New Label()
-        lblInformationValue = New Label()
-        lblAvgDurationCaption = New Label()
-        lblAvgDurationValue = New Label()
-        lblLongestDurationCaption = New Label()
-        lblLongestDurationValue = New Label()
+        pnlKpiBar = New Panel()
         grpTopAlarms = New GroupBox()
         dgvTopAlarms = New DataGridView()
         colTopAlarmName = New DataGridViewTextBoxColumn()
         colTopAlarmCount = New DataGridViewTextBoxColumn()
+        pnlContentWrapper = New Panel()
+        pnlGridCard = New Panel()
         dgvAlarmTable = New DataGridView()
         colRptRaisedTime = New DataGridViewTextBoxColumn()
         colRptClearedTime = New DataGridViewTextBoxColumn()
@@ -72,16 +59,17 @@ Partial Class AlarmReportControl
         pnlHeader.SuspendLayout()
         pnlToolbar.SuspendLayout()
         pnlReportMeta.SuspendLayout()
-        pnlStatsCards.SuspendLayout()
         grpTopAlarms.SuspendLayout()
         CType(dgvTopAlarms, ComponentModel.ISupportInitialize).BeginInit()
+        pnlContentWrapper.SuspendLayout()
+        pnlGridCard.SuspendLayout()
         CType(dgvAlarmTable, ComponentModel.ISupportInitialize).BeginInit()
         pnlBottom.SuspendLayout()
         SuspendLayout()
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.WhiteSmoke
+        pnlHeader.BackColor = Color.White
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Dock = DockStyle.Top
@@ -116,7 +104,7 @@ Partial Class AlarmReportControl
         '
         ' pnlToolbar
         '
-        pnlToolbar.BackColor = Color.WhiteSmoke
+        pnlToolbar.BackColor = Color.White
         pnlToolbar.Controls.Add(lblReportTypeCaption)
         pnlToolbar.Controls.Add(cboReportType)
         pnlToolbar.Controls.Add(lblDateRangeCaption)
@@ -127,6 +115,7 @@ Partial Class AlarmReportControl
         pnlToolbar.Dock = DockStyle.Top
         pnlToolbar.Location = New Point(0, 70)
         pnlToolbar.Name = "pnlToolbar"
+        pnlToolbar.Padding = New Padding(0, 0, 0, 1)
         pnlToolbar.Size = New Size(1611, 54)
         pnlToolbar.TabIndex = 1
         '
@@ -199,14 +188,19 @@ Partial Class AlarmReportControl
         '
         ' btnGenerateReport
         '
+        btnGenerateReport.BackColor = Color.RoyalBlue
+        btnGenerateReport.Cursor = Cursors.Hand
+        btnGenerateReport.FlatStyle = FlatStyle.Flat
         btnGenerateReport.Font = New Font("Segoe UI", 9.0F)
+        btnGenerateReport.ForeColor = Color.White
         btnGenerateReport.Location = New Point(710, 12)
         btnGenerateReport.Name = "btnGenerateReport"
-        btnGenerateReport.Size = New Size(140, 30)
+        btnGenerateReport.Size = New Size(160, 30)
         btnGenerateReport.TabIndex = 6
         btnGenerateReport.Tag = "AlmRptGenerateReport"
-        btnGenerateReport.Text = "Generate Report"
-        btnGenerateReport.UseVisualStyleBackColor = True
+        btnGenerateReport.Text = "  Generate Report"
+        btnGenerateReport.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnGenerateReport.UseVisualStyleBackColor = False
         '
         ' pnlReportMeta
         '
@@ -223,6 +217,7 @@ Partial Class AlarmReportControl
         '
         lblReportTitleValue.AutoSize = True
         lblReportTitleValue.Font = New Font("Segoe UI", 13.0F, FontStyle.Bold)
+        lblReportTitleValue.ForeColor = Color.Black
         lblReportTitleValue.Location = New Point(20, 8)
         lblReportTitleValue.Name = "lblReportTitleValue"
         lblReportTitleValue.Size = New Size(160, 25)
@@ -240,242 +235,26 @@ Partial Class AlarmReportControl
         lblReportMetaValue.TabIndex = 1
         lblReportMetaValue.Text = "Select a Report Type and click Generate Report."
         '
-        ' pnlStatsCards
+        ' pnlKpiBar
         '
-        pnlStatsCards.BackColor = Color.White
-        pnlStatsCards.Controls.Add(lblTotalCaption)
-        pnlStatsCards.Controls.Add(lblTotalValue)
-        pnlStatsCards.Controls.Add(lblActiveCaption)
-        pnlStatsCards.Controls.Add(lblActiveValue)
-        pnlStatsCards.Controls.Add(lblClearedCaption)
-        pnlStatsCards.Controls.Add(lblClearedValue)
-        pnlStatsCards.Controls.Add(lblAcknowledgedCaption)
-        pnlStatsCards.Controls.Add(lblAcknowledgedValue)
-        pnlStatsCards.Controls.Add(lblCriticalCaption)
-        pnlStatsCards.Controls.Add(lblCriticalValue)
-        pnlStatsCards.Controls.Add(lblWarningCaption)
-        pnlStatsCards.Controls.Add(lblWarningValue)
-        pnlStatsCards.Controls.Add(lblInformationCaption)
-        pnlStatsCards.Controls.Add(lblInformationValue)
-        pnlStatsCards.Controls.Add(lblAvgDurationCaption)
-        pnlStatsCards.Controls.Add(lblAvgDurationValue)
-        pnlStatsCards.Controls.Add(lblLongestDurationCaption)
-        pnlStatsCards.Controls.Add(lblLongestDurationValue)
-        pnlStatsCards.Dock = DockStyle.Top
-        pnlStatsCards.Location = New Point(0, 184)
-        pnlStatsCards.Name = "pnlStatsCards"
-        pnlStatsCards.Size = New Size(1611, 130)
-        pnlStatsCards.TabIndex = 3
-        '
-        ' lblTotalCaption
-        '
-        lblTotalCaption.AutoSize = True
-        lblTotalCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblTotalCaption.ForeColor = Color.DimGray
-        lblTotalCaption.Location = New Point(20, 15)
-        lblTotalCaption.Name = "lblTotalCaption"
-        lblTotalCaption.Size = New Size(80, 15)
-        lblTotalCaption.TabIndex = 0
-        lblTotalCaption.Tag = "AlmRptTotal"
-        lblTotalCaption.Text = "Total Alarms"
-        '
-        ' lblTotalValue
-        '
-        lblTotalValue.AutoSize = True
-        lblTotalValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblTotalValue.Location = New Point(20, 33)
-        lblTotalValue.Name = "lblTotalValue"
-        lblTotalValue.Size = New Size(24, 25)
-        lblTotalValue.TabIndex = 1
-        lblTotalValue.Text = "0"
-        '
-        ' lblActiveCaption
-        '
-        lblActiveCaption.AutoSize = True
-        lblActiveCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblActiveCaption.ForeColor = Color.DimGray
-        lblActiveCaption.Location = New Point(250, 15)
-        lblActiveCaption.Name = "lblActiveCaption"
-        lblActiveCaption.Size = New Size(43, 15)
-        lblActiveCaption.TabIndex = 2
-        lblActiveCaption.Tag = "AlmRptActive"
-        lblActiveCaption.Text = "Active"
-        '
-        ' lblActiveValue
-        '
-        lblActiveValue.AutoSize = True
-        lblActiveValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblActiveValue.ForeColor = Color.Firebrick
-        lblActiveValue.Location = New Point(250, 33)
-        lblActiveValue.Name = "lblActiveValue"
-        lblActiveValue.Size = New Size(24, 25)
-        lblActiveValue.TabIndex = 3
-        lblActiveValue.Text = "0"
-        '
-        ' lblClearedCaption
-        '
-        lblClearedCaption.AutoSize = True
-        lblClearedCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblClearedCaption.ForeColor = Color.DimGray
-        lblClearedCaption.Location = New Point(480, 15)
-        lblClearedCaption.Name = "lblClearedCaption"
-        lblClearedCaption.Size = New Size(51, 15)
-        lblClearedCaption.TabIndex = 4
-        lblClearedCaption.Tag = "AlmRptCleared"
-        lblClearedCaption.Text = "Cleared"
-        '
-        ' lblClearedValue
-        '
-        lblClearedValue.AutoSize = True
-        lblClearedValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblClearedValue.ForeColor = Color.SeaGreen
-        lblClearedValue.Location = New Point(480, 33)
-        lblClearedValue.Name = "lblClearedValue"
-        lblClearedValue.Size = New Size(24, 25)
-        lblClearedValue.TabIndex = 5
-        lblClearedValue.Text = "0"
-        '
-        ' lblAcknowledgedCaption
-        '
-        lblAcknowledgedCaption.AutoSize = True
-        lblAcknowledgedCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblAcknowledgedCaption.ForeColor = Color.DimGray
-        lblAcknowledgedCaption.Location = New Point(710, 15)
-        lblAcknowledgedCaption.Name = "lblAcknowledgedCaption"
-        lblAcknowledgedCaption.Size = New Size(93, 15)
-        lblAcknowledgedCaption.TabIndex = 6
-        lblAcknowledgedCaption.Tag = "AlmRptAcknowledged"
-        lblAcknowledgedCaption.Text = "Acknowledged"
-        '
-        ' lblAcknowledgedValue
-        '
-        lblAcknowledgedValue.AutoSize = True
-        lblAcknowledgedValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblAcknowledgedValue.Location = New Point(710, 33)
-        lblAcknowledgedValue.Name = "lblAcknowledgedValue"
-        lblAcknowledgedValue.Size = New Size(24, 25)
-        lblAcknowledgedValue.TabIndex = 7
-        lblAcknowledgedValue.Text = "0"
-        '
-        ' lblCriticalCaption
-        '
-        lblCriticalCaption.AutoSize = True
-        lblCriticalCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblCriticalCaption.ForeColor = Color.DimGray
-        lblCriticalCaption.Location = New Point(940, 15)
-        lblCriticalCaption.Name = "lblCriticalCaption"
-        lblCriticalCaption.Size = New Size(45, 15)
-        lblCriticalCaption.TabIndex = 8
-        lblCriticalCaption.Tag = "AlmRptCritical"
-        lblCriticalCaption.Text = "Critical"
-        '
-        ' lblCriticalValue
-        '
-        lblCriticalValue.AutoSize = True
-        lblCriticalValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblCriticalValue.ForeColor = Color.Firebrick
-        lblCriticalValue.Location = New Point(940, 33)
-        lblCriticalValue.Name = "lblCriticalValue"
-        lblCriticalValue.Size = New Size(24, 25)
-        lblCriticalValue.TabIndex = 9
-        lblCriticalValue.Text = "0"
-        '
-        ' lblWarningCaption
-        '
-        lblWarningCaption.AutoSize = True
-        lblWarningCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblWarningCaption.ForeColor = Color.DimGray
-        lblWarningCaption.Location = New Point(20, 70)
-        lblWarningCaption.Name = "lblWarningCaption"
-        lblWarningCaption.Size = New Size(56, 15)
-        lblWarningCaption.TabIndex = 10
-        lblWarningCaption.Tag = "AlmRptWarning"
-        lblWarningCaption.Text = "Warning"
-        '
-        ' lblWarningValue
-        '
-        lblWarningValue.AutoSize = True
-        lblWarningValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblWarningValue.ForeColor = Color.DarkOrange
-        lblWarningValue.Location = New Point(20, 88)
-        lblWarningValue.Name = "lblWarningValue"
-        lblWarningValue.Size = New Size(24, 25)
-        lblWarningValue.TabIndex = 11
-        lblWarningValue.Text = "0"
-        '
-        ' lblInformationCaption
-        '
-        lblInformationCaption.AutoSize = True
-        lblInformationCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblInformationCaption.ForeColor = Color.DimGray
-        lblInformationCaption.Location = New Point(250, 70)
-        lblInformationCaption.Name = "lblInformationCaption"
-        lblInformationCaption.Size = New Size(72, 15)
-        lblInformationCaption.TabIndex = 12
-        lblInformationCaption.Tag = "AlmRptInformation"
-        lblInformationCaption.Text = "Information"
-        '
-        ' lblInformationValue
-        '
-        lblInformationValue.AutoSize = True
-        lblInformationValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblInformationValue.ForeColor = Color.DimGray
-        lblInformationValue.Location = New Point(250, 88)
-        lblInformationValue.Name = "lblInformationValue"
-        lblInformationValue.Size = New Size(24, 25)
-        lblInformationValue.TabIndex = 13
-        lblInformationValue.Text = "0"
-        '
-        ' lblAvgDurationCaption
-        '
-        lblAvgDurationCaption.AutoSize = True
-        lblAvgDurationCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblAvgDurationCaption.ForeColor = Color.DimGray
-        lblAvgDurationCaption.Location = New Point(480, 70)
-        lblAvgDurationCaption.Name = "lblAvgDurationCaption"
-        lblAvgDurationCaption.Size = New Size(101, 15)
-        lblAvgDurationCaption.TabIndex = 14
-        lblAvgDurationCaption.Tag = "AlmRptAvgDuration"
-        lblAvgDurationCaption.Text = "Average Duration"
-        '
-        ' lblAvgDurationValue
-        '
-        lblAvgDurationValue.AutoSize = True
-        lblAvgDurationValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblAvgDurationValue.Location = New Point(480, 88)
-        lblAvgDurationValue.Name = "lblAvgDurationValue"
-        lblAvgDurationValue.Size = New Size(37, 25)
-        lblAvgDurationValue.TabIndex = 15
-        lblAvgDurationValue.Text = "N/A"
-        '
-        ' lblLongestDurationCaption
-        '
-        lblLongestDurationCaption.AutoSize = True
-        lblLongestDurationCaption.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblLongestDurationCaption.ForeColor = Color.DimGray
-        lblLongestDurationCaption.Location = New Point(710, 70)
-        lblLongestDurationCaption.Name = "lblLongestDurationCaption"
-        lblLongestDurationCaption.Size = New Size(97, 15)
-        lblLongestDurationCaption.TabIndex = 16
-        lblLongestDurationCaption.Tag = "AlmRptLongestDuration"
-        lblLongestDurationCaption.Text = "Longest Duration"
-        '
-        ' lblLongestDurationValue
-        '
-        lblLongestDurationValue.AutoSize = True
-        lblLongestDurationValue.Font = New Font("Segoe UI", 14.0F, FontStyle.Bold)
-        lblLongestDurationValue.Location = New Point(710, 88)
-        lblLongestDurationValue.Name = "lblLongestDurationValue"
-        lblLongestDurationValue.Size = New Size(37, 25)
-        lblLongestDurationValue.TabIndex = 17
-        lblLongestDurationValue.Text = "N/A"
+        pnlKpiBar.BackColor = Color.White
+        pnlKpiBar.Dock = DockStyle.Top
+        pnlKpiBar.Location = New Point(0, 184)
+        pnlKpiBar.Margin = New Padding(0)
+        pnlKpiBar.Padding = New Padding(20, 8, 20, 12)
+        pnlKpiBar.Name = "pnlKpiBar"
+        pnlKpiBar.Size = New Size(1611, 168)
+        pnlKpiBar.TabIndex = 3
         '
         ' grpTopAlarms
         '
+        grpTopAlarms.BackColor = Color.White
         grpTopAlarms.Controls.Add(dgvTopAlarms)
         grpTopAlarms.Dock = DockStyle.Top
         grpTopAlarms.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        grpTopAlarms.Location = New Point(0, 314)
+        grpTopAlarms.ForeColor = Color.DimGray
+        grpTopAlarms.Location = New Point(0, 352)
+        grpTopAlarms.Margin = New Padding(20, 8, 20, 8)
         grpTopAlarms.Name = "grpTopAlarms"
         grpTopAlarms.Size = New Size(1611, 180)
         grpTopAlarms.TabIndex = 4
@@ -489,6 +268,8 @@ Partial Class AlarmReportControl
         dgvTopAlarms.AllowUserToDeleteRows = False
         dgvTopAlarms.AutoGenerateColumns = False
         dgvTopAlarms.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvTopAlarms.BackgroundColor = Color.White
+        dgvTopAlarms.BorderStyle = BorderStyle.None
         dgvTopAlarms.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
         dgvTopAlarms.Columns.AddRange(New DataGridViewColumn() {colTopAlarmName, colTopAlarmCount})
         dgvTopAlarms.Dock = DockStyle.Fill
@@ -514,23 +295,48 @@ Partial Class AlarmReportControl
         colTopAlarmCount.Name = "colTopAlarmCount"
         colTopAlarmCount.ReadOnly = True
         '
+        ' pnlContentWrapper
+        '
+        pnlContentWrapper.BackColor = Color.FromArgb(214, 230, 250)
+        pnlContentWrapper.Controls.Add(pnlGridCard)
+        pnlContentWrapper.Dock = DockStyle.Fill
+        pnlContentWrapper.Location = New Point(0, 532)
+        pnlContentWrapper.Name = "pnlContentWrapper"
+        pnlContentWrapper.Padding = New Padding(20, 16, 20, 16)
+        pnlContentWrapper.Size = New Size(1611, 278)
+        pnlContentWrapper.TabIndex = 5
+        '
+        ' pnlGridCard
+        '
+        pnlGridCard.BackColor = Color.White
+        pnlGridCard.BorderStyle = BorderStyle.FixedSingle
+        pnlGridCard.Controls.Add(dgvAlarmTable)
+        pnlGridCard.Dock = DockStyle.Fill
+        pnlGridCard.Location = New Point(20, 16)
+        pnlGridCard.Name = "pnlGridCard"
+        pnlGridCard.Padding = New Padding(1)
+        pnlGridCard.Size = New Size(1571, 246)
+        pnlGridCard.TabIndex = 0
+        '
         ' dgvAlarmTable
         '
         dgvAlarmTable.AllowUserToAddRows = False
         dgvAlarmTable.AllowUserToDeleteRows = False
         dgvAlarmTable.AutoGenerateColumns = False
         dgvAlarmTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-        dgvAlarmTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvAlarmTable.BackgroundColor = Color.White
+        dgvAlarmTable.BorderStyle = BorderStyle.None
+        dgvAlarmTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
         dgvAlarmTable.Columns.AddRange(New DataGridViewColumn() {colRptRaisedTime, colRptClearedTime, colRptDuration, colRptSeverity, colRptState, colRptAcknowledged, colRptTagName, colRptAlarmName, colRptMessage})
         dgvAlarmTable.Dock = DockStyle.Fill
-        dgvAlarmTable.Location = New Point(0, 494)
+        dgvAlarmTable.Location = New Point(1, 1)
         dgvAlarmTable.MultiSelect = False
         dgvAlarmTable.Name = "dgvAlarmTable"
         dgvAlarmTable.ReadOnly = True
         dgvAlarmTable.RowHeadersWidth = 30
         dgvAlarmTable.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        dgvAlarmTable.Size = New Size(1611, 316)
-        dgvAlarmTable.TabIndex = 5
+        dgvAlarmTable.Size = New Size(1569, 244)
+        dgvAlarmTable.TabIndex = 0
         '
         ' colRptRaisedTime
         '
@@ -597,7 +403,7 @@ Partial Class AlarmReportControl
         '
         ' pnlBottom
         '
-        pnlBottom.BackColor = Color.WhiteSmoke
+        pnlBottom.BackColor = Color.White
         pnlBottom.Controls.Add(btnExportPdf)
         pnlBottom.Controls.Add(btnPrint)
         pnlBottom.Dock = DockStyle.Bottom
@@ -608,34 +414,44 @@ Partial Class AlarmReportControl
         '
         ' btnExportPdf
         '
+        btnExportPdf.BackColor = Color.Teal
+        btnExportPdf.Cursor = Cursors.Hand
+        btnExportPdf.FlatStyle = FlatStyle.Flat
         btnExportPdf.Font = New Font("Segoe UI", 9.0F)
+        btnExportPdf.ForeColor = Color.White
         btnExportPdf.Location = New Point(20, 13)
         btnExportPdf.Name = "btnExportPdf"
-        btnExportPdf.Size = New Size(140, 34)
+        btnExportPdf.Size = New Size(150, 34)
         btnExportPdf.TabIndex = 0
         btnExportPdf.Tag = "AlmRptExportPdf"
-        btnExportPdf.Text = "Export PDF"
-        btnExportPdf.UseVisualStyleBackColor = True
+        btnExportPdf.Text = "  Export PDF"
+        btnExportPdf.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnExportPdf.UseVisualStyleBackColor = False
         '
         ' btnPrint
         '
+        btnPrint.BackColor = Color.Gray
+        btnPrint.Cursor = Cursors.Hand
+        btnPrint.FlatStyle = FlatStyle.Flat
         btnPrint.Font = New Font("Segoe UI", 9.0F)
-        btnPrint.Location = New Point(170, 13)
+        btnPrint.ForeColor = Color.White
+        btnPrint.Location = New Point(180, 13)
         btnPrint.Name = "btnPrint"
-        btnPrint.Size = New Size(110, 34)
+        btnPrint.Size = New Size(120, 34)
         btnPrint.TabIndex = 1
         btnPrint.Tag = "AlmRptPrint"
-        btnPrint.Text = "Print"
-        btnPrint.UseVisualStyleBackColor = True
+        btnPrint.Text = "  Print"
+        btnPrint.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnPrint.UseVisualStyleBackColor = False
         '
         ' AlarmReportControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
-        Controls.Add(dgvAlarmTable)
+        BackColor = Color.FromArgb(214, 230, 250)
+        Controls.Add(pnlContentWrapper)
         Controls.Add(grpTopAlarms)
-        Controls.Add(pnlStatsCards)
+        Controls.Add(pnlKpiBar)
         Controls.Add(pnlReportMeta)
         Controls.Add(pnlBottom)
         Controls.Add(pnlToolbar)
@@ -648,10 +464,10 @@ Partial Class AlarmReportControl
         pnlToolbar.PerformLayout()
         pnlReportMeta.ResumeLayout(False)
         pnlReportMeta.PerformLayout()
-        pnlStatsCards.ResumeLayout(False)
-        pnlStatsCards.PerformLayout()
         grpTopAlarms.ResumeLayout(False)
         CType(dgvTopAlarms, ComponentModel.ISupportInitialize).EndInit()
+        pnlContentWrapper.ResumeLayout(False)
+        pnlGridCard.ResumeLayout(False)
         CType(dgvAlarmTable, ComponentModel.ISupportInitialize).EndInit()
         pnlBottom.ResumeLayout(False)
         ResumeLayout(False)
@@ -671,29 +487,13 @@ Partial Class AlarmReportControl
     Friend WithEvents pnlReportMeta As Panel
     Friend WithEvents lblReportTitleValue As Label
     Friend WithEvents lblReportMetaValue As Label
-    Friend WithEvents pnlStatsCards As Panel
-    Friend WithEvents lblTotalCaption As Label
-    Friend WithEvents lblTotalValue As Label
-    Friend WithEvents lblActiveCaption As Label
-    Friend WithEvents lblActiveValue As Label
-    Friend WithEvents lblClearedCaption As Label
-    Friend WithEvents lblClearedValue As Label
-    Friend WithEvents lblAcknowledgedCaption As Label
-    Friend WithEvents lblAcknowledgedValue As Label
-    Friend WithEvents lblCriticalCaption As Label
-    Friend WithEvents lblCriticalValue As Label
-    Friend WithEvents lblWarningCaption As Label
-    Friend WithEvents lblWarningValue As Label
-    Friend WithEvents lblInformationCaption As Label
-    Friend WithEvents lblInformationValue As Label
-    Friend WithEvents lblAvgDurationCaption As Label
-    Friend WithEvents lblAvgDurationValue As Label
-    Friend WithEvents lblLongestDurationCaption As Label
-    Friend WithEvents lblLongestDurationValue As Label
+    Friend WithEvents pnlKpiBar As Panel
     Friend WithEvents grpTopAlarms As GroupBox
     Friend WithEvents dgvTopAlarms As DataGridView
     Friend WithEvents colTopAlarmName As DataGridViewTextBoxColumn
     Friend WithEvents colTopAlarmCount As DataGridViewTextBoxColumn
+    Friend WithEvents pnlContentWrapper As Panel
+    Friend WithEvents pnlGridCard As Panel
     Friend WithEvents dgvAlarmTable As DataGridView
     Friend WithEvents colRptRaisedTime As DataGridViewTextBoxColumn
     Friend WithEvents colRptClearedTime As DataGridViewTextBoxColumn

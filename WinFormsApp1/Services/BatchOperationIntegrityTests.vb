@@ -22,7 +22,7 @@ Public Class BatchOperationIntegrityTests
     Private Shared Function TestBatchReadStrictOwnershipNoFallback() As Boolean
         Dim configRepo As New PLCConfigurationRepository()
         Dim connManager As New PLCConnectionManager(configRepo)
-        Dim tagRepo As New TagRepository()
+        Dim tagRepo As New TagRepository(New DatabaseManager())
 
         Dim batchReadService As New BatchReadService(connManager, tagRepo)
 
@@ -54,7 +54,7 @@ Public Class BatchOperationIntegrityTests
     Private Shared Function TestBatchWriteStrictOwnershipNoFallback() As Boolean
         Dim configRepo As New PLCConfigurationRepository()
         Dim connManager As New PLCConnectionManager(configRepo)
-        Dim tagRepo As New TagRepository()
+        Dim tagRepo As New TagRepository(New DatabaseManager())
 
         Dim batchWriteService As New BatchWriteService(connManager, tagRepo)
 

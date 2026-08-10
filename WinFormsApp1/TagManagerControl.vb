@@ -14,14 +14,34 @@ Public Class TagManagerControl
     ' PLCConfigurationRepository itself, only reads from it.
     Private ReadOnly _plcConfigurationRepository As PLCConfigurationRepository
 
-    Public Sub New(tagRepository As TagRepository, plcConfigurationRepository As PLCConfigurationRepository)
+    ' Tag Manager TIA Integration Task: the same shared TIAProjectService
+    ' instance Form1 also hands to SettingsControl and WatchModeService -
+    ' never a private instance of its own, so "Import from TIA Portal"
+    ' here and Settings -> TIA Integration's own buttons always agree on
+    ' whether a project is currently open. This control never references
+    ' Siemens.Engineering itself; every TIA call goes through this
+    ' service's existing public methods exactly as SettingsControl already
+    ' calls them.
+    Private ReadOnly _tiaProjectService As TIAProjectService
+
+    ' Professional/color polish pass: KPI tiles built in pnlKpiBar (see
+    ' BuildKpiBar) - counts come straight from TagRepository, refreshed
+    ' every time PopulateFromRepository() runs (i.e. after every mutation
+    ' this page already re-populates for), never a second tracking
+    ' mechanism.
+    Private ReadOnly _kpiValues As New Dictionary(Of String, Label)
+
+    Public Sub New(tagRepository As TagRepository, plcConfigurationRepository As PLCConfigurationRepository, tiaProjectService As TIAProjectService)
 
         InitializeComponent()
 
         _tagRepository = tagRepository
         _plcConfigurationRepository = plcConfigurationRepository
+        _tiaProjectService = tiaProjectService
 
         SetupFilterComboBoxes()
+        InitializeGrid()
+        BuildKpiBar()
 
         PopulateFromRepository()
 
@@ -32,15 +52,197 @@ Public Class TagManagerControl
 
     End Sub
 
+    ' Every action button sits on its own colored background now (see
+    ' TagManagerControl.Designer.vb), so - same fix PLCMonitorControl.
+    ' ApplyButtonIcons/AlarmControl.ApplyIcons use for their own colored
+    ' buttons - each icon is requested with an explicit white TintColor
+    ' instead of IconService's default theme-foreground color, which would
+    ' be nearly invisible here.
     Private Sub ApplyIcons()
 
-        Dim dpiScale As Single = Me.DeviceDpi / 96.0F
-        IconService.Instance.ApplyToButton(btnRefresh, IconType.ActionRefresh, IconSize.Size20, dpiScale)
-        IconService.Instance.ApplyToButton(btnAddTag, IconType.ActionAdd, IconSize.Size20, dpiScale)
-        IconService.Instance.ApplyToButton(btnEditTag, IconType.ActionEdit, IconSize.Size20, dpiScale)
-        IconService.Instance.ApplyToButton(btnDeleteTag, IconType.ActionDelete, IconSize.Size20, dpiScale)
-        IconService.Instance.ApplyToButton(btnImportTags, IconType.ActionImport, IconSize.Size20, dpiScale)
-        IconService.Instance.ApplyToButton(btnExportTags, IconType.ActionExport, IconSize.Size20, dpiScale)
+        Dim options As New IconOptions With {.Size = IconSize.Size20, .TintColor = Color.White}
+
+        ApplyButtonIcon(btnRefresh, IconType.ActionRefresh, options)
+        ApplyButtonIcon(btnValidate, IconType.StatusSuccess, options)
+        ApplyButtonIcon(btnDuplicates, IconType.ActionSearch, options)
+        ApplyButtonIcon(btnAddressAnalysis, IconType.ReportChart, options)
+        ApplyButtonIcon(btnAddTag, IconType.ActionAdd, options)
+        ApplyButtonIcon(btnEditTag, IconType.ActionEdit, options)
+        ApplyButtonIcon(btnDeleteTag, IconType.ActionDelete, options)
+        ApplyButtonIcon(btnEnableTag, IconType.ActionPlay, options)
+        ApplyButtonIcon(btnDisableTag, IconType.ActionStop, options)
+        ApplyButtonIcon(btnImportTags, IconType.ActionImport, options)
+        ApplyButtonIcon(btnExportTags, IconType.ActionExport, options)
+        ApplyButtonIcon(btnAssignPlc, IconType.PlcDevice, options)
+
+    End Sub
+
+    Private Sub ApplyButtonIcon(btn As Button, iconType As IconType, options As IconOptions)
+
+        btn.Image = IconService.Instance.GetIcon(iconType, options)
+        btn.ImageAlign = ContentAlignment.MiddleLeft
+        btn.TextImageRelation = TextImageRelation.ImageBeforeText
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' Grid styling (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub InitializeGrid()
+
+        dgvTags.EnableHeadersVisualStyles = False
+        dgvTags.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 246, 248)
+        dgvTags.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
+        dgvTags.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        dgvTags.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
+        dgvTags.ColumnHeadersHeight = 36
+        dgvTags.RowTemplate.Height = 32
+        dgvTags.DefaultCellStyle.Font = New Font("Segoe UI", 9.5F)
+        dgvTags.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 224, 255)
+        dgvTags.DefaultCellStyle.SelectionForeColor = Color.Black
+        dgvTags.DefaultCellStyle.Padding = New Padding(6, 0, 4, 0)
+        dgvTags.GridColor = Color.FromArgb(232, 232, 232)
+
+    End Sub
+
+    Private Function RowZebraColor(rowIndex As Integer) As Color
+
+        Return If(rowIndex Mod 2 = 0, Color.White, Color.FromArgb(247, 249, 252))
+
+    End Function
+
+    Private Sub dgvTags_CellMouseEnter(sender As Object, e As DataGridViewCellEventArgs) Handles dgvTags.CellMouseEnter
+
+        If e.RowIndex >= 0 Then
+            dgvTags.Rows(e.RowIndex).DefaultCellStyle.BackColor = Color.FromArgb(224, 236, 255)
+        End If
+
+    End Sub
+
+    Private Sub dgvTags_CellMouseLeave(sender As Object, e As DataGridViewCellEventArgs) Handles dgvTags.CellMouseLeave
+
+        If e.RowIndex >= 0 AndAlso e.RowIndex < dgvTags.Rows.Count Then
+            dgvTags.Rows(e.RowIndex).DefaultCellStyle.BackColor = RowZebraColor(e.RowIndex)
+        End If
+
+    End Sub
+
+    ' Colors the Status/Assigned PLC cells from the underlying Tag (never
+    ' from the already-localized display string), so this stays correct
+    ' regardless of the active UI language.
+    Private Sub ApplyRowStyle(row As DataGridViewRow, rowIndex As Integer, tag As Tag)
+
+        row.DefaultCellStyle.BackColor = RowZebraColor(rowIndex)
+
+        If tag.Enabled Then
+            row.Cells("colTagStatus").Style.ForeColor = Color.SeaGreen
+            row.Cells("colTagStatus").Style.Font = New Font(dgvTags.Font, FontStyle.Bold)
+        Else
+            row.Cells("colTagStatus").Style.ForeColor = Color.Gray
+            row.Cells("colTagStatus").Style.Font = New Font(dgvTags.Font, FontStyle.Italic)
+        End If
+
+        row.Cells("colTagAssignedPlc").Style.ForeColor = If(tag.PLCId.HasValue, Color.RoyalBlue, Color.Gray)
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' KPI bar (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub BuildKpiBar()
+
+        Dim table As New TableLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .ColumnCount = 5,
+            .RowCount = 1
+        }
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        For i As Integer = 0 To 4
+            table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
+        Next
+
+        AddKpiTile(table, 0, "TagMgrKpiTotal", "Total", Color.Black, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 1, "TagMgrKpiEnabled", "Enabled", Color.SeaGreen, Color.FromArgb(240, 250, 241))
+        AddKpiTile(table, 2, "TagMgrKpiDisabled", "Disabled", Color.Gray, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 3, "TagMgrKpiAssigned", "Assigned", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
+        AddKpiTile(table, 4, "TagMgrKpiUnassigned", "Unassigned", Color.FromArgb(230, 126, 34), Color.FromArgb(255, 246, 235))
+
+        pnlKpiBar.Controls.Add(table)
+
+    End Sub
+
+    Private Sub AddKpiTile(table As TableLayoutPanel, column As Integer, captionKey As String, captionFallback As String, valueColor As Color, tileBackColor As Color)
+
+        Dim card As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = tileBackColor,
+            .Margin = New Padding(6, 0, 6, 0)
+        }
+
+        Dim valueLbl As New Label() With {
+            .Text = "0",
+            .Dock = DockStyle.Fill,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = valueColor,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        Dim captionLbl As New Label() With {
+            .Text = captionFallback,
+            .Tag = captionKey,
+            .Dock = DockStyle.Bottom,
+            .Height = 22,
+            .Font = New Font("Segoe UI", 8.5F),
+            .ForeColor = Color.Gray,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        card.Controls.Add(valueLbl)
+        card.Controls.Add(captionLbl)
+
+        table.Controls.Add(card, column, 0)
+        _kpiValues(captionFallback) = valueLbl
+
+    End Sub
+
+    Private Sub RefreshKpiBar()
+
+        Dim allTags As IReadOnlyList(Of Tag) = _tagRepository.GetAll()
+
+        Dim total As Integer = allTags.Count
+        Dim enabledCount As Integer = 0
+        Dim assignedCount As Integer = 0
+
+        For Each tag As Tag In allTags
+
+            If tag.Enabled Then
+                enabledCount += 1
+            End If
+
+            If tag.PLCId.HasValue Then
+                assignedCount += 1
+            End If
+
+        Next
+
+        SetKpiValue("Total", total.ToString())
+        SetKpiValue("Enabled", enabledCount.ToString())
+        SetKpiValue("Disabled", (total - enabledCount).ToString())
+        SetKpiValue("Assigned", assignedCount.ToString())
+        SetKpiValue("Unassigned", (total - assignedCount).ToString())
+
+    End Sub
+
+    Private Sub SetKpiValue(key As String, text As String)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+            lbl.Text = text
+        End If
 
     End Sub
 
@@ -138,7 +340,11 @@ Public Class TagManagerControl
             ' displayed text would be unreliable.
             dgvTags.Rows(rowIndex).Tag = tag
 
+            ApplyRowStyle(dgvTags.Rows(rowIndex), rowIndex, tag)
+
         Next
+
+        RefreshKpiBar()
 
     End Sub
 
@@ -268,7 +474,24 @@ Public Class TagManagerControl
 
     End Sub
 
+    ' Tag Manager TIA Integration Task: btnImportTags itself no longer
+    ' imports anything directly - it now just shows cmsImport (an "Import"
+    ' split-button, emulated with a plain Button + ContextMenuStrip, the
+    ' same technique this app already has no other precedent for but is
+    ' the standard WinForms approach) with two choices, so CSV import and
+    ' TIA import can share one toolbar button without either hiding the
+    ' other.
     Private Sub btnImportTags_Click(sender As Object, e As EventArgs) Handles btnImportTags.Click
+
+        cmsImport.Show(btnImportTags, New Point(0, btnImportTags.Height))
+
+    End Sub
+
+    ' Unchanged from before this task - still the only place CSV
+    ' reading/parsing/validation is triggered (CsvTagImporter does all of
+    ' it), just reached from the Import dropdown's first item instead of
+    ' directly from btnImportTags.Click.
+    Private Sub tsmiImportCsv_Click(sender As Object, e As EventArgs) Handles tsmiImportCsv.Click
 
         Using dialog As New OpenFileDialog()
 
@@ -297,6 +520,104 @@ Public Class TagManagerControl
                 MessageBoxIcon.Information)
 
         End Using
+
+    End Sub
+
+    ' Tag Manager TIA Integration Task: reuses TIAProjectService/
+    ' ImportDataBlockMembers exactly as SettingsControl's own "Import from
+    ' TIA" button (btnImportFromTia_Click) already does - no Siemens API
+    ' code of any kind here, and no new import/validation/conversion logic
+    ' (that all still lives in TIAProjectService.ImportDataBlockMembers,
+    ' called the same way from both places). The only new behavior is the
+    ' orchestration this method adds around that one call:
+    '   - if _tiaProjectService already has a project open (whether opened
+    '     from here on an earlier click, or from Settings -> TIA
+    '     Integration - it is the same shared instance either way), that
+    '     project is reused as-is and OpenProject() is never called;
+    '   - otherwise the same "pick a .ap18 file" dialog SettingsControl's
+    '     btnOpenTiaProject_Click already uses is shown once, then
+    '     OpenProject() opens it - "Open Project -> Browse Data Blocks ->
+    '     Browse DB Members -> Import" collapses to this one existing
+    '     ImportDataBlockMembers() call, which already walks every Data
+    '     Block and its members and imports them in a single pass.
+    Private Sub tsmiImportTia_Click(sender As Object, e As EventArgs) Handles tsmiImportTia.Click
+
+        Try
+
+            If Not _tiaProjectService.HasOpenProject Then
+
+                Using dialog As New OpenFileDialog()
+
+                    dialog.Filter = "TIA Portal Projects (*.ap18)|*.ap18|All Files (*.*)|*.*"
+
+                    If dialog.ShowDialog(Me) <> DialogResult.OK Then
+                        Return
+                    End If
+
+                    _tiaProjectService.OpenProject(dialog.FileName)
+
+                End Using
+
+            End If
+
+            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository)
+
+            ' Group filter's item list is only ever populated once, at
+            ' construction (SetupFilterComboBoxes) - a TIA import very
+            ' likely just added Data Block names (Tag.Group) that weren't
+            ' there before, so this refreshes it the same way
+            ' SetupFilterComboBoxes originally built it. CSV import is
+            ' deliberately left untouched (out of this task's scope) and
+            ' still doesn't do this.
+            RefreshGroupFilterItems()
+
+            PopulateFromRepository()
+
+            RaiseEvent TagsChanged()
+
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportComplete) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlImportedFormat), result.ImportedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlSkippedFormat), result.SkippedCount) & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlValidationErrorsFormat), result.Errors.Count),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information)
+
+        Catch ex As Exception
+
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFailed) & vbCrLf & vbCrLf &
+                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error)
+
+        End Try
+
+    End Sub
+
+    ' Rebuilds cmbFilterGroup's item list from the repository's current
+    ' Group values, same source SetupFilterComboBoxes originally read from -
+    ' preserves the current selection if it still exists, otherwise falls
+    ' back to "All Groups" (index 0).
+    Private Sub RefreshGroupFilterItems()
+
+        Dim currentSelection As String =
+            If(cmbFilterGroup.SelectedIndex > 0, CStr(cmbFilterGroup.SelectedItem), Nothing)
+
+        cmbFilterGroup.Items.Clear()
+        cmbFilterGroup.Items.Add("All Groups")
+
+        For Each groupName As String In _tagRepository.GetDistinctGroups()
+            cmbFilterGroup.Items.Add(groupName)
+        Next
+
+        If currentSelection IsNot Nothing AndAlso cmbFilterGroup.Items.Contains(currentSelection) Then
+            cmbFilterGroup.SelectedItem = currentSelection
+        Else
+            cmbFilterGroup.SelectedIndex = 0
+        End If
 
     End Sub
 

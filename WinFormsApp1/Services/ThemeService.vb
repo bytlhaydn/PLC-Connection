@@ -361,6 +361,9 @@ Public Class ThemeService
             Case ControlRole.Body
                 SetBackColor(control, palette.PanelBackColor)
 
+            Case ControlRole.PageCanvas
+                SetBackColor(control, palette.CanvasBackColor)
+
             Case Else
                 ' Chrome (nav panels - deliberately constant across themes,
                 ' see class remarks) or Unstyled (a custom/status color) -
@@ -417,15 +420,69 @@ Public Class ThemeService
     ' buttons - Standard/System-styled buttons (every real Button in this
     ' app today) ignore FlatAppearance entirely and are correctly left
     ' untouched here, matching the no-op comment on the Button Case above.
+    '
+    ' Later sprints (Alarms/Logs/Tag Manager/Watch Table/Settings/PLC
+    ' Monitor's own colored action buttons - Save/Delete/Connect/etc, each
+    ' with an explicit BackColor and white text) exposed a real bug here:
+    ' unconditionally hovering to palette.HeaderBackColor replaces a
+    ' button's own accent color with a near-white (Light theme) or
+    ' near-black (Dark theme) chrome color the instant the mouse enters it
+    ' - exactly the "turns full white and unreadable on hover" report. A
+    ' button with its own explicit accent color must keep that identity on
+    ' hover/press (a darkened/lightened variant of ITS OWN color); only a
+    ' button relying on ambient/theme-neutral coloring (no custom
+    ' BackColor - this app's original, pre-color-polish buttons) still
+    ' gets the generic palette-driven hover this always used.
     Private Sub ApplyButtonHoverPressedTheme(button As ButtonBase, palette As ThemePalette)
 
         If button.FlatStyle <> FlatStyle.Flat AndAlso button.FlatStyle <> FlatStyle.Popup Then Return
 
-        button.FlatAppearance.MouseOverBackColor = palette.HeaderBackColor
-        button.FlatAppearance.MouseDownBackColor = palette.AccentColor
-        button.FlatAppearance.BorderColor = palette.BorderColor
+        If IsCustomAccentColor(button.BackColor, palette) Then
+
+            button.FlatAppearance.MouseOverBackColor = AdjustBrightness(button.BackColor, 0.85F)
+            button.FlatAppearance.MouseDownBackColor = AdjustBrightness(button.BackColor, 0.7F)
+            button.FlatAppearance.BorderColor = AdjustBrightness(button.BackColor, 0.7F)
+
+        Else
+
+            button.FlatAppearance.MouseOverBackColor = palette.HeaderBackColor
+            button.FlatAppearance.MouseDownBackColor = palette.AccentColor
+            button.FlatAppearance.BorderColor = palette.BorderColor
+
+        End If
 
     End Sub
+
+    ' A button opts into "keep my own color on hover" simply by having a
+    ' BackColor that isn't one of the ambient/neutral colors a theme-
+    ' following button would have (the palette's own body/header/window
+    ' shades, or the WinForms default control face) - the same "infer role
+    ' from the specific color already there" approach ClassifyContainerRole/
+    ' ClassifyTextRole use elsewhere in this class.
+    Private Shared Function IsCustomAccentColor(color As Color, palette As ThemePalette) As Boolean
+
+        Return color.ToArgb() <> palette.PanelBackColor.ToArgb() AndAlso
+               color.ToArgb() <> palette.HeaderBackColor.ToArgb() AndAlso
+               color.ToArgb() <> palette.WindowBackColor.ToArgb() AndAlso
+               color.ToArgb() <> SystemColors.Control.ToArgb() AndAlso
+               color.ToArgb() <> Color.Transparent.ToArgb()
+
+    End Function
+
+    ' factor < 1 darkens, factor > 1 lightens - multiplies each RGB
+    ' channel and clamps, the simplest possible "shade of this exact
+    ' color" transform, so a hover/pressed state always visibly relates
+    ' back to the button's own accent color instead of being an unrelated
+    ' theme color.
+    Private Shared Function AdjustBrightness(color As Color, factor As Single) As Color
+
+        Return Color.FromArgb(
+            color.A,
+            Math.Max(0, Math.Min(255, CInt(color.R * factor))),
+            Math.Max(0, Math.Min(255, CInt(color.G * factor))),
+            Math.Max(0, Math.Min(255, CInt(color.B * factor))))
+
+    End Function
 
     ' Sprint 32.1: TabControl headers are natively drawn by Windows and
     ' ignore BackColor/ForeColor entirely - OwnerDrawFixed plus a DrawItem
@@ -578,6 +635,7 @@ Public Class ThemeService
         If originalBackColor = Color.WhiteSmoke Then Return ControlRole.Header
         If originalBackColor = Color.White Then Return ControlRole.Body
         If originalBackColor = Color.DimGray OrElse originalBackColor = SystemColors.ControlDarkDark Then Return ControlRole.Chrome
+        If originalBackColor = Color.FromArgb(214, 230, 250) Then Return ControlRole.PageCanvas
 
         Return ControlRole.Unstyled
 
@@ -616,6 +674,7 @@ Public Class ThemeService
         Caption
         Muted
         Value
+        PageCanvas
         Unstyled
     End Enum
 
@@ -656,7 +715,8 @@ Public Class ThemeService
         .GridHeaderForeColor = Color.DimGray,
         .GridAltRowColor = Color.FromArgb(245, 245, 245),
         .BorderColor = Color.FromArgb(200, 200, 200),
-        .AccentColor = SystemColors.Highlight
+        .AccentColor = SystemColors.Highlight,
+        .CanvasBackColor = Color.FromArgb(214, 230, 250)
     }
 
     Private Shared ReadOnly DarkPalette As New ThemePalette With {
@@ -675,7 +735,8 @@ Public Class ThemeService
         .GridHeaderForeColor = Color.FromArgb(230, 230, 230),
         .GridAltRowColor = Color.FromArgb(42, 42, 43),
         .BorderColor = Color.FromArgb(63, 63, 70),
-        .AccentColor = Color.SteelBlue
+        .AccentColor = Color.SteelBlue,
+        .CanvasBackColor = Color.FromArgb(45, 45, 48)
     }
 
 End Class
@@ -708,6 +769,14 @@ Public Class ThemePalette
     Public Property BorderColor As Color
 
     Public Property AccentColor As Color
+
+    ' Professional/color polish pass: the light-blue backdrop every
+    ' redesigned nav page's content canvas now uses (behind its White
+    ' header/cards), replacing the flat WhiteSmoke every page used before.
+    ' Kept as its own role/property rather than folding it into HeaderColor
+    ' - WhiteSmoke is still used by several un-redesigned dialog Forms, and
+    ' those must keep rendering exactly as before.
+    Public Property CanvasBackColor As Color
 
 End Class
 

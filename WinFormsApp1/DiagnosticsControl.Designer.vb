@@ -37,7 +37,7 @@ Partial Class DiagnosticsControl
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.WhiteSmoke
+        pnlHeader.BackColor = Color.FromArgb(214, 230, 250)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Dock = DockStyle.Top
@@ -71,7 +71,7 @@ Partial Class DiagnosticsControl
         ' pnlContent
         '
         pnlContent.AutoScroll = True
-        pnlContent.BackColor = Color.WhiteSmoke
+        pnlContent.BackColor = Color.FromArgb(214, 230, 250)
         pnlContent.Dock = DockStyle.Fill
         pnlContent.Location = New Point(0, 70)
         pnlContent.Name = "pnlContent"
@@ -99,7 +99,7 @@ Partial Class DiagnosticsControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
+        BackColor = Color.FromArgb(214, 230, 250)
         Controls.Add(pnlContent)
         Controls.Add(pnlHeader)
         Name = "DiagnosticsControl"

@@ -677,7 +677,7 @@ Partial Class SettingsControl
         ' Me directly to this category page, so it can sit alongside the
         ' newer Controls/Settings/*.vb categories below in the same nav.
         pnlConnectionCategory.AutoScroll = True
-        pnlConnectionCategory.BackColor = Color.WhiteSmoke
+        pnlConnectionCategory.BackColor = Color.FromArgb(214, 230, 250)
         pnlConnectionCategory.Controls.Add(grpConnection)
         pnlConnectionCategory.Controls.Add(grpCommunication)
         pnlConnectionCategory.Controls.Add(grpApplication)
@@ -700,7 +700,7 @@ Partial Class SettingsControl
         ' top of their own category page instead of far down the old single
         ' long PLC Connection page).
         pnlTiaCategory.AutoScroll = True
-        pnlTiaCategory.BackColor = Color.WhiteSmoke
+        pnlTiaCategory.BackColor = Color.FromArgb(214, 230, 250)
         pnlTiaCategory.Controls.Add(btnTestTiaConnection)
         pnlTiaCategory.Controls.Add(btnOpenTiaProject)
         pnlTiaCategory.Controls.Add(btnCloseTiaProject)
@@ -777,7 +777,7 @@ Partial Class SettingsControl
         '
         ' pnlCategoryContent
         '
-        pnlCategoryContent.BackColor = Color.WhiteSmoke
+        pnlCategoryContent.BackColor = Color.FromArgb(214, 230, 250)
         pnlCategoryContent.Controls.Add(pnlCategoryPageHost)
         pnlCategoryContent.Controls.Add(pnlCategoryFooter)
         pnlCategoryContent.Controls.Add(lblCategoryTitle)
@@ -792,7 +792,7 @@ Partial Class SettingsControl
         lblCategoryTitle.BackColor = Color.White
         lblCategoryTitle.Dock = DockStyle.Top
         lblCategoryTitle.Font = New Font("Segoe UI", 13.0F, FontStyle.Bold)
-        lblCategoryTitle.ForeColor = Color.FromArgb(40, 40, 40)
+        lblCategoryTitle.ForeColor = Color.Black
         lblCategoryTitle.Height = 50
         lblCategoryTitle.Padding = New Padding(20, 14, 0, 0)
         lblCategoryTitle.Name = "lblCategoryTitle"
@@ -846,7 +846,7 @@ Partial Class SettingsControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
+        BackColor = Color.FromArgb(214, 230, 250)
         Controls.Add(pnlBody)
         Controls.Add(pnlHeader)
         Name = "SettingsControl"

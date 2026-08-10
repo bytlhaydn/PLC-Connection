@@ -17,6 +17,9 @@ Partial Class AlarmHistoryControl
     'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
+    ' pnlKpiBar's tiles are built in code (see AlarmHistoryControl.vb's
+    ' BuildKpiBar) - the same data-driven approach already used for every
+    ' other redesigned page's KPI row this session.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         pnlHeader = New Panel()
@@ -26,6 +29,7 @@ Partial Class AlarmHistoryControl
         btnDetails = New Button()
         btnExportCsv = New Button()
         btnExportPdf = New Button()
+        pnlKpiBar = New Panel()
         pnlFilterToolbar = New Panel()
         lblSeverity = New Label()
         cboSeverity = New ComboBox()
@@ -46,6 +50,8 @@ Partial Class AlarmHistoryControl
         cboSearchField = New ComboBox()
         chkCaseSensitive = New CheckBox()
         btnClearSearch = New Button()
+        pnlContentWrapper = New Panel()
+        pnlGridCard = New Panel()
         dgvHistory = New DataGridView()
         colRaisedTime = New DataGridViewTextBoxColumn()
         colClearedTime = New DataGridViewTextBoxColumn()
@@ -61,12 +67,14 @@ Partial Class AlarmHistoryControl
         pnlHeader.SuspendLayout()
         pnlFilterToolbar.SuspendLayout()
         pnlSearchToolbar.SuspendLayout()
+        pnlContentWrapper.SuspendLayout()
+        pnlGridCard.SuspendLayout()
         CType(dgvHistory, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.WhiteSmoke
+        pnlHeader.BackColor = Color.White
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Controls.Add(btnClearHistory)
@@ -105,51 +113,82 @@ Partial Class AlarmHistoryControl
         '
         ' btnClearHistory
         '
+        btnClearHistory.BackColor = Color.Firebrick
+        btnClearHistory.Cursor = Cursors.Hand
+        btnClearHistory.FlatStyle = FlatStyle.Flat
         btnClearHistory.Font = New Font("Segoe UI", 9.0F)
+        btnClearHistory.ForeColor = Color.White
         btnClearHistory.Location = New Point(1471, 18)
         btnClearHistory.Name = "btnClearHistory"
         btnClearHistory.Size = New Size(120, 34)
         btnClearHistory.TabIndex = 2
         btnClearHistory.Tag = "AlmHistClearHistory"
-        btnClearHistory.Text = "Clear History"
-        btnClearHistory.UseVisualStyleBackColor = True
+        btnClearHistory.Text = "  Clear History"
+        btnClearHistory.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnClearHistory.UseVisualStyleBackColor = False
         '
         ' btnDetails
         '
+        btnDetails.BackColor = Color.RoyalBlue
+        btnDetails.Cursor = Cursors.Hand
+        btnDetails.FlatStyle = FlatStyle.Flat
         btnDetails.Font = New Font("Segoe UI", 9.0F)
+        btnDetails.ForeColor = Color.White
         btnDetails.Location = New Point(1341, 18)
         btnDetails.Name = "btnDetails"
         btnDetails.Size = New Size(120, 34)
         btnDetails.TabIndex = 3
         btnDetails.Tag = "AlmHistDetails"
-        btnDetails.Text = "Alarm Details"
-        btnDetails.UseVisualStyleBackColor = True
+        btnDetails.Text = "  Alarm Details"
+        btnDetails.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnDetails.UseVisualStyleBackColor = False
         '
         ' btnExportCsv
         '
+        btnExportCsv.BackColor = Color.Teal
+        btnExportCsv.Cursor = Cursors.Hand
+        btnExportCsv.FlatStyle = FlatStyle.Flat
         btnExportCsv.Font = New Font("Segoe UI", 9.0F)
+        btnExportCsv.ForeColor = Color.White
         btnExportCsv.Location = New Point(1091, 18)
         btnExportCsv.Name = "btnExportCsv"
         btnExportCsv.Size = New Size(110, 34)
         btnExportCsv.TabIndex = 4
         btnExportCsv.Tag = "AlmHistExportCsv"
-        btnExportCsv.Text = "Export CSV"
-        btnExportCsv.UseVisualStyleBackColor = True
+        btnExportCsv.Text = "  Export CSV"
+        btnExportCsv.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnExportCsv.UseVisualStyleBackColor = False
         '
         ' btnExportPdf
         '
+        btnExportPdf.BackColor = Color.Teal
+        btnExportPdf.Cursor = Cursors.Hand
+        btnExportPdf.FlatStyle = FlatStyle.Flat
         btnExportPdf.Font = New Font("Segoe UI", 9.0F)
+        btnExportPdf.ForeColor = Color.White
         btnExportPdf.Location = New Point(1211, 18)
         btnExportPdf.Name = "btnExportPdf"
         btnExportPdf.Size = New Size(110, 34)
         btnExportPdf.TabIndex = 5
         btnExportPdf.Tag = "AlmHistExportPdf"
-        btnExportPdf.Text = "Export PDF"
-        btnExportPdf.UseVisualStyleBackColor = True
+        btnExportPdf.Text = "  Export PDF"
+        btnExportPdf.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnExportPdf.UseVisualStyleBackColor = False
+        '
+        ' pnlKpiBar
+        '
+        pnlKpiBar.BackColor = Color.White
+        pnlKpiBar.Dock = DockStyle.Top
+        pnlKpiBar.Location = New Point(0, 70)
+        pnlKpiBar.Margin = New Padding(0)
+        pnlKpiBar.Padding = New Padding(20, 8, 20, 12)
+        pnlKpiBar.Name = "pnlKpiBar"
+        pnlKpiBar.Size = New Size(1611, 92)
+        pnlKpiBar.TabIndex = 1
         '
         ' pnlFilterToolbar
         '
-        pnlFilterToolbar.BackColor = Color.WhiteSmoke
+        pnlFilterToolbar.BackColor = Color.White
         pnlFilterToolbar.Controls.Add(lblSeverity)
         pnlFilterToolbar.Controls.Add(cboSeverity)
         pnlFilterToolbar.Controls.Add(lblState)
@@ -163,10 +202,11 @@ Partial Class AlarmHistoryControl
         pnlFilterToolbar.Controls.Add(btnApplyFilter)
         pnlFilterToolbar.Controls.Add(btnClearFilter)
         pnlFilterToolbar.Dock = DockStyle.Top
-        pnlFilterToolbar.Location = New Point(0, 70)
+        pnlFilterToolbar.Location = New Point(0, 162)
         pnlFilterToolbar.Name = "pnlFilterToolbar"
+        pnlFilterToolbar.Padding = New Padding(0, 0, 0, 1)
         pnlFilterToolbar.Size = New Size(1611, 54)
-        pnlFilterToolbar.TabIndex = 3
+        pnlFilterToolbar.TabIndex = 2
         '
         ' lblSeverity
         '
@@ -274,29 +314,37 @@ Partial Class AlarmHistoryControl
         '
         ' btnApplyFilter
         '
+        btnApplyFilter.BackColor = Color.RoyalBlue
+        btnApplyFilter.Cursor = Cursors.Hand
+        btnApplyFilter.FlatStyle = FlatStyle.Flat
         btnApplyFilter.Font = New Font("Segoe UI", 9.0F)
+        btnApplyFilter.ForeColor = Color.White
         btnApplyFilter.Location = New Point(1180, 12)
         btnApplyFilter.Name = "btnApplyFilter"
         btnApplyFilter.Size = New Size(110, 30)
         btnApplyFilter.TabIndex = 10
         btnApplyFilter.Tag = "AlmHistApplyFilter"
         btnApplyFilter.Text = "Apply Filter"
-        btnApplyFilter.UseVisualStyleBackColor = True
+        btnApplyFilter.UseVisualStyleBackColor = False
         '
         ' btnClearFilter
         '
+        btnClearFilter.BackColor = Color.Gray
+        btnClearFilter.Cursor = Cursors.Hand
+        btnClearFilter.FlatStyle = FlatStyle.Flat
         btnClearFilter.Font = New Font("Segoe UI", 9.0F)
+        btnClearFilter.ForeColor = Color.White
         btnClearFilter.Location = New Point(1300, 12)
         btnClearFilter.Name = "btnClearFilter"
         btnClearFilter.Size = New Size(110, 30)
         btnClearFilter.TabIndex = 11
         btnClearFilter.Tag = "AlmHistClearFilter"
         btnClearFilter.Text = "Clear Filter"
-        btnClearFilter.UseVisualStyleBackColor = True
+        btnClearFilter.UseVisualStyleBackColor = False
         '
         ' pnlSearchToolbar
         '
-        pnlSearchToolbar.BackColor = Color.WhiteSmoke
+        pnlSearchToolbar.BackColor = Color.White
         pnlSearchToolbar.Controls.Add(lblSearch)
         pnlSearchToolbar.Controls.Add(txtSearch)
         pnlSearchToolbar.Controls.Add(lblSearchField)
@@ -304,10 +352,11 @@ Partial Class AlarmHistoryControl
         pnlSearchToolbar.Controls.Add(chkCaseSensitive)
         pnlSearchToolbar.Controls.Add(btnClearSearch)
         pnlSearchToolbar.Dock = DockStyle.Top
-        pnlSearchToolbar.Location = New Point(0, 124)
+        pnlSearchToolbar.Location = New Point(0, 216)
         pnlSearchToolbar.Name = "pnlSearchToolbar"
+        pnlSearchToolbar.Padding = New Padding(0, 0, 0, 1)
         pnlSearchToolbar.Size = New Size(1611, 54)
-        pnlSearchToolbar.TabIndex = 4
+        pnlSearchToolbar.TabIndex = 3
         '
         ' lblSearch
         '
@@ -365,32 +414,62 @@ Partial Class AlarmHistoryControl
         '
         ' btnClearSearch
         '
+        btnClearSearch.BackColor = Color.Gray
+        btnClearSearch.Cursor = Cursors.Hand
+        btnClearSearch.FlatStyle = FlatStyle.Flat
         btnClearSearch.Font = New Font("Segoe UI", 9.0F)
+        btnClearSearch.ForeColor = Color.White
         btnClearSearch.Location = New Point(700, 12)
         btnClearSearch.Name = "btnClearSearch"
         btnClearSearch.Size = New Size(110, 30)
         btnClearSearch.TabIndex = 5
         btnClearSearch.Tag = "AlmHistClearSearch"
         btnClearSearch.Text = "Clear Search"
-        btnClearSearch.UseVisualStyleBackColor = True
+        btnClearSearch.UseVisualStyleBackColor = False
+        '
+        ' pnlContentWrapper
+        '
+        pnlContentWrapper.BackColor = Color.FromArgb(214, 230, 250)
+        pnlContentWrapper.Controls.Add(pnlGridCard)
+        pnlContentWrapper.Dock = DockStyle.Fill
+        pnlContentWrapper.Location = New Point(0, 270)
+        pnlContentWrapper.Name = "pnlContentWrapper"
+        pnlContentWrapper.Padding = New Padding(20, 16, 20, 16)
+        pnlContentWrapper.Size = New Size(1611, 600)
+        pnlContentWrapper.TabIndex = 4
+        '
+        ' pnlGridCard
+        '
+        pnlGridCard.BackColor = Color.White
+        pnlGridCard.BorderStyle = BorderStyle.FixedSingle
+        pnlGridCard.Controls.Add(dgvHistory)
+        pnlGridCard.Dock = DockStyle.Fill
+        pnlGridCard.Location = New Point(20, 16)
+        pnlGridCard.Name = "pnlGridCard"
+        pnlGridCard.Padding = New Padding(1)
+        pnlGridCard.Size = New Size(1571, 568)
+        pnlGridCard.TabIndex = 0
         '
         ' dgvHistory
         '
         dgvHistory.AllowUserToAddRows = False
         dgvHistory.AllowUserToDeleteRows = False
+        dgvHistory.AllowUserToResizeRows = False
         dgvHistory.AutoGenerateColumns = False
         dgvHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-        dgvHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvHistory.BackgroundColor = Color.White
+        dgvHistory.BorderStyle = BorderStyle.None
+        dgvHistory.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
         dgvHistory.Columns.AddRange(New DataGridViewColumn() {colRaisedTime, colClearedTime, colDuration, colSeverity, colTag, colAlarm, colMessage, colState, colAcknowledged, colAcknowledgedBy, colAcknowledgedTime})
         dgvHistory.Dock = DockStyle.Fill
-        dgvHistory.Location = New Point(0, 178)
+        dgvHistory.Location = New Point(1, 1)
         dgvHistory.MultiSelect = False
         dgvHistory.Name = "dgvHistory"
         dgvHistory.ReadOnly = True
         dgvHistory.RowHeadersWidth = 30
         dgvHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        dgvHistory.Size = New Size(1611, 692)
-        dgvHistory.TabIndex = 1
+        dgvHistory.Size = New Size(1569, 566)
+        dgvHistory.TabIndex = 0
         '
         ' colRaisedTime
         '
@@ -473,10 +552,11 @@ Partial Class AlarmHistoryControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
-        Controls.Add(dgvHistory)
+        BackColor = Color.FromArgb(214, 230, 250)
+        Controls.Add(pnlContentWrapper)
         Controls.Add(pnlSearchToolbar)
         Controls.Add(pnlFilterToolbar)
+        Controls.Add(pnlKpiBar)
         Controls.Add(pnlHeader)
         Name = "AlarmHistoryControl"
         Size = New Size(1611, 870)
@@ -486,6 +566,8 @@ Partial Class AlarmHistoryControl
         pnlFilterToolbar.PerformLayout()
         pnlSearchToolbar.ResumeLayout(False)
         pnlSearchToolbar.PerformLayout()
+        pnlContentWrapper.ResumeLayout(False)
+        pnlGridCard.ResumeLayout(False)
         CType(dgvHistory, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
@@ -497,6 +579,7 @@ Partial Class AlarmHistoryControl
     Friend WithEvents btnDetails As Button
     Friend WithEvents btnExportCsv As Button
     Friend WithEvents btnExportPdf As Button
+    Friend WithEvents pnlKpiBar As Panel
     Friend WithEvents pnlFilterToolbar As Panel
     Friend WithEvents lblSeverity As Label
     Friend WithEvents cboSeverity As ComboBox
@@ -517,6 +600,8 @@ Partial Class AlarmHistoryControl
     Friend WithEvents cboSearchField As ComboBox
     Friend WithEvents chkCaseSensitive As CheckBox
     Friend WithEvents btnClearSearch As Button
+    Friend WithEvents pnlContentWrapper As Panel
+    Friend WithEvents pnlGridCard As Panel
     Friend WithEvents dgvHistory As DataGridView
     Friend WithEvents colRaisedTime As DataGridViewTextBoxColumn
     Friend WithEvents colClearedTime As DataGridViewTextBoxColumn

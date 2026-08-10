@@ -17,11 +17,24 @@ Partial Class TagManagerControl
     'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
+    ' pnlKpiBar's tiles are built in code (see TagManagerControl.vb's
+    ' BuildKpiBar) - the same data-driven approach already used for
+    ' Alarms/Logs/Dashboard/Diagnostics's own KPI rows this session.
+    '
+    ' Tag Manager TIA Integration Task: cmsImport is deliberately
+    ' constructed as New ContextMenuStrip() rather than New
+    ' ContextMenuStrip(components) - components (above) is declared but
+    ' never actually instantiated anywhere in this partial class, and
+    ' passing that Nothing reference into ContextMenuStrip's IContainer
+    ' constructor overload crashed Form1's entire construction (verified
+    ' empirically). A plain parameterless New() is exactly what every
+    ' other hand-added control in this file already uses.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         pnlHeader = New Panel()
         lblPageTitle = New Label()
         lblPageDescription = New Label()
+        pnlKpiBar = New Panel()
         pnlToolbar = New Panel()
         lblSearchIcon = New Label()
         txtSearch = New TextBox()
@@ -36,6 +49,8 @@ Partial Class TagManagerControl
         cmbFilterDataType = New ComboBox()
         lblFilterStatus = New Label()
         cmbFilterStatus = New ComboBox()
+        pnlContentWrapper = New Panel()
+        pnlGridCard = New Panel()
         dgvTags = New DataGridView()
         colTagName = New DataGridViewTextBoxColumn()
         colTagAddress = New DataGridViewTextBoxColumn()
@@ -53,16 +68,22 @@ Partial Class TagManagerControl
         btnImportTags = New Button()
         btnExportTags = New Button()
         btnAssignPlc = New Button()
+        cmsImport = New ContextMenuStrip()
+        tsmiImportCsv = New ToolStripMenuItem()
+        tsmiImportTia = New ToolStripMenuItem()
+        cmsImport.SuspendLayout()
         pnlHeader.SuspendLayout()
         pnlToolbar.SuspendLayout()
         pnlFilters.SuspendLayout()
+        pnlContentWrapper.SuspendLayout()
+        pnlGridCard.SuspendLayout()
         CType(dgvTags, ComponentModel.ISupportInitialize).BeginInit()
         pnlButtons.SuspendLayout()
         SuspendLayout()
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.WhiteSmoke
+        pnlHeader.BackColor = Color.White
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Dock = DockStyle.Top
@@ -95,9 +116,20 @@ Partial Class TagManagerControl
         lblPageDescription.Tag = "TagMgrPageDesc"
         lblPageDescription.Text = "Manage PLC Tags used by the application."
         '
+        ' pnlKpiBar
+        '
+        pnlKpiBar.BackColor = Color.White
+        pnlKpiBar.Dock = DockStyle.Top
+        pnlKpiBar.Location = New Point(0, 70)
+        pnlKpiBar.Margin = New Padding(0)
+        pnlKpiBar.Name = "pnlKpiBar"
+        pnlKpiBar.Padding = New Padding(20, 8, 20, 12)
+        pnlKpiBar.Size = New Size(1611, 92)
+        pnlKpiBar.TabIndex = 1
+        '
         ' pnlToolbar
         '
-        pnlToolbar.BackColor = Color.WhiteSmoke
+        pnlToolbar.BackColor = Color.White
         pnlToolbar.Controls.Add(lblSearchIcon)
         pnlToolbar.Controls.Add(txtSearch)
         pnlToolbar.Controls.Add(btnRefresh)
@@ -105,16 +137,18 @@ Partial Class TagManagerControl
         pnlToolbar.Controls.Add(btnDuplicates)
         pnlToolbar.Controls.Add(btnAddressAnalysis)
         pnlToolbar.Dock = DockStyle.Top
-        pnlToolbar.Location = New Point(0, 70)
+        pnlToolbar.Location = New Point(0, 162)
         pnlToolbar.Name = "pnlToolbar"
-        pnlToolbar.Size = New Size(1611, 50)
-        pnlToolbar.TabIndex = 1
+        pnlToolbar.Padding = New Padding(0, 0, 0, 1)
+        pnlToolbar.Size = New Size(1611, 56)
+        pnlToolbar.TabIndex = 2
         '
         ' lblSearchIcon
         '
         lblSearchIcon.AutoSize = True
         lblSearchIcon.Font = New Font("Segoe UI", 11.0F)
-        lblSearchIcon.Location = New Point(20, 13)
+        lblSearchIcon.ForeColor = Color.Gray
+        lblSearchIcon.Location = New Point(20, 15)
         lblSearchIcon.Name = "lblSearchIcon"
         lblSearchIcon.Size = New Size(22, 25)
         lblSearchIcon.TabIndex = 0
@@ -122,59 +156,79 @@ Partial Class TagManagerControl
         '
         ' txtSearch
         '
-        txtSearch.Font = New Font("Segoe UI", 9.0F)
-        txtSearch.Location = New Point(48, 13)
+        txtSearch.Font = New Font("Segoe UI", 9.5F)
+        txtSearch.Location = New Point(48, 14)
         txtSearch.Name = "txtSearch"
-        txtSearch.Size = New Size(300, 23)
+        txtSearch.Size = New Size(300, 25)
         txtSearch.TabIndex = 1
         '
         ' btnRefresh
         '
+        btnRefresh.BackColor = Color.RoyalBlue
+        btnRefresh.Cursor = Cursors.Hand
+        btnRefresh.FlatStyle = FlatStyle.Flat
         btnRefresh.Font = New Font("Segoe UI", 9.0F)
-        btnRefresh.Location = New Point(364, 11)
+        btnRefresh.ForeColor = Color.White
+        btnRefresh.Location = New Point(364, 12)
         btnRefresh.Name = "btnRefresh"
-        btnRefresh.Size = New Size(100, 28)
+        btnRefresh.Size = New Size(100, 30)
         btnRefresh.TabIndex = 2
         btnRefresh.Tag = "TagMgrBtnRefresh"
-        btnRefresh.Text = "Refresh"
-        btnRefresh.UseVisualStyleBackColor = True
+        btnRefresh.Text = "  Refresh"
+        btnRefresh.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnRefresh.UseVisualStyleBackColor = False
         '
         ' btnValidate
         '
+        btnValidate.BackColor = Color.SeaGreen
+        btnValidate.Cursor = Cursors.Hand
+        btnValidate.FlatStyle = FlatStyle.Flat
         btnValidate.Font = New Font("Segoe UI", 9.0F)
-        btnValidate.Location = New Point(474, 11)
+        btnValidate.ForeColor = Color.White
+        btnValidate.Location = New Point(474, 12)
         btnValidate.Name = "btnValidate"
-        btnValidate.Size = New Size(100, 28)
+        btnValidate.Size = New Size(100, 30)
         btnValidate.TabIndex = 3
         btnValidate.Tag = "TagMgrBtnValidate"
-        btnValidate.Text = "Validate"
-        btnValidate.UseVisualStyleBackColor = True
+        btnValidate.Text = "  Validate"
+        btnValidate.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnValidate.UseVisualStyleBackColor = False
         '
         ' btnDuplicates
         '
+        btnDuplicates.BackColor = Color.FromArgb(230, 126, 34)
+        btnDuplicates.Cursor = Cursors.Hand
+        btnDuplicates.FlatStyle = FlatStyle.Flat
         btnDuplicates.Font = New Font("Segoe UI", 9.0F)
-        btnDuplicates.Location = New Point(584, 11)
+        btnDuplicates.ForeColor = Color.White
+        btnDuplicates.Location = New Point(584, 12)
         btnDuplicates.Name = "btnDuplicates"
-        btnDuplicates.Size = New Size(100, 28)
+        btnDuplicates.Size = New Size(110, 30)
         btnDuplicates.TabIndex = 4
         btnDuplicates.Tag = "TagMgrBtnDuplicates"
-        btnDuplicates.Text = "Duplicates"
-        btnDuplicates.UseVisualStyleBackColor = True
+        btnDuplicates.Text = "  Duplicates"
+        btnDuplicates.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnDuplicates.UseVisualStyleBackColor = False
         '
         ' btnAddressAnalysis
         '
+        btnAddressAnalysis.BackColor = Color.SlateBlue
+        btnAddressAnalysis.Cursor = Cursors.Hand
+        btnAddressAnalysis.FlatStyle = FlatStyle.Flat
         btnAddressAnalysis.Font = New Font("Segoe UI", 9.0F)
-        btnAddressAnalysis.Location = New Point(694, 11)
+        btnAddressAnalysis.ForeColor = Color.White
+        btnAddressAnalysis.Location = New Point(704, 12)
         btnAddressAnalysis.Name = "btnAddressAnalysis"
-        btnAddressAnalysis.Size = New Size(140, 28)
+        btnAddressAnalysis.Size = New Size(150, 30)
         btnAddressAnalysis.TabIndex = 5
         btnAddressAnalysis.Tag = "TagMgrBtnAddrAnalysis"
-        btnAddressAnalysis.Text = "Address Analysis"
-        btnAddressAnalysis.UseVisualStyleBackColor = True
+        btnAddressAnalysis.Text = "  Address Analysis"
+        btnAddressAnalysis.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnAddressAnalysis.UseVisualStyleBackColor = False
         '
         ' pnlFilters
         '
-        pnlFilters.BackColor = Color.WhiteSmoke
+        pnlFilters.BackColor = Color.White
         pnlFilters.Controls.Add(lblFilterGroup)
         pnlFilters.Controls.Add(cmbFilterGroup)
         pnlFilters.Controls.Add(lblFilterDataType)
@@ -182,16 +236,18 @@ Partial Class TagManagerControl
         pnlFilters.Controls.Add(lblFilterStatus)
         pnlFilters.Controls.Add(cmbFilterStatus)
         pnlFilters.Dock = DockStyle.Top
-        pnlFilters.Location = New Point(0, 120)
+        pnlFilters.Location = New Point(0, 218)
         pnlFilters.Name = "pnlFilters"
-        pnlFilters.Size = New Size(1611, 45)
-        pnlFilters.TabIndex = 2
+        pnlFilters.Padding = New Padding(0, 0, 0, 1)
+        pnlFilters.Size = New Size(1611, 46)
+        pnlFilters.TabIndex = 3
         '
         ' lblFilterGroup
         '
         lblFilterGroup.AutoSize = True
         lblFilterGroup.Font = New Font("Segoe UI", 9.0F)
-        lblFilterGroup.Location = New Point(20, 14)
+        lblFilterGroup.ForeColor = Color.Gray
+        lblFilterGroup.Location = New Point(20, 15)
         lblFilterGroup.Name = "lblFilterGroup"
         lblFilterGroup.Size = New Size(45, 15)
         lblFilterGroup.TabIndex = 0
@@ -203,7 +259,7 @@ Partial Class TagManagerControl
         cmbFilterGroup.DropDownStyle = ComboBoxStyle.DropDownList
         cmbFilterGroup.Font = New Font("Segoe UI", 9.0F)
         cmbFilterGroup.FormattingEnabled = True
-        cmbFilterGroup.Location = New Point(70, 11)
+        cmbFilterGroup.Location = New Point(70, 12)
         cmbFilterGroup.Name = "cmbFilterGroup"
         cmbFilterGroup.Size = New Size(160, 23)
         cmbFilterGroup.TabIndex = 1
@@ -212,7 +268,8 @@ Partial Class TagManagerControl
         '
         lblFilterDataType.AutoSize = True
         lblFilterDataType.Font = New Font("Segoe UI", 9.0F)
-        lblFilterDataType.Location = New Point(260, 14)
+        lblFilterDataType.ForeColor = Color.Gray
+        lblFilterDataType.Location = New Point(260, 15)
         lblFilterDataType.Name = "lblFilterDataType"
         lblFilterDataType.Size = New Size(66, 15)
         lblFilterDataType.TabIndex = 2
@@ -224,7 +281,7 @@ Partial Class TagManagerControl
         cmbFilterDataType.DropDownStyle = ComboBoxStyle.DropDownList
         cmbFilterDataType.Font = New Font("Segoe UI", 9.0F)
         cmbFilterDataType.FormattingEnabled = True
-        cmbFilterDataType.Location = New Point(330, 11)
+        cmbFilterDataType.Location = New Point(330, 12)
         cmbFilterDataType.Name = "cmbFilterDataType"
         cmbFilterDataType.Size = New Size(160, 23)
         cmbFilterDataType.TabIndex = 3
@@ -233,7 +290,8 @@ Partial Class TagManagerControl
         '
         lblFilterStatus.AutoSize = True
         lblFilterStatus.Font = New Font("Segoe UI", 9.0F)
-        lblFilterStatus.Location = New Point(520, 14)
+        lblFilterStatus.ForeColor = Color.Gray
+        lblFilterStatus.Location = New Point(520, 15)
         lblFilterStatus.Name = "lblFilterStatus"
         lblFilterStatus.Size = New Size(47, 15)
         lblFilterStatus.TabIndex = 4
@@ -245,28 +303,53 @@ Partial Class TagManagerControl
         cmbFilterStatus.DropDownStyle = ComboBoxStyle.DropDownList
         cmbFilterStatus.Font = New Font("Segoe UI", 9.0F)
         cmbFilterStatus.FormattingEnabled = True
-        cmbFilterStatus.Location = New Point(575, 11)
+        cmbFilterStatus.Location = New Point(575, 12)
         cmbFilterStatus.Name = "cmbFilterStatus"
         cmbFilterStatus.Size = New Size(160, 23)
         cmbFilterStatus.TabIndex = 5
+        '
+        ' pnlContentWrapper
+        '
+        pnlContentWrapper.BackColor = Color.FromArgb(214, 230, 250)
+        pnlContentWrapper.Controls.Add(pnlGridCard)
+        pnlContentWrapper.Dock = DockStyle.Fill
+        pnlContentWrapper.Location = New Point(0, 264)
+        pnlContentWrapper.Name = "pnlContentWrapper"
+        pnlContentWrapper.Padding = New Padding(20, 16, 20, 16)
+        pnlContentWrapper.Size = New Size(1611, 576)
+        pnlContentWrapper.TabIndex = 4
+        '
+        ' pnlGridCard
+        '
+        pnlGridCard.BackColor = Color.White
+        pnlGridCard.BorderStyle = BorderStyle.FixedSingle
+        pnlGridCard.Controls.Add(dgvTags)
+        pnlGridCard.Dock = DockStyle.Fill
+        pnlGridCard.Location = New Point(20, 16)
+        pnlGridCard.Name = "pnlGridCard"
+        pnlGridCard.Padding = New Padding(1)
+        pnlGridCard.Size = New Size(1571, 544)
+        pnlGridCard.TabIndex = 0
         '
         ' dgvTags
         '
         dgvTags.AllowUserToAddRows = False
         dgvTags.AllowUserToDeleteRows = False
+        dgvTags.AllowUserToResizeRows = False
         dgvTags.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         dgvTags.BackgroundColor = Color.White
-        dgvTags.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvTags.BorderStyle = BorderStyle.None
+        dgvTags.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
         dgvTags.Columns.AddRange(New DataGridViewColumn() {colTagName, colTagAddress, colTagDataType, colTagGroup, colTagDescription, colTagStatus, colTagAssignedPlc})
         dgvTags.Dock = DockStyle.Fill
-        dgvTags.Location = New Point(0, 120)
+        dgvTags.Location = New Point(1, 1)
         dgvTags.MultiSelect = False
         dgvTags.Name = "dgvTags"
         dgvTags.ReadOnly = True
         dgvTags.RowHeadersVisible = False
         dgvTags.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        dgvTags.Size = New Size(1611, 720)
-        dgvTags.TabIndex = 2
+        dgvTags.Size = New Size(1569, 542)
+        dgvTags.TabIndex = 0
         '
         ' colTagName
         '
@@ -319,7 +402,7 @@ Partial Class TagManagerControl
         '
         ' pnlButtons
         '
-        pnlButtons.BackColor = Color.WhiteSmoke
+        pnlButtons.BackColor = Color.White
         pnlButtons.Controls.Add(btnAddTag)
         pnlButtons.Controls.Add(btnEditTag)
         pnlButtons.Controls.Add(btnDeleteTag)
@@ -331,114 +414,174 @@ Partial Class TagManagerControl
         pnlButtons.Dock = DockStyle.Bottom
         pnlButtons.Location = New Point(0, 840)
         pnlButtons.Name = "pnlButtons"
+        pnlButtons.Padding = New Padding(0, 1, 0, 0)
         pnlButtons.Size = New Size(1611, 60)
-        pnlButtons.TabIndex = 3
+        pnlButtons.TabIndex = 5
         '
         ' btnAddTag
         '
+        btnAddTag.BackColor = Color.SeaGreen
+        btnAddTag.Cursor = Cursors.Hand
         btnAddTag.Enabled = True
+        btnAddTag.FlatStyle = FlatStyle.Flat
         btnAddTag.Font = New Font("Segoe UI", 9.0F)
+        btnAddTag.ForeColor = Color.White
         btnAddTag.Location = New Point(20, 13)
         btnAddTag.Name = "btnAddTag"
         btnAddTag.Size = New Size(110, 34)
         btnAddTag.TabIndex = 0
         btnAddTag.Tag = "TagMgrBtnAdd"
-        btnAddTag.Text = "Add Tag"
-        btnAddTag.UseVisualStyleBackColor = True
+        btnAddTag.Text = "  Add Tag"
+        btnAddTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnAddTag.UseVisualStyleBackColor = False
         '
         ' btnEditTag
         '
+        btnEditTag.BackColor = Color.RoyalBlue
+        btnEditTag.Cursor = Cursors.Hand
         btnEditTag.Enabled = True
+        btnEditTag.FlatStyle = FlatStyle.Flat
         btnEditTag.Font = New Font("Segoe UI", 9.0F)
+        btnEditTag.ForeColor = Color.White
         btnEditTag.Location = New Point(140, 13)
         btnEditTag.Name = "btnEditTag"
         btnEditTag.Size = New Size(110, 34)
         btnEditTag.TabIndex = 1
         btnEditTag.Tag = "TagMgrBtnEdit"
-        btnEditTag.Text = "Edit Tag"
-        btnEditTag.UseVisualStyleBackColor = True
+        btnEditTag.Text = "  Edit Tag"
+        btnEditTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnEditTag.UseVisualStyleBackColor = False
         '
         ' btnDeleteTag
         '
+        btnDeleteTag.BackColor = Color.Firebrick
+        btnDeleteTag.Cursor = Cursors.Hand
         btnDeleteTag.Enabled = False
+        btnDeleteTag.FlatStyle = FlatStyle.Flat
         btnDeleteTag.Font = New Font("Segoe UI", 9.0F)
+        btnDeleteTag.ForeColor = Color.White
         btnDeleteTag.Location = New Point(260, 13)
         btnDeleteTag.Name = "btnDeleteTag"
         btnDeleteTag.Size = New Size(110, 34)
         btnDeleteTag.TabIndex = 2
         btnDeleteTag.Tag = "TagMgrBtnDelete"
-        btnDeleteTag.Text = "Delete Tag"
-        btnDeleteTag.UseVisualStyleBackColor = True
+        btnDeleteTag.Text = "  Delete Tag"
+        btnDeleteTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnDeleteTag.UseVisualStyleBackColor = False
         '
         ' btnEnableTag
         '
+        btnEnableTag.BackColor = Color.FromArgb(76, 175, 80)
+        btnEnableTag.Cursor = Cursors.Hand
         btnEnableTag.Enabled = True
+        btnEnableTag.FlatStyle = FlatStyle.Flat
         btnEnableTag.Font = New Font("Segoe UI", 9.0F)
+        btnEnableTag.ForeColor = Color.White
         btnEnableTag.Location = New Point(390, 13)
         btnEnableTag.Name = "btnEnableTag"
         btnEnableTag.Size = New Size(100, 34)
         btnEnableTag.TabIndex = 3
         btnEnableTag.Tag = "TagMgrBtnEnable"
-        btnEnableTag.Text = "Enable"
-        btnEnableTag.UseVisualStyleBackColor = True
+        btnEnableTag.Text = "  Enable"
+        btnEnableTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnEnableTag.UseVisualStyleBackColor = False
         '
         ' btnDisableTag
         '
+        btnDisableTag.BackColor = Color.Gray
+        btnDisableTag.Cursor = Cursors.Hand
         btnDisableTag.Enabled = True
+        btnDisableTag.FlatStyle = FlatStyle.Flat
         btnDisableTag.Font = New Font("Segoe UI", 9.0F)
+        btnDisableTag.ForeColor = Color.White
         btnDisableTag.Location = New Point(500, 13)
         btnDisableTag.Name = "btnDisableTag"
         btnDisableTag.Size = New Size(100, 34)
         btnDisableTag.TabIndex = 4
         btnDisableTag.Tag = "TagMgrBtnDisable"
-        btnDisableTag.Text = "Disable"
-        btnDisableTag.UseVisualStyleBackColor = True
+        btnDisableTag.Text = "  Disable"
+        btnDisableTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnDisableTag.UseVisualStyleBackColor = False
         '
         ' btnImportTags
         '
+        btnImportTags.BackColor = Color.Teal
+        btnImportTags.Cursor = Cursors.Hand
         btnImportTags.Enabled = True
+        btnImportTags.FlatStyle = FlatStyle.Flat
         btnImportTags.Font = New Font("Segoe UI", 9.0F)
+        btnImportTags.ForeColor = Color.White
         btnImportTags.Location = New Point(630, 13)
         btnImportTags.Name = "btnImportTags"
         btnImportTags.Size = New Size(100, 34)
         btnImportTags.TabIndex = 5
         btnImportTags.Tag = "TagMgrBtnImport"
-        btnImportTags.Text = "Import"
-        btnImportTags.UseVisualStyleBackColor = True
+        btnImportTags.Text = "  Import ▼"
+        btnImportTags.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnImportTags.UseVisualStyleBackColor = False
+        '
+        ' cmsImport
+        '
+        cmsImport.Items.AddRange(New ToolStripItem() {tsmiImportCsv, tsmiImportTia})
+        cmsImport.Name = "cmsImport"
+        cmsImport.Size = New Size(211, 48)
+        '
+        ' tsmiImportCsv
+        '
+        tsmiImportCsv.Name = "tsmiImportCsv"
+        tsmiImportCsv.Size = New Size(210, 22)
+        tsmiImportCsv.Text = "Import from CSV"
+        '
+        ' tsmiImportTia
+        '
+        tsmiImportTia.Name = "tsmiImportTia"
+        tsmiImportTia.Size = New Size(210, 22)
+        tsmiImportTia.Text = "Import from TIA Portal"
         '
         ' btnExportTags
         '
+        btnExportTags.BackColor = Color.Teal
+        btnExportTags.Cursor = Cursors.Hand
         btnExportTags.Enabled = True
+        btnExportTags.FlatStyle = FlatStyle.Flat
         btnExportTags.Font = New Font("Segoe UI", 9.0F)
+        btnExportTags.ForeColor = Color.White
         btnExportTags.Location = New Point(740, 13)
         btnExportTags.Name = "btnExportTags"
         btnExportTags.Size = New Size(100, 34)
         btnExportTags.TabIndex = 6
         btnExportTags.Tag = "TagMgrBtnExport"
-        btnExportTags.Text = "Export"
-        btnExportTags.UseVisualStyleBackColor = True
+        btnExportTags.Text = "  Export"
+        btnExportTags.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnExportTags.UseVisualStyleBackColor = False
         '
         ' btnAssignPlc
         '
+        btnAssignPlc.BackColor = Color.SlateBlue
+        btnAssignPlc.Cursor = Cursors.Hand
         btnAssignPlc.Enabled = True
+        btnAssignPlc.FlatStyle = FlatStyle.Flat
         btnAssignPlc.Font = New Font("Segoe UI", 9.0F)
+        btnAssignPlc.ForeColor = Color.White
         btnAssignPlc.Location = New Point(850, 13)
         btnAssignPlc.Name = "btnAssignPlc"
-        btnAssignPlc.Size = New Size(110, 34)
+        btnAssignPlc.Size = New Size(120, 34)
         btnAssignPlc.TabIndex = 7
         btnAssignPlc.Tag = "TagMgrBtnAssignPlc"
-        btnAssignPlc.Text = "Assign PLC"
-        btnAssignPlc.UseVisualStyleBackColor = True
+        btnAssignPlc.Text = "  Assign PLC"
+        btnAssignPlc.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnAssignPlc.UseVisualStyleBackColor = False
         '
         ' TagManagerControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
-        Controls.Add(dgvTags)
+        BackColor = Color.FromArgb(214, 230, 250)
+        Controls.Add(pnlContentWrapper)
         Controls.Add(pnlButtons)
         Controls.Add(pnlFilters)
         Controls.Add(pnlToolbar)
+        Controls.Add(pnlKpiBar)
         Controls.Add(pnlHeader)
         Name = "TagManagerControl"
         Size = New Size(1611, 900)
@@ -448,14 +591,18 @@ Partial Class TagManagerControl
         pnlToolbar.PerformLayout()
         pnlFilters.ResumeLayout(False)
         pnlFilters.PerformLayout()
+        pnlContentWrapper.ResumeLayout(False)
+        pnlGridCard.ResumeLayout(False)
         CType(dgvTags, ComponentModel.ISupportInitialize).EndInit()
         pnlButtons.ResumeLayout(False)
+        cmsImport.ResumeLayout(False)
         ResumeLayout(False)
     End Sub
 
     Friend WithEvents pnlHeader As Panel
     Friend WithEvents lblPageTitle As Label
     Friend WithEvents lblPageDescription As Label
+    Friend WithEvents pnlKpiBar As Panel
     Friend WithEvents pnlToolbar As Panel
     Friend WithEvents lblSearchIcon As Label
     Friend WithEvents txtSearch As TextBox
@@ -470,6 +617,8 @@ Partial Class TagManagerControl
     Friend WithEvents cmbFilterDataType As ComboBox
     Friend WithEvents lblFilterStatus As Label
     Friend WithEvents cmbFilterStatus As ComboBox
+    Friend WithEvents pnlContentWrapper As Panel
+    Friend WithEvents pnlGridCard As Panel
     Friend WithEvents dgvTags As DataGridView
     Friend WithEvents colTagName As DataGridViewTextBoxColumn
     Friend WithEvents colTagAddress As DataGridViewTextBoxColumn
@@ -487,5 +636,8 @@ Partial Class TagManagerControl
     Friend WithEvents btnImportTags As Button
     Friend WithEvents btnExportTags As Button
     Friend WithEvents btnAssignPlc As Button
+    Friend WithEvents cmsImport As ContextMenuStrip
+    Friend WithEvents tsmiImportCsv As ToolStripMenuItem
+    Friend WithEvents tsmiImportTia As ToolStripMenuItem
 
 End Class

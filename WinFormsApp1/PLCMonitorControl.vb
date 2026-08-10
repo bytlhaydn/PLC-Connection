@@ -316,7 +316,7 @@ Public Class PLCMonitorControl
                 .Text = "-",
                 .Dock = DockStyle.Fill,
                 .Font = New Font("Segoe UI", 10.5F, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(40, 40, 40),
+                .ForeColor = Color.Black,
                 .TextAlign = ContentAlignment.MiddleCenter,
                 .AutoEllipsis = True
             }

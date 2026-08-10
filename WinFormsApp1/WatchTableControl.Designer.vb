@@ -17,11 +17,15 @@ Partial Class WatchTableControl
     'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
+    ' pnlKpiBar's tiles are built in code (see WatchTableControl.vb's
+    ' BuildKpiBar) - the same data-driven approach already used for every
+    ' other redesigned page's KPI row this session.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         pnlHeader = New Panel()
         lblPageTitle = New Label()
         lblPageDescription = New Label()
+        pnlKpiBar = New Panel()
         pnlLeft = New Panel()
         lstWatchLists = New ListBox()
         pnlLeftButtons = New Panel()
@@ -67,7 +71,7 @@ Partial Class WatchTableControl
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.WhiteSmoke
+        pnlHeader.BackColor = Color.White
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Dock = DockStyle.Top
@@ -100,17 +104,29 @@ Partial Class WatchTableControl
         lblPageDescription.Tag = "WatchPageDescription"
         lblPageDescription.Text = "Organize existing Tags from Tag Manager into Watch Lists."
         '
+        ' pnlKpiBar
+        '
+        pnlKpiBar.BackColor = Color.White
+        pnlKpiBar.Dock = DockStyle.Top
+        pnlKpiBar.Location = New Point(0, 70)
+        pnlKpiBar.Margin = New Padding(0)
+        pnlKpiBar.Padding = New Padding(20, 8, 20, 12)
+        pnlKpiBar.Name = "pnlKpiBar"
+        pnlKpiBar.Size = New Size(1611, 92)
+        pnlKpiBar.TabIndex = 1
+        '
         ' pnlLeft
         '
-        pnlLeft.BackColor = Color.WhiteSmoke
+        pnlLeft.BackColor = Color.White
         pnlLeft.Controls.Add(lstWatchLists)
         pnlLeft.Controls.Add(pnlLeftButtons)
         pnlLeft.Controls.Add(lblWatchListsTitle)
         pnlLeft.Dock = DockStyle.Left
-        pnlLeft.Location = New Point(0, 70)
+        pnlLeft.Location = New Point(0, 162)
         pnlLeft.Name = "pnlLeft"
-        pnlLeft.Size = New Size(280, 830)
-        pnlLeft.TabIndex = 1
+        pnlLeft.Padding = New Padding(0, 0, 1, 0)
+        pnlLeft.Size = New Size(280, 738)
+        pnlLeft.TabIndex = 2
         '
         ' lblWatchListsTitle
         '
@@ -128,13 +144,14 @@ Partial Class WatchTableControl
         '
         ' lstWatchLists
         '
+        lstWatchLists.BorderStyle = BorderStyle.None
         lstWatchLists.Dock = DockStyle.Fill
         lstWatchLists.Font = New Font("Segoe UI", 9.5F)
         lstWatchLists.FormattingEnabled = True
-        lstWatchLists.ItemHeight = 17
+        lstWatchLists.ItemHeight = 22
         lstWatchLists.Location = New Point(0, 39)
         lstWatchLists.Name = "lstWatchLists"
-        lstWatchLists.Size = New Size(280, 631)
+        lstWatchLists.Size = New Size(279, 539)
         lstWatchLists.TabIndex = 1
         '
         ' pnlLeftButtons
@@ -143,43 +160,58 @@ Partial Class WatchTableControl
         pnlLeftButtons.Controls.Add(btnRenameWatchList)
         pnlLeftButtons.Controls.Add(btnDeleteWatchList)
         pnlLeftButtons.Dock = DockStyle.Bottom
-        pnlLeftButtons.Location = New Point(0, 670)
+        pnlLeftButtons.Location = New Point(0, 578)
         pnlLeftButtons.Name = "pnlLeftButtons"
-        pnlLeftButtons.Size = New Size(280, 160)
+        pnlLeftButtons.Size = New Size(279, 160)
         pnlLeftButtons.TabIndex = 2
         '
         ' btnNewWatchList
         '
+        btnNewWatchList.BackColor = Color.SeaGreen
+        btnNewWatchList.Cursor = Cursors.Hand
+        btnNewWatchList.FlatStyle = FlatStyle.Flat
         btnNewWatchList.Font = New Font("Segoe UI", 9.0F)
+        btnNewWatchList.ForeColor = Color.White
         btnNewWatchList.Location = New Point(20, 10)
         btnNewWatchList.Name = "btnNewWatchList"
         btnNewWatchList.Size = New Size(240, 34)
         btnNewWatchList.TabIndex = 0
         btnNewWatchList.Tag = "WatchNewWatchList"
-        btnNewWatchList.Text = "New Watch List"
-        btnNewWatchList.UseVisualStyleBackColor = True
+        btnNewWatchList.Text = "  New Watch List"
+        btnNewWatchList.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnNewWatchList.UseVisualStyleBackColor = False
         '
         ' btnRenameWatchList
         '
+        btnRenameWatchList.BackColor = Color.RoyalBlue
+        btnRenameWatchList.Cursor = Cursors.Hand
+        btnRenameWatchList.FlatStyle = FlatStyle.Flat
         btnRenameWatchList.Font = New Font("Segoe UI", 9.0F)
+        btnRenameWatchList.ForeColor = Color.White
         btnRenameWatchList.Location = New Point(20, 54)
         btnRenameWatchList.Name = "btnRenameWatchList"
         btnRenameWatchList.Size = New Size(240, 34)
         btnRenameWatchList.TabIndex = 1
         btnRenameWatchList.Tag = "WatchRename"
-        btnRenameWatchList.Text = "Rename"
-        btnRenameWatchList.UseVisualStyleBackColor = True
+        btnRenameWatchList.Text = "  Rename"
+        btnRenameWatchList.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnRenameWatchList.UseVisualStyleBackColor = False
         '
         ' btnDeleteWatchList
         '
+        btnDeleteWatchList.BackColor = Color.Firebrick
+        btnDeleteWatchList.Cursor = Cursors.Hand
+        btnDeleteWatchList.FlatStyle = FlatStyle.Flat
         btnDeleteWatchList.Font = New Font("Segoe UI", 9.0F)
+        btnDeleteWatchList.ForeColor = Color.White
         btnDeleteWatchList.Location = New Point(20, 98)
         btnDeleteWatchList.Name = "btnDeleteWatchList"
         btnDeleteWatchList.Size = New Size(240, 34)
         btnDeleteWatchList.TabIndex = 2
         btnDeleteWatchList.Tag = "WatchDelete"
-        btnDeleteWatchList.Text = "Delete"
-        btnDeleteWatchList.UseVisualStyleBackColor = True
+        btnDeleteWatchList.Text = "  Delete"
+        btnDeleteWatchList.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnDeleteWatchList.UseVisualStyleBackColor = False
         '
         ' pnlRight
         '
@@ -187,27 +219,29 @@ Partial Class WatchTableControl
         pnlRight.Controls.Add(pnlRightToolbar2)
         pnlRight.Controls.Add(pnlRightToolbar)
         pnlRight.Dock = DockStyle.Fill
-        pnlRight.Location = New Point(280, 70)
+        pnlRight.Location = New Point(280, 162)
         pnlRight.Name = "pnlRight"
-        pnlRight.Size = New Size(1331, 830)
-        pnlRight.TabIndex = 2
+        pnlRight.Size = New Size(1331, 738)
+        pnlRight.TabIndex = 3
         '
         ' dgvWatchTable
         '
         dgvWatchTable.AllowUserToAddRows = False
         dgvWatchTable.AllowUserToDeleteRows = False
+        dgvWatchTable.AllowUserToResizeRows = False
         dgvWatchTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         dgvWatchTable.BackgroundColor = Color.White
-        dgvWatchTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvWatchTable.BorderStyle = BorderStyle.None
+        dgvWatchTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
         dgvWatchTable.Columns.AddRange(New DataGridViewColumn() {colWatchTagName, colWatchPlc, colWatchAddress, colWatchDataType, colWatchPreviousValue, colWatchCurrentValue, colWatchQuality, colWatchTimestamp, colWatchLastChanged})
         dgvWatchTable.Dock = DockStyle.Fill
-        dgvWatchTable.Location = New Point(0, 50)
+        dgvWatchTable.Location = New Point(0, 95)
         dgvWatchTable.MultiSelect = False
         dgvWatchTable.Name = "dgvWatchTable"
         dgvWatchTable.RowHeadersVisible = False
         dgvWatchTable.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        dgvWatchTable.Size = New Size(1331, 780)
-        dgvWatchTable.TabIndex = 1
+        dgvWatchTable.Size = New Size(1331, 643)
+        dgvWatchTable.TabIndex = 2
         '
         ' colWatchTagName
         '
@@ -274,7 +308,7 @@ Partial Class WatchTableControl
         '
         ' pnlRightToolbar
         '
-        pnlRightToolbar.BackColor = Color.WhiteSmoke
+        pnlRightToolbar.BackColor = Color.White
         pnlRightToolbar.Controls.Add(btnAddTag)
         pnlRightToolbar.Controls.Add(btnRemoveTag)
         pnlRightToolbar.Controls.Add(btnRefresh)
@@ -292,53 +326,73 @@ Partial Class WatchTableControl
         '
         ' btnAddTag
         '
+        btnAddTag.BackColor = Color.SeaGreen
+        btnAddTag.Cursor = Cursors.Hand
+        btnAddTag.FlatStyle = FlatStyle.Flat
         btnAddTag.Font = New Font("Segoe UI", 9.0F)
+        btnAddTag.ForeColor = Color.White
         btnAddTag.Location = New Point(20, 9)
         btnAddTag.Name = "btnAddTag"
         btnAddTag.Size = New Size(110, 32)
         btnAddTag.TabIndex = 0
         btnAddTag.Tag = "WatchAddTag"
-        btnAddTag.Text = "Add Tag"
-        btnAddTag.UseVisualStyleBackColor = True
+        btnAddTag.Text = "  Add Tag"
+        btnAddTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnAddTag.UseVisualStyleBackColor = False
         '
         ' btnRemoveTag
         '
+        btnRemoveTag.BackColor = Color.Firebrick
+        btnRemoveTag.Cursor = Cursors.Hand
+        btnRemoveTag.FlatStyle = FlatStyle.Flat
         btnRemoveTag.Font = New Font("Segoe UI", 9.0F)
+        btnRemoveTag.ForeColor = Color.White
         btnRemoveTag.Location = New Point(140, 9)
         btnRemoveTag.Name = "btnRemoveTag"
-        btnRemoveTag.Size = New Size(110, 32)
+        btnRemoveTag.Size = New Size(120, 32)
         btnRemoveTag.TabIndex = 1
         btnRemoveTag.Tag = "WatchRemoveTag"
-        btnRemoveTag.Text = "Remove Tag"
-        btnRemoveTag.UseVisualStyleBackColor = True
+        btnRemoveTag.Text = "  Remove Tag"
+        btnRemoveTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnRemoveTag.UseVisualStyleBackColor = False
         '
         ' btnRefresh
         '
+        btnRefresh.BackColor = Color.RoyalBlue
+        btnRefresh.Cursor = Cursors.Hand
+        btnRefresh.FlatStyle = FlatStyle.Flat
         btnRefresh.Font = New Font("Segoe UI", 9.0F)
-        btnRefresh.Location = New Point(270, 9)
+        btnRefresh.ForeColor = Color.White
+        btnRefresh.Location = New Point(280, 9)
         btnRefresh.Name = "btnRefresh"
         btnRefresh.Size = New Size(110, 32)
         btnRefresh.TabIndex = 2
         btnRefresh.Tag = "WatchRefresh"
-        btnRefresh.Text = "Refresh"
-        btnRefresh.UseVisualStyleBackColor = True
+        btnRefresh.Text = "  Refresh"
+        btnRefresh.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnRefresh.UseVisualStyleBackColor = False
         '
         ' btnRefreshSelected
         '
+        btnRefreshSelected.BackColor = Color.SlateBlue
+        btnRefreshSelected.Cursor = Cursors.Hand
+        btnRefreshSelected.FlatStyle = FlatStyle.Flat
         btnRefreshSelected.Font = New Font("Segoe UI", 9.0F)
-        btnRefreshSelected.Location = New Point(390, 9)
+        btnRefreshSelected.ForeColor = Color.White
+        btnRefreshSelected.Location = New Point(400, 9)
         btnRefreshSelected.Name = "btnRefreshSelected"
-        btnRefreshSelected.Size = New Size(130, 32)
+        btnRefreshSelected.Size = New Size(140, 32)
         btnRefreshSelected.TabIndex = 3
         btnRefreshSelected.Tag = "WatchRefreshSelected"
-        btnRefreshSelected.Text = "Refresh Selected"
-        btnRefreshSelected.UseVisualStyleBackColor = True
+        btnRefreshSelected.Text = "  Refresh Selected"
+        btnRefreshSelected.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnRefreshSelected.UseVisualStyleBackColor = False
         '
         ' chkAutoRefresh
         '
         chkAutoRefresh.AutoSize = True
         chkAutoRefresh.Font = New Font("Segoe UI", 9.0F)
-        chkAutoRefresh.Location = New Point(540, 15)
+        chkAutoRefresh.Location = New Point(560, 15)
         chkAutoRefresh.Name = "chkAutoRefresh"
         chkAutoRefresh.Size = New Size(93, 19)
         chkAutoRefresh.TabIndex = 4
@@ -351,7 +405,7 @@ Partial Class WatchTableControl
         cmbRefreshInterval.DropDownStyle = ComboBoxStyle.DropDownList
         cmbRefreshInterval.Font = New Font("Segoe UI", 9.0F)
         cmbRefreshInterval.FormattingEnabled = True
-        cmbRefreshInterval.Location = New Point(650, 11)
+        cmbRefreshInterval.Location = New Point(670, 11)
         cmbRefreshInterval.Name = "cmbRefreshInterval"
         cmbRefreshInterval.Size = New Size(90, 23)
         cmbRefreshInterval.TabIndex = 5
@@ -360,7 +414,8 @@ Partial Class WatchTableControl
         '
         lblLastRefresh.AutoSize = True
         lblLastRefresh.Font = New Font("Segoe UI", 9.0F)
-        lblLastRefresh.Location = New Point(760, 15)
+        lblLastRefresh.ForeColor = Color.Gray
+        lblLastRefresh.Location = New Point(780, 15)
         lblLastRefresh.Name = "lblLastRefresh"
         lblLastRefresh.Size = New Size(80, 15)
         lblLastRefresh.TabIndex = 6
@@ -371,8 +426,8 @@ Partial Class WatchTableControl
         '
         lblLastRefreshValue.AutoSize = True
         lblLastRefreshValue.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
-        lblLastRefreshValue.ForeColor = Color.DimGray
-        lblLastRefreshValue.Location = New Point(845, 15)
+        lblLastRefreshValue.ForeColor = Color.RoyalBlue
+        lblLastRefreshValue.Location = New Point(865, 15)
         lblLastRefreshValue.Name = "lblLastRefreshValue"
         lblLastRefreshValue.Size = New Size(30, 15)
         lblLastRefreshValue.TabIndex = 7
@@ -380,30 +435,37 @@ Partial Class WatchTableControl
         '
         ' btnApply
         '
+        btnApply.BackColor = Color.FromArgb(230, 126, 34)
+        btnApply.Cursor = Cursors.Hand
+        btnApply.FlatStyle = FlatStyle.Flat
         btnApply.Font = New Font("Segoe UI", 9.0F)
-        btnApply.Location = New Point(930, 9)
+        btnApply.ForeColor = Color.White
+        btnApply.Location = New Point(970, 9)
         btnApply.Name = "btnApply"
-        btnApply.Size = New Size(90, 32)
+        btnApply.Size = New Size(100, 32)
         btnApply.TabIndex = 8
         btnApply.Tag = "WatchApply"
-        btnApply.Text = "Apply"
-        btnApply.UseVisualStyleBackColor = True
+        btnApply.Text = "  Apply"
+        btnApply.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnApply.UseVisualStyleBackColor = False
         '
         ' pnlRightToolbar2
         '
-        pnlRightToolbar2.BackColor = Color.WhiteSmoke
+        pnlRightToolbar2.BackColor = Color.White
         pnlRightToolbar2.Controls.Add(lblOperatingMode)
         pnlRightToolbar2.Controls.Add(cmbOperatingMode)
         pnlRightToolbar2.Dock = DockStyle.Top
         pnlRightToolbar2.Location = New Point(0, 50)
         pnlRightToolbar2.Name = "pnlRightToolbar2"
+        pnlRightToolbar2.Padding = New Padding(0, 0, 0, 1)
         pnlRightToolbar2.Size = New Size(1331, 45)
-        pnlRightToolbar2.TabIndex = 2
+        pnlRightToolbar2.TabIndex = 1
         '
         ' lblOperatingMode
         '
         lblOperatingMode.AutoSize = True
         lblOperatingMode.Font = New Font("Segoe UI", 9.0F)
+        lblOperatingMode.ForeColor = Color.Gray
         lblOperatingMode.Location = New Point(20, 13)
         lblOperatingMode.Name = "lblOperatingMode"
         lblOperatingMode.Size = New Size(96, 15)
@@ -426,10 +488,10 @@ Partial Class WatchTableControl
         pnlStatusBar.BackColor = Color.DimGray
         pnlStatusBar.Controls.Add(lblModeStatus)
         pnlStatusBar.Dock = DockStyle.Bottom
-        pnlStatusBar.Location = New Point(0, 870)
+        pnlStatusBar.Location = New Point(0, 900)
         pnlStatusBar.Name = "pnlStatusBar"
         pnlStatusBar.Size = New Size(1611, 30)
-        pnlStatusBar.TabIndex = 3
+        pnlStatusBar.TabIndex = 4
         '
         ' lblModeStatus
         '
@@ -446,13 +508,14 @@ Partial Class WatchTableControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
+        BackColor = Color.FromArgb(214, 230, 250)
         Controls.Add(pnlRight)
         Controls.Add(pnlLeft)
         Controls.Add(pnlStatusBar)
+        Controls.Add(pnlKpiBar)
         Controls.Add(pnlHeader)
         Name = "WatchTableControl"
-        Size = New Size(1611, 900)
+        Size = New Size(1611, 930)
         pnlHeader.ResumeLayout(False)
         pnlHeader.PerformLayout()
         pnlLeft.ResumeLayout(False)
@@ -460,6 +523,7 @@ Partial Class WatchTableControl
         pnlRight.ResumeLayout(False)
         CType(dgvWatchTable, ComponentModel.ISupportInitialize).EndInit()
         pnlRightToolbar.ResumeLayout(False)
+        pnlRightToolbar.PerformLayout()
         pnlRightToolbar2.ResumeLayout(False)
         pnlRightToolbar2.PerformLayout()
         pnlStatusBar.ResumeLayout(False)
@@ -470,6 +534,7 @@ Partial Class WatchTableControl
     Friend WithEvents pnlHeader As Panel
     Friend WithEvents lblPageTitle As Label
     Friend WithEvents lblPageDescription As Label
+    Friend WithEvents pnlKpiBar As Panel
     Friend WithEvents pnlLeft As Panel
     Friend WithEvents lblWatchListsTitle As Label
     Friend WithEvents lstWatchLists As ListBox

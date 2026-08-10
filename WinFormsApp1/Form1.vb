@@ -34,13 +34,52 @@ Public Class Form1
     Private ReadOnly loggingService As LoggingService = LoggingService.Instance
     Private ReadOnly pollingService As New PollingService()
     Private ReadOnly writeQueueService As New WriteQueueService()
-    Private ReadOnly tagRepository As New TagRepository()
+
+    ' Tag Manager TIA Integration Task: now SQLite-backed (same repository
+    ' pattern as AlarmRepository/ConnectionHistoryRepository/
+    ' RuntimeStatisticsRepository), so it needs databaseManager - assigned
+    ' in Sub New's body rather than a field initializer, since databaseManager
+    ' is declared further down this list and field initializers run in
+    ' declaration order.
+    Private ReadOnly tagRepository As TagRepository
+
+    ' Tag Manager TIA Integration Task: the single shared TIAProjectService
+    ' instance for the whole application - previously two independent
+    ' instances existed (one private to SettingsControl, one constructed
+    ' inline for WatchModeService), each owning its own TiaPortal/Project.
+    ' Both are now given this same instance, and TagManagerControl's own
+    ' new "Import from TIA Portal" menu item uses it too, so "a project is
+    ' already open" means the same thing everywhere in the app.
+    Private ReadOnly tiaProjectService As New TIAProjectService()
+
     Private ReadOnly allLogs As New List(Of LogEntry)
+
+    ' Investigation Task: plcService's own Connected/Disconnected/
+    ' ErrorOccurred events had no ConnectionHistory listener at all - unlike
+    ' plcConnectionManager below, which ConnectionHistoryPersistenceService
+    ' already covers. Deliberately declared next to plcService (the pipeline
+    ' it belongs to), not next to plcConnectionManager - this adapter never
+    ' references PLCConnectionManager or PLCRecoveryManager. Assigned in
+    ' Sub New's body (not a field initializer) since it needs
+    ' connectionHistoryRepository, which is only constructed there.
+    Private plcServiceConnectionHistoryAdapter As PLCServiceConnectionHistoryAdapter
 
     Private ReadOnly plcConfigurationRepository As New PLCConfigurationRepository()
     Private ReadOnly plcConnectionManager As New PLCConnectionManager(plcConfigurationRepository)
     Private ReadOnly plcPollingManager As New PLCPollingManager(plcConnectionManager)
     Private ReadOnly plcRecoveryManager As New PLCRecoveryManager(plcConnectionManager, plcPollingManager, settingsService)
+
+    ' Optimization Task 6: the plcConnectionManager/plcRecoveryManager half
+    ' of ConnectionHistory was already fully implemented (Investigation
+    ' Task) - it just had no instance anywhere, so its own AddHandler calls
+    ' never ran and every plcConnectionManager-based Connect/Disconnect/
+    ' recovery event fired into an empty invocation list. Declared next to
+    ' plcConnectionManager/plcRecoveryManager (the pipeline it belongs to),
+    ' mirroring plcServiceConnectionHistoryAdapter's placement next to
+    ' plcService above. Assigned in Sub New's body, not a field initializer,
+    ' since it needs connectionHistoryRepository, only constructed there.
+    Private plcConnectionHistoryPersistenceService As ConnectionHistoryPersistenceService
+
     Private ReadOnly alarmHistoryService As New AlarmHistoryService(plcService)
     Private alarmAcknowledgementService As AlarmAcknowledgementService
     Private alarmFilterService As AlarmFilterService
@@ -119,8 +158,34 @@ Public Class Form1
     Private Const CollapsedMenuWidth As Integer = 56
     Private Const NavIconSize As Integer = 20
 
+    ' Professional/color polish pass: the sidebar previously had no hover
+    ' or "current page" feedback at all - every nav Label sat at the same
+    ' flat DimGray regardless of what was actually docked in pnlContent.
+    ' _pageToNavLabel lets LoadPage (the single chokepoint every one of the
+    ' 15 btnXxx_Click handlers already funnels through) resolve which nav
+    ' Label to highlight without changing any of those handlers.
+    Private ReadOnly _pageToNavLabel As New Dictionary(Of UserControl, Label)
+    Private _activeNavLabel As Label
+    Private Shared ReadOnly NavDefaultColor As Color = Color.FromArgb(30, 41, 59)
+    Private Shared ReadOnly NavHoverColor As Color = Color.FromArgb(51, 65, 85)
+    Private Shared ReadOnly NavActiveColor As Color = Color.FromArgb(37, 99, 235)
+
     Public Sub New()
         InitializeComponent()
+
+        ' Tag Manager TIA Integration Task: found while wiring TagRepository's
+        ' new SQLite persistence that DatabaseManager.Initialize() (the only
+        ' place that ever creates Alarms/Logs/RuntimeStatistics/
+        ' ConnectionHistory/TagReadHistory/TagWriteHistory/
+        ' ApplicationSettings/Tags) was never called anywhere in the
+        ' application. Every SQLite-backed repository below silently worked
+        ' on this development machine only because its Data\plc_monitor.db
+        ' already happened to contain those tables from an earlier point;
+        ' on a fresh database (new install, deleted Data folder) every one
+        ' of them would have failed every query. CREATE TABLE IF NOT EXISTS
+        ' makes this call a no-op wherever the tables already exist, so
+        ' nothing about the already-working repositories changes here.
+        databaseManager.Initialize()
 
         ' 1. Repositories
         runtimeStatisticsRepository = New RuntimeStatisticsRepository(databaseManager)
@@ -129,11 +194,40 @@ Public Class Form1
         Dim tagWriteHistoryRepository As New TagWriteHistoryRepository(databaseManager)
         Dim connectionHistoryRepository As New ConnectionHistoryRepository(databaseManager)
 
+        ' Tag Manager TIA Integration Task: TagRepository is now SQLite-
+        ' backed (see its own header comment) - constructed here, after
+        ' databaseManager.Initialize() above has ensured the Tags table
+        ' exists, instead of as a field initializer (which would have run
+        ' before databaseManager's own field initializer, per their
+        ' declaration order).
+        tagRepository = New TagRepository(databaseManager)
+
+        ' Investigation Task: instantiated alongside plcService so the
+        ' legacy single-PLC pipeline (PLCMonitorControl / Form1's own
+        ' Connect button, both of which call plcService.Connect/Disconnect
+        ' directly, never plcConnectionManager) also writes to
+        ' ConnectionHistory - same repository/table
+        ' ConnectionHistoryPersistenceService uses for plcConnectionManager-
+        ' based connections, reached here through a second, independent
+        ' producer rather than any shared code path with that class.
+        plcServiceConnectionHistoryAdapter = New PLCServiceConnectionHistoryAdapter(plcService, connectionHistoryRepository)
+
+        ' Optimization Task 6: completes the other half of ConnectionHistory
+        ' integration - plcConnectionManager-based connections (PLC Manager)
+        ' now write to the same repository/table plcServiceConnectionHistoryAdapter
+        ' above already does for the legacy plcService pipeline (PLC
+        ' Monitor). This class's own constructor is what wires its
+        ' AddHandler calls to plcConnectionManager's Connected/ConnectFailed/
+        ' Disconnected and plcRecoveryManager's ConnectionLost/
+        ' RecoverySucceeded/RecoveryFailed events - unmodified, exactly as
+        ' already implemented.
+        plcConnectionHistoryPersistenceService = New ConnectionHistoryPersistenceService(plcConnectionManager, plcRecoveryManager, connectionHistoryRepository)
+
         ' 2. Base Monitoring Services
         watchMonitoringService = New WatchMonitoringService(plcConnectionManager, plcPollingManager, tagRepository, watchListRepository)
         watchRefreshService = New WatchRefreshService(watchMonitoringService, plcPollingManager, watchListRepository, tagRepository)
         watchWriteService = New WatchWriteService(plcConnectionManager, plcPollingManager, tagRepository, watchMonitoringService)
-        watchModeService = New WatchModeService(watchMonitoringService, watchWriteService, plcConnectionManager, New TIAProjectService())
+        watchModeService = New WatchModeService(watchMonitoringService, watchWriteService, plcConnectionManager, tiaProjectService)
 
         ' 3. Alarm Services
         alarmAcknowledgementService = New AlarmAcknowledgementService(plcService.alarmService, alarmHistoryService)
@@ -178,7 +272,7 @@ Public Class Form1
         runtimeStatisticsService = New RuntimeStatisticsService(plcConnectionManager, plcPollingManager, writeQueueService, plcService)
 
         diagnosticsPage = New DiagnosticsControl(plcService, pollingService, loggingService, runtimeStatisticsService)
-        tagManagerPage = New TagManagerControl(tagRepository, plcConfigurationRepository)
+        tagManagerPage = New TagManagerControl(tagRepository, plcConfigurationRepository, tiaProjectService)
 
         dashboardService = New DashboardService(plcConnectionManager, plcPollingManager, plcConfigurationRepository, tagRepository, plcService, pollingService, diagnosticsPage, tagManagerPage)
         readStatisticsService = New ReadStatisticsService(diagnosticsPage, plcService, plcConnectionManager, plcPollingManager)
@@ -213,7 +307,7 @@ Public Class Form1
         trendExportService = New TrendExportService(trendService, trendTimeRangeService, tagRepository)
         trendPage = New TrendControl(trendService, tagRepository, trendNavigationService, trendEngine, trendTimeRangeService, trendExportService)
 
-        settingsPage = New SettingsControl(settingsService, plcService, pollingService, tagRepository, tagManagerPage, databaseManager, logFileService, pollingSettingsService, communicationSettingsService, loggingSettingsService, databaseSettingsService, backupService, themeSettingsService, languageSettingsService)
+        settingsPage = New SettingsControl(settingsService, plcService, pollingService, tagRepository, tagManagerPage, databaseManager, logFileService, pollingSettingsService, communicationSettingsService, loggingSettingsService, databaseSettingsService, backupService, themeSettingsService, languageSettingsService, tiaProjectService)
     End Sub
 
     Public Sub StopAllRuntimeServices()
@@ -336,13 +430,53 @@ Public Class Form1
             navLabel.Controls.Add(icon)
             _navIcons(navLabel) = icon
 
+            ' Hover feedback - a plain flat DimGray sidebar had none at all.
+            ' Wired to both the Label and its child icon (same reason the
+            ' Click handler above is wired twice), and skipped whenever this
+            ' item is already the active/current page so hovering it can't
+            ' visually demote its own selection highlight.
+            Dim hoverEnter As New EventHandler(
+                Sub(s, ev)
+                    If Not ReferenceEquals(navLabel, _activeNavLabel) Then
+                        navLabel.BackColor = NavHoverColor
+                    End If
+                End Sub)
+
+            Dim hoverLeave As New EventHandler(
+                Sub(s, ev)
+                    If Not ReferenceEquals(navLabel, _activeNavLabel) Then
+                        navLabel.BackColor = NavDefaultColor
+                    End If
+                End Sub)
+
+            AddHandler navLabel.MouseEnter, hoverEnter
+            AddHandler navLabel.MouseLeave, hoverLeave
+            AddHandler icon.MouseEnter, hoverEnter
+            AddHandler icon.MouseLeave, hoverLeave
+
         Next
+
+        _pageToNavLabel(dashboardPage) = btnDashboard
+        _pageToNavLabel(plcMonitorPage) = btnPLCMonitor
+        _pageToNavLabel(diagnosticsPage) = btnDiagnostics
+        _pageToNavLabel(alarmPage) = btnAlarms
+        _pageToNavLabel(logsPage) = btnLogs
+        _pageToNavLabel(tagManagerPage) = btnTagManager
+        _pageToNavLabel(watchTablePage) = btnWatchTable
+        _pageToNavLabel(plcManagerPage) = btnPlcManager
+        _pageToNavLabel(trendPage) = btnTrend
+        _pageToNavLabel(settingsPage) = btnSettings
+        _pageToNavLabel(alarmHistoryPage) = btnAlarmHistory
+        _pageToNavLabel(alarmTimelinePage) = btnAlarmTimeline
+        _pageToNavLabel(alarmStatisticsPage) = btnAlarmStatistics
+        _pageToNavLabel(alarmReportPage) = btnAlarmReports
+        _pageToNavLabel(logViewerPage) = btnLogViewer
 
         Dim toggle As New Label() With {
             .Text = "☰",
             .Dock = DockStyle.Top,
             .Height = 32,
-            .BackColor = Color.DimGray,
+            .BackColor = Color.FromArgb(23, 32, 47),
             .ForeColor = Color.White,
             .Font = New Font("Segoe UI", 13.0F),
             .TextAlign = ContentAlignment.MiddleCenter,
@@ -1578,6 +1712,30 @@ Public Class Form1
         ' identical fix for its own category pages.
         ThemeService.Instance.ApplyThemeToControl(page)
         LocalizationService.Instance.ApplyLanguageToControl(page)
+
+        Dim navLabel As Label = Nothing
+
+        If _pageToNavLabel.TryGetValue(page, navLabel) Then
+            SetActiveNav(navLabel)
+        End If
+
+    End Sub
+
+    ' The sidebar previously had no way to tell which page was currently
+    ' open - every nav Label sat at the same flat color regardless. Resets
+    ' whatever was previously active back to the default (never the hover
+    ' color, even if the mouse happens to still be over it) before applying
+    ' the new highlight.
+    Private Sub SetActiveNav(navLabel As Label)
+
+        If _activeNavLabel IsNot Nothing Then
+            _activeNavLabel.BackColor = NavDefaultColor
+            _activeNavLabel.Font = New Font(_activeNavLabel.Font, FontStyle.Regular)
+        End If
+
+        navLabel.BackColor = NavActiveColor
+        navLabel.Font = New Font(navLabel.Font, FontStyle.Bold)
+        _activeNavLabel = navLabel
 
     End Sub
 

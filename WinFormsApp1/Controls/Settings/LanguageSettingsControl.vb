@@ -110,9 +110,22 @@ Public Class LanguageSettingsControl
 
     End Sub
 
+    ' Same reasoning as ThemeSettingsControl.cboTheme_SelectedIndexChanged:
+    ' picking a language is a deliberate choice that "Always Follow System
+    ' Language" would otherwise silently override (ResolveEffectiveLanguage
+    ' ignores the dropdown entirely whenever FollowSystemLanguage is True).
     Private Sub cboLanguage_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboLanguage.SelectedIndexChanged
 
         If _isLoadingForm Then Return
+
+        If chkFollowSystemLanguage.Checked Then
+
+            _isLoadingForm = True
+            chkFollowSystemLanguage.Checked = False
+            _isLoadingForm = False
+
+        End If
+
         UpdatePreview()
 
     End Sub

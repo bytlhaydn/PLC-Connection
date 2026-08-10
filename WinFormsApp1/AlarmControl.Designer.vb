@@ -239,7 +239,7 @@ Partial Class AlarmControl
         '
         ' pnlContentWrapper
         '
-        pnlContentWrapper.BackColor = Color.WhiteSmoke
+        pnlContentWrapper.BackColor = Color.FromArgb(214, 230, 250)
         pnlContentWrapper.Controls.Add(pnlGridCard)
         pnlContentWrapper.Dock = DockStyle.Fill
         pnlContentWrapper.Location = New Point(0, 188)
@@ -264,7 +264,7 @@ Partial Class AlarmControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
+        BackColor = Color.FromArgb(214, 230, 250)
         Controls.Add(pnlContentWrapper)
         Controls.Add(pnlKpiBar)
         Controls.Add(pnlHeader)

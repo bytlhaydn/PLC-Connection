@@ -74,6 +74,14 @@ Public Class AlarmHistoryControl
     ' from re-triggering txtSearch_TextChanged/cboSearchField_SelectedIndexChanged.
     Private _suppressSearchEvent As Boolean = False
 
+    ' Professional/color polish pass: KPI tiles built in pnlKpiBar (see
+    ' BuildKpiBar) - Total/Active/Cleared come from a full
+    ' AlarmHistoryService.GetHistory() scan (the same O(n) cost this file's
+    ' own Filter/Search services already pay on every keystroke), Displayed
+    ' is just the grid's own current row count - no second tracking
+    ' mechanism.
+    Private ReadOnly _kpiValues As New Dictionary(Of String, Label)
+
     Public Sub New(alarmHistoryService As AlarmHistoryService, filterService As AlarmFilterService, searchService As AlarmSearchService, detailsService As AlarmDetailsService, acknowledgementService As AlarmAcknowledgementService, exportService As AlarmExportService, tagRepository As TagRepository)
 
         InitializeComponent()
@@ -89,6 +97,10 @@ Public Class AlarmHistoryControl
         InitializeGrid()
         InitializeFilterToolbar()
         InitializeSearchToolbar()
+        BuildKpiBar()
+        ApplyIcons()
+        AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
+
         RefreshGrid()
 
         AddHandler _alarmHistoryService.EntryAdded, AddressOf AlarmHistoryService_EntryAdded
@@ -96,6 +108,135 @@ Public Class AlarmHistoryControl
         AddHandler _acknowledgementService.AcknowledgementChanged, AddressOf AcknowledgementService_AcknowledgementChanged
 
         AddHandler Me.VisibleChanged, AddressOf AlarmHistoryControl_VisibleChanged
+
+    End Sub
+
+    ' Every action button sits on its own colored background now (see
+    ' AlarmHistoryControl.Designer.vb), so - same fix every other colored-
+    ' button page this session uses - each icon is requested with an
+    ' explicit white TintColor instead of IconService's default theme-
+    ' foreground color, which would be nearly invisible here.
+    Private Sub ApplyIcons()
+
+        Dim options As New IconOptions With {.Size = IconSize.Size20, .TintColor = Color.White}
+
+        ApplyButtonIcon(btnClearHistory, IconType.ActionDelete, options)
+        ApplyButtonIcon(btnDetails, IconType.StatusInfo, options)
+        ApplyButtonIcon(btnExportCsv, IconType.ActionExport, options)
+        ApplyButtonIcon(btnExportPdf, IconType.ActionExport, options)
+
+    End Sub
+
+    Private Sub ApplyButtonIcon(btn As Button, iconType As IconType, options As IconOptions)
+
+        btn.Image = IconService.Instance.GetIcon(iconType, options)
+        btn.ImageAlign = ContentAlignment.MiddleLeft
+        btn.TextImageRelation = TextImageRelation.ImageBeforeText
+
+    End Sub
+
+    Private Sub OnThemeChanged(effectiveTheme As AppTheme)
+
+        If InvokeRequired Then
+            Invoke(Sub() OnThemeChanged(effectiveTheme))
+            Return
+        End If
+
+        ApplyIcons()
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' KPI bar (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub BuildKpiBar()
+
+        Dim table As New TableLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .ColumnCount = 4,
+            .RowCount = 1
+        }
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        For i As Integer = 0 To 3
+            table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
+        Next
+
+        AddKpiTile(table, 0, "AlmHistKpiTotal", "Total", Color.Black, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 1, "AlmHistKpiActive", "Active", Color.Firebrick, Color.FromArgb(255, 240, 240))
+        AddKpiTile(table, 2, "AlmHistKpiCleared", "Cleared", Color.SeaGreen, Color.FromArgb(240, 250, 241))
+        AddKpiTile(table, 3, "AlmHistKpiDisplayed", "Displayed", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
+
+        pnlKpiBar.Controls.Add(table)
+
+    End Sub
+
+    Private Sub AddKpiTile(table As TableLayoutPanel, column As Integer, captionKey As String, captionFallback As String, valueColor As Color, tileBackColor As Color)
+
+        Dim card As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = tileBackColor,
+            .Margin = New Padding(6, 0, 6, 0)
+        }
+
+        Dim valueLbl As New Label() With {
+            .Text = "0",
+            .Dock = DockStyle.Fill,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = valueColor,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        Dim captionLbl As New Label() With {
+            .Text = captionFallback,
+            .Tag = captionKey,
+            .Dock = DockStyle.Bottom,
+            .Height = 22,
+            .Font = New Font("Segoe UI", 8.5F),
+            .ForeColor = Color.Gray,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        card.Controls.Add(valueLbl)
+        card.Controls.Add(captionLbl)
+
+        table.Controls.Add(card, column, 0)
+        _kpiValues(captionFallback) = valueLbl
+
+    End Sub
+
+    Private Sub RefreshKpiBar()
+
+        Dim allEntries As IReadOnlyList(Of AlarmHistoryEntry) = _alarmHistoryService.GetHistory()
+
+        Dim activeCount As Integer = 0
+        Dim clearedCount As Integer = 0
+
+        For Each entry As AlarmHistoryEntry In allEntries
+
+            If entry.State = AlarmHistoryState.Active Then
+                activeCount += 1
+            Else
+                clearedCount += 1
+            End If
+
+        Next
+
+        SetKpiValue("Total", allEntries.Count.ToString())
+        SetKpiValue("Active", activeCount.ToString())
+        SetKpiValue("Cleared", clearedCount.ToString())
+        SetKpiValue("Displayed", dgvHistory.Rows.Count.ToString())
+
+    End Sub
+
+    Private Sub SetKpiValue(key As String, text As String)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+            lbl.Text = text
+        End If
 
     End Sub
 
@@ -115,6 +256,45 @@ Public Class AlarmHistoryControl
         dgvHistory.ReadOnly = True
         dgvHistory.MultiSelect = False
         dgvHistory.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+
+        ' Professional/color polish pass: same modern grid styling already
+        ' applied to AlarmControl.dgvAlarms/every other grid this session -
+        ' header color/font, taller rows, softer selection/grid-line
+        ' colors. No column or data-binding behavior changes.
+        dgvHistory.EnableHeadersVisualStyles = False
+        dgvHistory.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 246, 248)
+        dgvHistory.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
+        dgvHistory.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        dgvHistory.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
+        dgvHistory.ColumnHeadersHeight = 36
+        dgvHistory.RowTemplate.Height = 32
+        dgvHistory.DefaultCellStyle.Font = New Font("Segoe UI", 9.5F)
+        dgvHistory.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 224, 255)
+        dgvHistory.DefaultCellStyle.SelectionForeColor = Color.Black
+        dgvHistory.DefaultCellStyle.Padding = New Padding(6, 0, 4, 0)
+        dgvHistory.GridColor = Color.FromArgb(232, 232, 232)
+
+    End Sub
+
+    Private Sub dgvHistory_CellMouseEnter(sender As Object, e As DataGridViewCellEventArgs) Handles dgvHistory.CellMouseEnter
+
+        If e.RowIndex >= 0 Then
+            dgvHistory.Rows(e.RowIndex).DefaultCellStyle.BackColor = Color.FromArgb(224, 236, 255)
+        End If
+
+    End Sub
+
+    Private Sub dgvHistory_CellMouseLeave(sender As Object, e As DataGridViewCellEventArgs) Handles dgvHistory.CellMouseLeave
+
+        If e.RowIndex >= 0 AndAlso e.RowIndex < dgvHistory.Rows.Count Then
+
+            Dim entry As AlarmHistoryEntry = TryCast(dgvHistory.Rows(e.RowIndex).Tag, AlarmHistoryEntry)
+
+            If entry IsNot Nothing Then
+                ApplyRowColor(dgvHistory.Rows(e.RowIndex), entry.State)
+            End If
+
+        End If
 
     End Sub
 
@@ -449,6 +629,8 @@ Public Class AlarmHistoryControl
                 AddHistoryRow(entry, insertAtTop:=False)
             Next
 
+            RefreshKpiBar()
+
         Catch ex As Exception
 
             LoggingService.Instance.LogError($"Alarm History grid refresh failed: {ex.Message}", "AlarmHistoryControl")
@@ -484,12 +666,17 @@ Public Class AlarmHistoryControl
         ' A filter and/or search is active and this new occurrence doesn't
         ' match (e.g. State = Cleared is selected, or the search text isn't
         ' found in it) - still recorded in AlarmHistoryService, just not
-        ' shown in the current view.
+        ' shown in the current view. Either way, Total/Active/Cleared (and,
+        ' if the row was actually added, Displayed) need to reflect it, so
+        ' RefreshKpiBar() always runs before returning.
         If Not BelongsInCurrentView(entry) Then
+            RefreshKpiBar()
             Return
         End If
 
         AddHistoryRow(entry, insertAtTop:=True)
+
+        RefreshKpiBar()
 
     End Sub
 
@@ -530,6 +717,8 @@ Public Class AlarmHistoryControl
             AddHistoryRow(entry, insertAtTop:=True)
 
         End If
+
+        RefreshKpiBar()
 
     End Sub
 
@@ -585,6 +774,7 @@ Public Class AlarmHistoryControl
             _rowsByEntry(entry) = row
 
             ApplyRowColor(row, entry.State)
+            ApplySeverityColor(row, entry.Severity)
             ApplySearchHighlight(row)
 
         Catch ex As Exception
@@ -595,17 +785,50 @@ Public Class AlarmHistoryControl
 
     End Sub
 
+    ' Softer, more professional tint than the original flat
+    ' LightPink/LightGreen fill - matches AlarmControl's own Active/
+    ' Cleared row treatment for the same live alarm state, so the two
+    ' pages read consistently.
     Private Sub ApplyRowColor(row As DataGridViewRow, state As AlarmHistoryState)
 
         Select Case state
 
             Case AlarmHistoryState.Active
-                row.DefaultCellStyle.BackColor = Color.LightPink
+                row.DefaultCellStyle.BackColor = Color.FromArgb(255, 240, 241)
+                row.Cells(colState.Index).Style.ForeColor = Color.Firebrick
+                row.Cells(colState.Index).Style.Font = New Font(dgvHistory.Font, FontStyle.Bold)
 
             Case AlarmHistoryState.Cleared
-                row.DefaultCellStyle.BackColor = Color.LightGreen
+                row.DefaultCellStyle.BackColor = Color.FromArgb(240, 250, 242)
+                row.Cells(colState.Index).Style.ForeColor = Color.SeaGreen
+                row.Cells(colState.Index).Style.Font = New Font(dgvHistory.Font, FontStyle.Regular)
 
         End Select
+
+    End Sub
+
+    ' Colors the Severity cell from the entry's own AlarmSeverity (never
+    ' the already-localized display string), so this stays correct
+    ' regardless of the active UI language.
+    Private Sub ApplySeverityColor(row As DataGridViewRow, severity As AlarmSeverity)
+
+        Dim color As Color
+
+        Select Case severity
+
+            Case AlarmSeverity.Error
+                color = Color.Firebrick
+
+            Case AlarmSeverity.Warning
+                color = Color.FromArgb(230, 126, 34)
+
+            Case Else
+                color = Color.RoyalBlue
+
+        End Select
+
+        row.Cells(colSeverity.Index).Style.ForeColor = color
+        row.Cells(colSeverity.Index).Style.Font = New Font(dgvHistory.Font, FontStyle.Bold)
 
     End Sub
 
@@ -707,6 +930,8 @@ Public Class AlarmHistoryControl
 
             dgvHistory.Rows.Clear()
             _rowsByEntry.Clear()
+
+            RefreshKpiBar()
 
         Catch ex As Exception
 

@@ -10,6 +10,13 @@ Public Class AlarmStatisticsControl
 
     Private ReadOnly _statisticsService As AlarmHistoryStatisticsService
 
+    ' Professional/color polish pass: KPI tiles built in pnlKpiBar (see
+    ' BuildKpiBar), same data-driven approach every other redesigned page's
+    ' KPI row this session already uses. Purely a display-layer change - the
+    ' ten metrics themselves still come straight from whatever
+    ' AlarmHistoryStatisticsService publishes.
+    Private ReadOnly _kpiValues As New Dictionary(Of String, Label)
+
     Public Sub New(statisticsService As AlarmHistoryStatisticsService)
 
         InitializeComponent()
@@ -17,6 +24,7 @@ Public Class AlarmStatisticsControl
         _statisticsService = statisticsService
 
         InitializeCharts()
+        BuildKpiBar()
 
         RenderStatistics(_statisticsService.GetStatistics())
 
@@ -66,6 +74,89 @@ Public Class AlarmStatisticsControl
 
     End Sub
 
+    ' -----------------------------------------------------------------
+    ' KPI bar (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub BuildKpiBar()
+
+        Dim table As New TableLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .ColumnCount = 5,
+            .RowCount = 2
+        }
+
+        For i As Integer = 0 To 4
+            table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
+        Next
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+
+        AddKpiTile(table, 0, 0, "Total", "AlmStatTotal", "Total Alarms", Color.Black, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 1, 0, "Active", "AlmStatActive", "Active", Color.Firebrick, Color.FromArgb(255, 240, 240))
+        AddKpiTile(table, 2, 0, "Cleared", "AlmStatCleared", "Cleared", Color.SeaGreen, Color.FromArgb(240, 250, 241))
+        AddKpiTile(table, 3, 0, "Acknowledged", "AlmStatAcknowledged", "Acknowledged", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
+        AddKpiTile(table, 4, 0, "Critical", "AlmStatCritical", "Critical", Color.DarkRed, Color.FromArgb(255, 235, 235))
+
+        AddKpiTile(table, 0, 1, "Warning", "AlmStatWarning", "Warning", Color.DarkOrange, Color.FromArgb(255, 247, 235))
+        AddKpiTile(table, 1, 1, "Information", "AlmStatInformation", "Information", Color.DimGray, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 2, 1, "AvgDuration", "AlmStatAvgDuration", "Average Duration", Color.FromArgb(106, 27, 154), Color.FromArgb(248, 240, 255), 13.0F)
+        AddKpiTile(table, 3, 1, "LongestDuration", "AlmStatLongestDuration", "Longest Duration", Color.Teal, Color.FromArgb(235, 250, 250), 13.0F)
+        AddKpiTile(table, 4, 1, "MostFrequent", "AlmStatMostFrequent", "Most Frequent Alarm", Color.FromArgb(180, 140, 0), Color.FromArgb(255, 250, 235), 11.0F)
+
+        pnlKpiBar.Controls.Add(table)
+
+    End Sub
+
+    Private Sub AddKpiTile(table As TableLayoutPanel, column As Integer, row As Integer, kpiKey As String, captionKey As String, captionFallback As String, valueColor As Color, tileBackColor As Color, Optional valueFontSize As Single = 16.0F)
+
+        Dim card As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = tileBackColor,
+            .Margin = New Padding(6, 4, 6, 4)
+        }
+
+        Dim valueLbl As New Label() With {
+            .Text = "0",
+            .Dock = DockStyle.Fill,
+            .Font = New Font("Segoe UI", valueFontSize, FontStyle.Bold),
+            .ForeColor = valueColor,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .AutoEllipsis = True
+        }
+
+        Dim captionLbl As New Label() With {
+            .Text = captionFallback,
+            .Tag = captionKey,
+            .Dock = DockStyle.Bottom,
+            .Height = 20,
+            .Font = New Font("Segoe UI", 8.0F),
+            .ForeColor = Color.Gray,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        card.Controls.Add(valueLbl)
+        card.Controls.Add(captionLbl)
+
+        table.Controls.Add(card, column, row)
+        _kpiValues(kpiKey) = valueLbl
+
+    End Sub
+
+    Private Sub SetKpiValue(key As String, text As String)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+
+            If lbl.Text <> text Then
+                lbl.Text = text
+            End If
+
+        End If
+
+    End Sub
+
     ' PollingService's Timer (and therefore every event this control reacts
     ' to - Alarm Raised/Cleared/Acknowledged/History Cleared) already runs
     ' on the UI thread elsewhere in this app, but this guard is kept anyway,
@@ -85,21 +176,21 @@ Public Class AlarmStatisticsControl
 
         Try
 
-            SetLabelIfChanged(lblTotalValue, stats.TotalAlarms.ToString())
-            SetLabelIfChanged(lblActiveValue, stats.ActiveAlarms.ToString())
-            SetLabelIfChanged(lblClearedValue, stats.ClearedAlarms.ToString())
-            SetLabelIfChanged(lblAcknowledgedValue, stats.AcknowledgedAlarms.ToString())
-            SetLabelIfChanged(lblCriticalValue, stats.CriticalAlarms.ToString())
-            SetLabelIfChanged(lblWarningValue, stats.WarningAlarms.ToString())
-            SetLabelIfChanged(lblInformationValue, stats.InformationAlarms.ToString())
+            SetKpiValue("Total", stats.TotalAlarms.ToString())
+            SetKpiValue("Active", stats.ActiveAlarms.ToString())
+            SetKpiValue("Cleared", stats.ClearedAlarms.ToString())
+            SetKpiValue("Acknowledged", stats.AcknowledgedAlarms.ToString())
+            SetKpiValue("Critical", stats.CriticalAlarms.ToString())
+            SetKpiValue("Warning", stats.WarningAlarms.ToString())
+            SetKpiValue("Information", stats.InformationAlarms.ToString())
 
-            SetLabelIfChanged(lblAvgDurationValue,
+            SetKpiValue("AvgDuration",
                 If(stats.AverageAlarmDuration.HasValue, stats.AverageAlarmDuration.Value.ToString("hh\:mm\:ss"), "N/A"))
 
-            SetLabelIfChanged(lblLongestDurationValue,
+            SetKpiValue("LongestDuration",
                 If(stats.LongestAlarmDuration.HasValue, stats.LongestAlarmDuration.Value.ToString("hh\:mm\:ss"), "N/A"))
 
-            SetLabelIfChanged(lblMostFrequentValue,
+            SetKpiValue("MostFrequent",
                 If(stats.MostFrequentAlarm IsNot Nothing AndAlso stats.MostFrequentAlarm.OccurrenceCount > 0,
                    $"{stats.MostFrequentAlarm.AlarmName} ({stats.MostFrequentAlarm.OccurrenceCount})",
                    "N/A"))
@@ -112,17 +203,6 @@ Public Class AlarmStatisticsControl
             LoggingService.Instance.LogError($"Statistics render failed: {ex.Message}", "AlarmStatisticsControl")
 
         End Try
-
-    End Sub
-
-    ' Avoids an unnecessary redraw when a card's text hasn't actually
-    ' changed - the same technique DashboardControl already established for
-    ' its own live-updating cards.
-    Private Sub SetLabelIfChanged(lbl As Label, newText As String)
-
-        If lbl.Text <> newText Then
-            lbl.Text = newText
-        End If
 
     End Sub
 

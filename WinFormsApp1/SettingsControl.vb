@@ -16,13 +16,16 @@ Public Class SettingsControl
     ' (now Public) PopulateFromRepository() - no new refresh method.
     Private ReadOnly _tagManagerPage As TagManagerControl
 
-    ' Temporary diagnostic-only field (Sprint 13.1/13.2) backing the Test
-    ' TIA Connection / Open TIA Project / Close Project buttons. One
-    ' instance for this control's lifetime, so a project opened via one
-    ' button click stays open for a later "Close Project" click - unlike
-    ' Sprint 13.1's original short-lived Using-scoped instance, this one
-    ' must persist across separate button clicks.
-    Private ReadOnly _tiaProjectService As New TIAProjectService()
+    ' Backs the Test TIA Connection / Open TIA Project / Close Project /
+    ' Browse / Import / Synchronization buttons below. Tag Manager TIA
+    ' Integration Task: this is no longer this control's own private
+    ' instance (it used to construct its own New TIAProjectService() here) -
+    ' it is now the single shared instance Form1 owns and also hands to
+    ' WatchModeService and TagManagerControl, so "a project is already
+    ' open" means the same thing whether it was opened from here or from
+    ' Tag Manager's own "Import from TIA Portal" menu item, and there is
+    ' only ever one TiaPortal process for the whole application.
+    Private ReadOnly _tiaProjectService As TIAProjectService
 
     Private _loadedSettings As PLCSettings
 
@@ -63,7 +66,8 @@ Public Class SettingsControl
         databaseSettingsService As DatabaseSettingsService,
         backupService As BackupService,
         themeSettingsService As ThemeSettingsService,
-        languageSettingsService As LanguageSettingsService)
+        languageSettingsService As LanguageSettingsService,
+        tiaProjectService As TIAProjectService)
 
         InitializeComponent()
 
@@ -81,6 +85,7 @@ Public Class SettingsControl
         _backupService = backupService
         _themeSettingsService = themeSettingsService
         _languageSettingsService = languageSettingsService
+        _tiaProjectService = tiaProjectService
 
         cmbCpuType.Items.Clear()
         cmbCpuType.Items.Add("S7-1200")

@@ -89,6 +89,14 @@ Public Class TrendControl
     ' programmatic SelectedIndex changes (e.g. ResetToLive).
     Private _suppressTimeRangeEvent As Boolean = False
 
+    ' Professional/color polish pass: KPI tiles built in pnlKpiBar (see
+    ' BuildKpiBar) - counts come straight from TrendService/
+    ' TrendNavigationService/TrendEngine, refreshed alongside UpdateLegend()
+    ' (both always change together, whenever a Series is added/removed/
+    ' shown/hidden) and the Live/Auto Scroll toggles, never a second
+    ' tracking mechanism.
+    Private ReadOnly _kpiValues As New Dictionary(Of String, Label)
+
     Public Sub New(trendService As TrendService, tagRepository As TagRepository, navigationService As TrendNavigationService, trendEngine As TrendEngine, timeRangeService As TrendTimeRangeService, exportService As TrendExportService)
 
         InitializeComponent()
@@ -102,6 +110,9 @@ Public Class TrendControl
 
         InitializeChart()
         InitializeTimeRangeComboBox()
+        BuildKpiBar()
+        ApplyIcons()
+        AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
 
         pnlLegend.Visible = _displaySettings.ShowLegend
 
@@ -112,6 +123,7 @@ Public Class TrendControl
         UpdateLiveButtonText()
         UpdateAutoScrollButtonText()
         ApplyTimeRangeToChart()
+        RefreshKpiBar()
 
         ' This page is Docked in/out of pnlContent rather than reconstructed
         ' per visit (see Form1.LoadPage), so VisibleChanged - not the
@@ -132,6 +144,154 @@ Public Class TrendControl
 
         If Me.Visible Then
             LoggingService.Instance.LogInfo("Trend page opened.", "TrendControl")
+        End If
+
+    End Sub
+
+    ' Every action button sits on its own colored background now (see
+    ' TrendControl.Designer.vb), so - same fix every other colored-button
+    ' page this session uses - each icon is requested with an explicit
+    ' white TintColor instead of IconService's default theme-foreground
+    ' color, which would be nearly invisible here. Only buttons with a
+    ' clear matching glyph get one - Zoom/Pan/Auto Scale/Live/Auto Scroll
+    ' already communicate their action through text alone.
+    Private Sub ApplyIcons()
+
+        Dim options As New IconOptions With {.Size = IconSize.Size20, .TintColor = Color.White}
+
+        ApplyButtonIcon(btnAddToTrend, IconType.ActionAdd, options)
+        ApplyButtonIcon(btnRemoveTag, IconType.ActionDelete, options)
+        ApplyButtonIcon(btnRemoveAllTags, IconType.ActionDelete, options)
+        ApplyButtonIcon(btnResetView, IconType.ActionRefresh, options)
+        ApplyButtonIcon(btnResetToLive, IconType.ActionRefresh, options)
+        ApplyButtonIcon(btnExportCsv, IconType.ActionExport, options)
+        ApplyButtonIcon(btnExportPng, IconType.ActionExport, options)
+
+    End Sub
+
+    Private Sub ApplyButtonIcon(btn As Button, iconType As IconType, options As IconOptions)
+
+        btn.Image = IconService.Instance.GetIcon(iconType, options)
+        btn.ImageAlign = ContentAlignment.MiddleLeft
+        btn.TextImageRelation = TextImageRelation.ImageBeforeText
+
+    End Sub
+
+    Private Sub OnThemeChanged(effectiveTheme As AppTheme)
+
+        If InvokeRequired Then
+            Invoke(Sub() OnThemeChanged(effectiveTheme))
+            Return
+        End If
+
+        ApplyIcons()
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' KPI bar (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub BuildKpiBar()
+
+        Dim table As New TableLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .ColumnCount = 4,
+            .RowCount = 1
+        }
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        For i As Integer = 0 To 3
+            table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 25.0F))
+        Next
+
+        AddKpiTile(table, 0, "TrendKpiSeries", "Trend Series", Color.Black, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 1, "TrendKpiVisible", "Visible", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
+        AddKpiTile(table, 2, "TrendKpiLive", "Live", Color.SeaGreen, Color.FromArgb(240, 250, 241))
+        AddKpiTile(table, 3, "TrendKpiAutoScroll", "Auto Scroll", Color.SeaGreen, Color.FromArgb(240, 250, 241))
+
+        pnlKpiBar.Controls.Add(table)
+
+    End Sub
+
+    Private Sub AddKpiTile(table As TableLayoutPanel, column As Integer, captionKey As String, captionFallback As String, valueColor As Color, tileBackColor As Color)
+
+        Dim card As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = tileBackColor,
+            .Margin = New Padding(6, 0, 6, 0)
+        }
+
+        Dim valueLbl As New Label() With {
+            .Text = "0",
+            .Dock = DockStyle.Fill,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = valueColor,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .AutoEllipsis = True
+        }
+
+        Dim captionLbl As New Label() With {
+            .Text = captionFallback,
+            .Tag = captionKey,
+            .Dock = DockStyle.Bottom,
+            .Height = 22,
+            .Font = New Font("Segoe UI", 8.5F),
+            .ForeColor = Color.Gray,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        card.Controls.Add(valueLbl)
+        card.Controls.Add(captionLbl)
+
+        table.Controls.Add(card, column, 0)
+        _kpiValues(captionFallback) = valueLbl
+
+    End Sub
+
+    Private Sub RefreshKpiBar()
+
+        Dim allSeries As IReadOnlyList(Of TrendSeries) = _trendService.GetSeries()
+
+        Dim visibleCount As Integer = 0
+
+        For Each series As TrendSeries In allSeries
+
+            If series.Visible Then
+                visibleCount += 1
+            End If
+
+        Next
+
+        SetKpiValue("Trend Series", allSeries.Count.ToString())
+        SetKpiValue("Visible", visibleCount.ToString())
+
+        Dim liveKey As String = If(_trendEngine.IsPaused, StringKeys.TrendLiveOff, StringKeys.TrendLiveOn)
+        SetKpiValue("Live", LocalizationService.Instance.Translate(liveKey))
+        SetKpiColor("Live", If(_trendEngine.IsPaused, Color.Gray, Color.SeaGreen))
+
+        Dim autoScrollKey As String = If(_navigationService.State.AutoScrollEnabled, StringKeys.TrendAutoScrollOn, StringKeys.TrendAutoScrollOff)
+        SetKpiValue("Auto Scroll", LocalizationService.Instance.Translate(autoScrollKey))
+        SetKpiColor("Auto Scroll", If(_navigationService.State.AutoScrollEnabled, Color.RoyalBlue, Color.Gray))
+
+    End Sub
+
+    Private Sub SetKpiValue(key As String, text As String)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+            lbl.Text = text
+        End If
+
+    End Sub
+
+    Private Sub SetKpiColor(key As String, color As Color)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+            lbl.ForeColor = color
         End If
 
     End Sub
@@ -300,6 +460,7 @@ Public Class TrendControl
         PopulateAvailableTags()
         RefreshSelectedTagsList()
         UpdateLegend()
+        RefreshKpiBar()
 
         ' The very first Series establishes the initial full-range view;
         ' after that, adding another Tag never resets whatever Zoom/Pan the
@@ -331,6 +492,7 @@ Public Class TrendControl
         PopulateAvailableTags()
         RefreshSelectedTagsList()
         UpdateLegend()
+        RefreshKpiBar()
         ApplyTimeRangeToChart()
 
     End Sub
@@ -360,6 +522,7 @@ Public Class TrendControl
         PopulateAvailableTags()
         RefreshSelectedTagsList()
         UpdateLegend()
+        RefreshKpiBar()
 
         _navigationService.ResetView()
         UpdateAutoScaleButtonText()
@@ -389,6 +552,7 @@ Public Class TrendControl
         UpdateSeriesVisibilityOnChart(series.TagId, newVisible)
 
         UpdateLegend()
+        RefreshKpiBar()
 
         ' A newly hidden/shown Series can change what Auto Scale should fit
         ' the Y axis to, even though the X window itself never moves here.
@@ -527,6 +691,10 @@ Public Class TrendControl
         btnAutoScale.Tag = key
         btnAutoScale.Text = LocalizationService.Instance.Translate(key)
 
+        ' Professional/color polish pass: the button's own color now
+        ' reinforces On/Off, not just its text.
+        btnAutoScale.BackColor = If(_navigationService.State.AutoScaleEnabled, Color.Teal, Color.Gray)
+
     End Sub
 
     ' --------------------------------------------------------------
@@ -615,6 +783,7 @@ Public Class TrendControl
         End If
 
         UpdateLiveButtonText()
+        RefreshKpiBar()
 
     End Sub
 
@@ -627,6 +796,7 @@ Public Class TrendControl
         End If
 
         UpdateAutoScrollButtonText()
+        RefreshKpiBar()
 
     End Sub
 
@@ -636,6 +806,10 @@ Public Class TrendControl
         btnToggleLive.Tag = key
         btnToggleLive.Text = LocalizationService.Instance.Translate(key)
 
+        ' Professional/color polish pass: the button's own color now
+        ' reinforces On/Off, not just its text.
+        btnToggleLive.BackColor = If(_trendEngine.IsPaused, Color.Gray, Color.SeaGreen)
+
     End Sub
 
     Private Sub UpdateAutoScrollButtonText()
@@ -643,6 +817,10 @@ Public Class TrendControl
         Dim key As String = If(_navigationService.State.AutoScrollEnabled, StringKeys.TrendAutoScrollOn, StringKeys.TrendAutoScrollOff)
         btnAutoScroll.Tag = key
         btnAutoScroll.Text = LocalizationService.Instance.Translate(key)
+
+        ' Professional/color polish pass: the button's own color now
+        ' reinforces On/Off, not just its text.
+        btnAutoScroll.BackColor = If(_navigationService.State.AutoScrollEnabled, Color.RoyalBlue, Color.Gray)
 
     End Sub
 
@@ -674,6 +852,7 @@ Public Class TrendControl
             If selectedRange <> TrendTimeRange.Custom Then
                 ApplyTimeRangeToChart()
                 UpdateAutoScrollButtonText()
+                RefreshKpiBar()
             End If
 
         Catch ex As Exception
@@ -692,6 +871,7 @@ Public Class TrendControl
             _timeRangeService.SetCustomRange(dtpCustomStart.Value, dtpCustomEnd.Value)
             ApplyTimeRangeToChart()
             UpdateAutoScrollButtonText()
+            RefreshKpiBar()
 
         Catch ex As Exception
 
@@ -721,6 +901,7 @@ Public Class TrendControl
 
             ApplyTimeRangeToChart()
             UpdateAutoScrollButtonText()
+            RefreshKpiBar()
 
         Catch ex As Exception
 

@@ -753,7 +753,7 @@ Partial Class Form1
         '
         ' pnlMenu
         '
-        pnlMenu.BackColor = SystemColors.ControlDarkDark
+        pnlMenu.BackColor = Color.FromArgb(30, 41, 59)
         pnlMenu.Controls.Add(btnSettings)
         pnlMenu.Controls.Add(btnLogViewer)
         pnlMenu.Controls.Add(btnAlarmReports)
@@ -789,7 +789,7 @@ Partial Class Form1
         '
         ' btnLogViewer
         ' 
-        btnLogViewer.BackColor = Color.DimGray
+        btnLogViewer.BackColor = Color.FromArgb(30, 41, 59)
         btnLogViewer.Cursor = Cursors.Hand
         btnLogViewer.Dock = DockStyle.Top
         btnLogViewer.FlatStyle = FlatStyle.Flat
@@ -805,7 +805,7 @@ Partial Class Form1
         ' 
         ' btnAlarmReports
         ' 
-        btnAlarmReports.BackColor = Color.DimGray
+        btnAlarmReports.BackColor = Color.FromArgb(30, 41, 59)
         btnAlarmReports.Cursor = Cursors.Hand
         btnAlarmReports.Dock = DockStyle.Top
         btnAlarmReports.FlatStyle = FlatStyle.Flat
@@ -821,7 +821,7 @@ Partial Class Form1
         ' 
         ' btnAlarmStatistics
         ' 
-        btnAlarmStatistics.BackColor = Color.DimGray
+        btnAlarmStatistics.BackColor = Color.FromArgb(30, 41, 59)
         btnAlarmStatistics.Cursor = Cursors.Hand
         btnAlarmStatistics.Dock = DockStyle.Top
         btnAlarmStatistics.FlatStyle = FlatStyle.Flat
@@ -837,7 +837,7 @@ Partial Class Form1
         ' 
         ' btnAlarmTimeline
         ' 
-        btnAlarmTimeline.BackColor = Color.DimGray
+        btnAlarmTimeline.BackColor = Color.FromArgb(30, 41, 59)
         btnAlarmTimeline.Cursor = Cursors.Hand
         btnAlarmTimeline.Dock = DockStyle.Top
         btnAlarmTimeline.FlatStyle = FlatStyle.Flat
@@ -853,7 +853,7 @@ Partial Class Form1
         ' 
         ' btnAlarmHistory
         ' 
-        btnAlarmHistory.BackColor = Color.DimGray
+        btnAlarmHistory.BackColor = Color.FromArgb(30, 41, 59)
         btnAlarmHistory.Cursor = Cursors.Hand
         btnAlarmHistory.Dock = DockStyle.Top
         btnAlarmHistory.FlatStyle = FlatStyle.Flat
@@ -869,7 +869,7 @@ Partial Class Form1
         ' 
         ' btnSettings
         ' 
-        btnSettings.BackColor = Color.DimGray
+        btnSettings.BackColor = Color.FromArgb(30, 41, 59)
         btnSettings.Cursor = Cursors.Hand
         btnSettings.Dock = DockStyle.Top
         btnSettings.FlatStyle = FlatStyle.Flat
@@ -885,7 +885,7 @@ Partial Class Form1
         ' 
         ' btnTrend
         ' 
-        btnTrend.BackColor = Color.DimGray
+        btnTrend.BackColor = Color.FromArgb(30, 41, 59)
         btnTrend.Cursor = Cursors.Hand
         btnTrend.Dock = DockStyle.Top
         btnTrend.FlatStyle = FlatStyle.Flat
@@ -901,7 +901,7 @@ Partial Class Form1
         ' 
         ' btnPlcManager
         ' 
-        btnPlcManager.BackColor = Color.DimGray
+        btnPlcManager.BackColor = Color.FromArgb(30, 41, 59)
         btnPlcManager.Cursor = Cursors.Hand
         btnPlcManager.Dock = DockStyle.Top
         btnPlcManager.FlatStyle = FlatStyle.Flat
@@ -917,7 +917,7 @@ Partial Class Form1
         ' 
         ' btnWatchTable
         ' 
-        btnWatchTable.BackColor = Color.DimGray
+        btnWatchTable.BackColor = Color.FromArgb(30, 41, 59)
         btnWatchTable.Cursor = Cursors.Hand
         btnWatchTable.Dock = DockStyle.Top
         btnWatchTable.FlatStyle = FlatStyle.Flat
@@ -933,7 +933,7 @@ Partial Class Form1
         ' 
         ' btnTagManager
         ' 
-        btnTagManager.BackColor = Color.DimGray
+        btnTagManager.BackColor = Color.FromArgb(30, 41, 59)
         btnTagManager.Cursor = Cursors.Hand
         btnTagManager.Dock = DockStyle.Top
         btnTagManager.FlatStyle = FlatStyle.Flat
@@ -949,7 +949,7 @@ Partial Class Form1
         ' 
         ' btnLogs
         ' 
-        btnLogs.BackColor = Color.DimGray
+        btnLogs.BackColor = Color.FromArgb(30, 41, 59)
         btnLogs.Cursor = Cursors.Hand
         btnLogs.Dock = DockStyle.Top
         btnLogs.FlatStyle = FlatStyle.Flat
@@ -965,7 +965,7 @@ Partial Class Form1
         ' 
         ' btnAlarms
         ' 
-        btnAlarms.BackColor = Color.DimGray
+        btnAlarms.BackColor = Color.FromArgb(30, 41, 59)
         btnAlarms.Cursor = Cursors.Hand
         btnAlarms.Dock = DockStyle.Top
         btnAlarms.FlatStyle = FlatStyle.Flat
@@ -981,7 +981,7 @@ Partial Class Form1
         ' 
         ' btnDiagnostics
         ' 
-        btnDiagnostics.BackColor = Color.DimGray
+        btnDiagnostics.BackColor = Color.FromArgb(30, 41, 59)
         btnDiagnostics.Dock = DockStyle.Top
         btnDiagnostics.FlatStyle = FlatStyle.Flat
         btnDiagnostics.Font = New Font("Segoe UI", 10.0F)
@@ -996,7 +996,7 @@ Partial Class Form1
         ' 
         ' btnPLCMonitor
         ' 
-        btnPLCMonitor.BackColor = Color.DimGray
+        btnPLCMonitor.BackColor = Color.FromArgb(30, 41, 59)
         btnPLCMonitor.Cursor = Cursors.Hand
         btnPLCMonitor.Dock = DockStyle.Top
         btnPLCMonitor.FlatStyle = FlatStyle.Flat
@@ -1012,7 +1012,7 @@ Partial Class Form1
         ' 
         ' btnDashboard
         ' 
-        btnDashboard.BackColor = Color.DimGray
+        btnDashboard.BackColor = Color.FromArgb(30, 41, 59)
         btnDashboard.Dock = DockStyle.Top
         btnDashboard.FlatStyle = FlatStyle.Flat
         btnDashboard.Font = New Font("Segoe UI", 10.0F)
@@ -1042,7 +1042,7 @@ Partial Class Form1
         ' 
         ' pnlContent
         ' 
-        pnlContent.BackColor = Color.WhiteSmoke
+        pnlContent.BackColor = Color.FromArgb(214, 230, 250)
         pnlContent.Dock = DockStyle.Fill
         pnlContent.Location = New Point(240, 0)
         pnlContent.Name = "pnlContent"

@@ -114,7 +114,7 @@ Public Class AlarmControl
         AddKpiTile(table, 2, "AlmStatCritical", "Critical", Color.Firebrick, Color.FromArgb(255, 240, 240))
         AddKpiTile(table, 3, "AlmStatWarning", "Warning", Color.FromArgb(230, 126, 34), Color.FromArgb(255, 246, 235))
         AddKpiTile(table, 4, "AlmStatInformation", "Information", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
-        AddKpiTile(table, 5, "AlmCtlLastAlarmCaption", "Last Alarm", Color.FromArgb(60, 60, 60), Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 5, "AlmCtlLastAlarmCaption", "Last Alarm", Color.Black, Color.FromArgb(244, 245, 247))
 
         pnlKpiBar.Controls.Add(table)
 

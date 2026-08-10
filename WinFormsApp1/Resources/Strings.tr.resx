@@ -65,19 +65,19 @@
     <value>Ayarlar</value>
   </data>
   <data name="NavAlarmHistory" xml:space="preserve">
-    <value>📜  Alarm Geçmişi</value>
+    <value>Alarm Geçmişi</value>
   </data>
   <data name="NavAlarmTimeline" xml:space="preserve">
-    <value>⏱  Alarm Zaman Çizelgesi</value>
+    <value>Alarm Zaman Çizelgesi</value>
   </data>
   <data name="NavAlarmStatistics" xml:space="preserve">
-    <value>📊  Alarm İstatistikleri</value>
+    <value>Alarm İstatistikleri</value>
   </data>
   <data name="NavAlarmReports" xml:space="preserve">
-    <value>📄  Alarm Raporları</value>
+    <value>Alarm Raporları</value>
   </data>
   <data name="NavLogViewer" xml:space="preserve">
-    <value>📜  Kayıt Görüntüleyici</value>
+    <value>Kayıt Görüntüleyici</value>
   </data>
   <data name="NavAppSettings" xml:space="preserve">
     <value>⚙  Uygulama Ayarları</value>
@@ -255,6 +255,10 @@
   <data name="AlmCtlColAcknowledged" xml:space="preserve"><value>Onaylandı</value></data>
   <data name="AlmHistPageTitle" xml:space="preserve"><value>Alarm Geçmişi</value></data>
   <data name="AlmHistPageDescription" xml:space="preserve"><value>Temizlenen alarmlar dahil her alarm oluşumu. En yeniden eskiye.</value></data>
+  <data name="AlmHistKpiTotal" xml:space="preserve"><value>Toplam</value></data>
+  <data name="AlmHistKpiActive" xml:space="preserve"><value>Aktif</value></data>
+  <data name="AlmHistKpiCleared" xml:space="preserve"><value>Temizlendi</value></data>
+  <data name="AlmHistKpiDisplayed" xml:space="preserve"><value>Görüntülenen</value></data>
   <data name="AlmHistClearHistory" xml:space="preserve"><value>Geçmişi Temizle</value></data>
   <data name="AlmHistDetails" xml:space="preserve"><value>Alarm Ayrıntıları</value></data>
   <data name="AlmHistExportCsv" xml:space="preserve"><value>CSV Dışa Aktar</value></data>
@@ -290,6 +294,10 @@
   <data name="AlmTimeColTag" xml:space="preserve"><value>Etiket</value></data>
   <data name="AlmTimeColAlarm" xml:space="preserve"><value>Alarm</value></data>
   <data name="AlmTimeColDescription" xml:space="preserve"><value>Açıklama</value></data>
+  <data name="AlmTimeKpiTotal" xml:space="preserve"><value>Toplam Olay</value></data>
+  <data name="AlmTimeKpiRaised" xml:space="preserve"><value>Oluşturuldu</value></data>
+  <data name="AlmTimeKpiCleared" xml:space="preserve"><value>Temizlendi</value></data>
+  <data name="AlmTimeKpiDisplayed" xml:space="preserve"><value>Gösterilen</value></data>
   <data name="AlmStatPageTitle" xml:space="preserve"><value>Alarm İstatistikleri</value></data>
   <data name="AlmStatPageDescription" xml:space="preserve"><value>Alarm Geçmişinden hesaplanan canlı, salt okunur istatistikler.</value></data>
   <data name="AlmStatTotal" xml:space="preserve"><value>Toplam Alarm</value></data>
@@ -352,6 +360,10 @@
   <data name="AlmDetFormTitle" xml:space="preserve"><value>Alarm Ayrıntıları</value></data>
   <data name="TrendPageTitle" xml:space="preserve"><value>Eğilim İzleme</value></data>
   <data name="TrendPageDescription" xml:space="preserve"><value>Birlikte tek bir grafikte çizmek için Etiket Yöneticisinden birden çok Etiket ekleyin.</value></data>
+  <data name="TrendKpiSeries" xml:space="preserve"><value>Trend Serisi</value></data>
+  <data name="TrendKpiVisible" xml:space="preserve"><value>Görünür</value></data>
+  <data name="TrendKpiLive" xml:space="preserve"><value>Canlı</value></data>
+  <data name="TrendKpiAutoScroll" xml:space="preserve"><value>Otomatik Kaydırma</value></data>
   <data name="TrendAvailableTags" xml:space="preserve"><value>Kullanılabilir Etiketler</value></data>
   <data name="TrendAddToTrend" xml:space="preserve"><value>Eğilime Ekle  →</value></data>
   <data name="TrendSelectedTags" xml:space="preserve"><value>Seçili Eğilim Etiketleri</value></data>
@@ -413,9 +425,17 @@
   <data name="LogViewColSource" xml:space="preserve"><value>Kaynak</value></data>
   <data name="LogViewColMessage" xml:space="preserve"><value>Mesaj</value></data>
   <data name="LogViewColThread" xml:space="preserve"><value>İş Parçacığı</value></data>
+  <data name="LogViewKpiTotal" xml:space="preserve"><value>Toplam</value></data>
+  <data name="LogViewKpiWarning" xml:space="preserve"><value>Uyarı</value></data>
+  <data name="LogViewKpiError" xml:space="preserve"><value>Hata</value></data>
+  <data name="LogViewKpiCritical" xml:space="preserve"><value>Kritik</value></data>
+  <data name="LogViewKpiDisplayed" xml:space="preserve"><value>Gösterilen</value></data>
   <data name="WatchPageTitle" xml:space="preserve"><value>İzleme Tablosu</value></data>
   <data name="WatchPageDescription" xml:space="preserve"><value>Etiket Yöneticisindeki mevcut Etiketleri İzleme Listelerinde düzenleyin.</value></data>
   <data name="WatchListsTitle" xml:space="preserve"><value>İzleme Listeleri</value></data>
+  <data name="WatchKpiLists" xml:space="preserve"><value>İzleme Listeleri</value></data>
+  <data name="WatchKpiTags" xml:space="preserve"><value>Listedeki Etiketler</value></data>
+  <data name="WatchKpiMode" xml:space="preserve"><value>Çalışma Modu</value></data>
   <data name="WatchNewWatchList" xml:space="preserve"><value>Yeni İzleme Listesi</value></data>
   <data name="WatchRename" xml:space="preserve"><value>Yeniden Adlandır</value></data>
   <data name="WatchDelete" xml:space="preserve"><value>Sil</value></data>
@@ -951,6 +971,10 @@
   <data name="SetCtlBtnBrowsePlcs" xml:space="preserve"><value>PLC&apos;lere Göz At</value></data>
   <data name="PlcMgrPageTitle" xml:space="preserve"><value>PLC Yöneticisi</value></data>
   <data name="PlcMgrPageDesc" xml:space="preserve"><value>Siemens PLC konfigürasyonlarını yönetin.</value></data>
+  <data name="PlcMgrKpiTotal" xml:space="preserve"><value>Toplam PLC</value></data>
+  <data name="PlcMgrKpiConnected" xml:space="preserve"><value>Bağlı</value></data>
+  <data name="PlcMgrKpiDisconnected" xml:space="preserve"><value>Bağlı Değil</value></data>
+  <data name="PlcMgrKpiPolling" xml:space="preserve"><value>Okuma Aktif</value></data>
   <data name="PlcMgrColName" xml:space="preserve"><value>Ad</value></data>
   <data name="PlcMgrColIpAddress" xml:space="preserve"><value>IP Adresi</value></data>
   <data name="PlcMgrColRack" xml:space="preserve"><value>Rack</value></data>
@@ -971,6 +995,11 @@
   <data name="PlcMgrBtnStatus" xml:space="preserve"><value>PLC Durumu</value></data>
   <data name="TagMgrPageTitle" xml:space="preserve"><value>Tag Yöneticisi</value></data>
   <data name="TagMgrPageDesc" xml:space="preserve"><value>Uygulama tarafından kullanılan PLC Tag&apos;lerini yönetin.</value></data>
+  <data name="TagMgrKpiTotal" xml:space="preserve"><value>Toplam</value></data>
+  <data name="TagMgrKpiEnabled" xml:space="preserve"><value>Etkin</value></data>
+  <data name="TagMgrKpiDisabled" xml:space="preserve"><value>Devre Dışı</value></data>
+  <data name="TagMgrKpiAssigned" xml:space="preserve"><value>Atanmış</value></data>
+  <data name="TagMgrKpiUnassigned" xml:space="preserve"><value>Atanmamış</value></data>
   <data name="TagMgrBtnRefresh" xml:space="preserve"><value>Yenile</value></data>
   <data name="TagMgrBtnValidate" xml:space="preserve"><value>Doğrula</value></data>
   <data name="TagMgrBtnDuplicates" xml:space="preserve"><value>Çift Kayıtlar</value></data>
@@ -990,7 +1019,7 @@
   <data name="TagMgrBtnDelete" xml:space="preserve"><value>Tag Sil</value></data>
   <data name="TagMgrBtnEnable" xml:space="preserve"><value>Etkinleştir</value></data>
   <data name="TagMgrBtnDisable" xml:space="preserve"><value>Devre Dışı Bırak</value></data>
-  <data name="TagMgrBtnImport" xml:space="preserve"><value>İçe Aktar</value></data>
+  <data name="TagMgrBtnImport" xml:space="preserve"><value>İçe Aktar ▼</value></data>
   <data name="TagMgrBtnExport" xml:space="preserve"><value>Dışa Aktar</value></data>
   <data name="TagMgrBtnAssignPlc" xml:space="preserve"><value>PLC Ata</value></data>
   <data name="PlcMonGrpWrite" xml:space="preserve"><value>PLC Yazma</value></data>

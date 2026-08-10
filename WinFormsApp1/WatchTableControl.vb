@@ -63,6 +63,13 @@ Public Class WatchTableControl
     ' cmbOperatingMode_SelectedIndexChanged.
     Private _suppressModeComboEvent As Boolean = False
 
+    ' Professional/color polish pass: KPI tiles built in pnlKpiBar (see
+    ' BuildKpiBar) - counts come straight from the same repositories/
+    ' services already driving the grid, refreshed alongside them
+    ' (RefreshWatchListsList/PopulateWatchTable), never a second tracking
+    ' mechanism.
+    Private ReadOnly _kpiValues As New Dictionary(Of String, Label)
+
     Public Sub New(watchListRepository As WatchListRepository,
                    tagRepository As TagRepository,
                    watchMonitoringService As WatchMonitoringService,
@@ -95,10 +102,194 @@ Public Class WatchTableControl
         AddHandler _watchAutoRefreshService.RefreshTick, AddressOf WatchAutoRefreshService_RefreshTick
         AddHandler _watchWriteService.WriteCompleted, AddressOf WatchWriteService_WriteCompleted
 
+        InitializeGrid()
+        BuildKpiBar()
+        ApplyIcons()
+        AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
+
         UpdateEditability()
         UpdateModeStatusBar()
 
         RefreshWatchListsList()
+
+    End Sub
+
+    ' Every action button sits on its own colored background now (see
+    ' WatchTableControl.Designer.vb), so - same fix every other colored-
+    ' button page this session uses - each icon is requested with an
+    ' explicit white TintColor instead of IconService's default theme-
+    ' foreground color, which would be nearly invisible here.
+    Private Sub ApplyIcons()
+
+        Dim options As New IconOptions With {.Size = IconSize.Size20, .TintColor = Color.White}
+
+        ApplyButtonIcon(btnNewWatchList, IconType.ActionAdd, options)
+        ApplyButtonIcon(btnRenameWatchList, IconType.ActionEdit, options)
+        ApplyButtonIcon(btnDeleteWatchList, IconType.ActionDelete, options)
+        ApplyButtonIcon(btnAddTag, IconType.ActionAdd, options)
+        ApplyButtonIcon(btnRemoveTag, IconType.ActionDelete, options)
+        ApplyButtonIcon(btnRefresh, IconType.ActionRefresh, options)
+        ApplyButtonIcon(btnRefreshSelected, IconType.ActionRefresh, options)
+        ApplyButtonIcon(btnApply, IconType.ActionSave, options)
+
+    End Sub
+
+    Private Sub ApplyButtonIcon(btn As Button, iconType As IconType, options As IconOptions)
+
+        btn.Image = IconService.Instance.GetIcon(iconType, options)
+        btn.ImageAlign = ContentAlignment.MiddleLeft
+        btn.TextImageRelation = TextImageRelation.ImageBeforeText
+
+    End Sub
+
+    Private Sub OnThemeChanged(effectiveTheme As AppTheme)
+
+        If InvokeRequired Then
+            Invoke(Sub() OnThemeChanged(effectiveTheme))
+            Return
+        End If
+
+        ApplyIcons()
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' Grid styling (professional/color polish pass) - header/font/
+    ' selection styling only. Row-level colors (ApplyHighlight/
+    ' ApplyForcedIndicator below) are semantic state, not chrome, and are
+    ' deliberately left untouched.
+    ' -----------------------------------------------------------------
+
+    Private Sub InitializeGrid()
+
+        dgvWatchTable.EnableHeadersVisualStyles = False
+        dgvWatchTable.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 246, 248)
+        dgvWatchTable.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
+        dgvWatchTable.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        dgvWatchTable.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
+        dgvWatchTable.ColumnHeadersHeight = 36
+        dgvWatchTable.RowTemplate.Height = 32
+        dgvWatchTable.DefaultCellStyle.Font = New Font("Segoe UI", 9.5F)
+        dgvWatchTable.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 224, 255)
+        dgvWatchTable.DefaultCellStyle.SelectionForeColor = Color.Black
+        dgvWatchTable.DefaultCellStyle.Padding = New Padding(6, 0, 4, 0)
+        dgvWatchTable.GridColor = Color.FromArgb(232, 232, 232)
+
+    End Sub
+
+    Private Function RowZebraColor(rowIndex As Integer) As Color
+
+        Return If(rowIndex Mod 2 = 0, Color.White, Color.FromArgb(247, 249, 252))
+
+    End Function
+
+    ' Only ever touches row.DefaultCellStyle - the Current Value/Quality
+    ' cells' own per-cell Style (set by ApplyHighlight/ApplyForcedIndicator
+    ' below) always wins over it, so a row that's actively highlighted
+    ' yellow or marked Forced orange keeps showing that while hovered,
+    ' exactly like it does normally.
+    Private Sub dgvWatchTable_CellMouseEnter(sender As Object, e As DataGridViewCellEventArgs) Handles dgvWatchTable.CellMouseEnter
+
+        If e.RowIndex >= 0 Then
+            dgvWatchTable.Rows(e.RowIndex).DefaultCellStyle.BackColor = Color.FromArgb(224, 236, 255)
+        End If
+
+    End Sub
+
+    Private Sub dgvWatchTable_CellMouseLeave(sender As Object, e As DataGridViewCellEventArgs) Handles dgvWatchTable.CellMouseLeave
+
+        If e.RowIndex >= 0 AndAlso e.RowIndex < dgvWatchTable.Rows.Count Then
+            dgvWatchTable.Rows(e.RowIndex).DefaultCellStyle.BackColor = RowZebraColor(e.RowIndex)
+        End If
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' KPI bar (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub BuildKpiBar()
+
+        Dim table As New TableLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .ColumnCount = 3,
+            .RowCount = 1
+        }
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        For i As Integer = 0 To 2
+            table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F / 3))
+        Next
+
+        AddKpiTile(table, 0, "WatchKpiLists", "Watch Lists", Color.Black, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 1, "WatchKpiTags", "Tags in List", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
+        AddKpiTile(table, 2, "WatchKpiMode", "Operating Mode", Color.SeaGreen, Color.FromArgb(240, 250, 241))
+
+        pnlKpiBar.Controls.Add(table)
+
+    End Sub
+
+    Private Sub AddKpiTile(table As TableLayoutPanel, column As Integer, captionKey As String, captionFallback As String, valueColor As Color, tileBackColor As Color)
+
+        Dim card As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = tileBackColor,
+            .Margin = New Padding(6, 0, 6, 0)
+        }
+
+        Dim valueLbl As New Label() With {
+            .Text = "0",
+            .Dock = DockStyle.Fill,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = valueColor,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .AutoEllipsis = True
+        }
+
+        Dim captionLbl As New Label() With {
+            .Text = captionFallback,
+            .Tag = captionKey,
+            .Dock = DockStyle.Bottom,
+            .Height = 22,
+            .Font = New Font("Segoe UI", 8.5F),
+            .ForeColor = Color.Gray,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        card.Controls.Add(valueLbl)
+        card.Controls.Add(captionLbl)
+
+        table.Controls.Add(card, column, 0)
+        _kpiValues(captionFallback) = valueLbl
+
+    End Sub
+
+    Private Sub RefreshKpiBar()
+
+        SetKpiValue("Watch Lists", _watchListRepository.GetAll().Count.ToString())
+
+        Dim selectedWatchList As WatchList = TryCast(lstWatchLists.SelectedItem, WatchList)
+
+        SetKpiValue("Tags in List", If(selectedWatchList Is Nothing, "-", _watchListRepository.GetTags(selectedWatchList.Id).Count.ToString()))
+        SetKpiValue("Operating Mode", ModeToText(_watchModeService.State.CurrentMode))
+
+        ' Mirrors pnlStatusBar's own mode coloring, so the KPI tile and the
+        ' status bar always agree on which color means which mode.
+        Dim modeLbl As Label = Nothing
+
+        If _kpiValues.TryGetValue("Operating Mode", modeLbl) Then
+            modeLbl.ForeColor = ModeStatusColor(_watchModeService.State.CurrentMode)
+        End If
+
+    End Sub
+
+    Private Sub SetKpiValue(key As String, text As String)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+            lbl.Text = text
+        End If
 
     End Sub
 
@@ -127,6 +318,8 @@ Public Class WatchTableControl
         If indexToSelect >= 0 Then
             lstWatchLists.SelectedIndex = indexToSelect
         End If
+
+        RefreshKpiBar()
 
     End Sub
 
@@ -217,6 +410,13 @@ Public Class WatchTableControl
 
                 row.Tag = watchTag
 
+                ' Professional/color polish pass: alternating row tint for
+                ' readability, same convention as every other grid this
+                ' session - set before ApplyHighlight/ApplyForcedIndicator
+                ' so their own per-cell "not active" fallback can read it
+                ' back rather than hardcoding White.
+                row.DefaultCellStyle.BackColor = RowZebraColor(rowIndex)
+
                 ApplyHighlight(row, highlightState IsNot Nothing AndAlso highlightState.HasChanged)
                 ApplyForcedIndicator(row, watchTag.TagId)
 
@@ -227,6 +427,8 @@ Public Class WatchTableControl
         If wasAutoRefreshRunning Then
             _watchAutoRefreshService.Resume()
         End If
+
+        RefreshKpiBar()
 
     End Sub
 
@@ -409,7 +611,34 @@ Public Class WatchTableControl
             lblModeStatus.Text = $"Mode: {modeText}"
         End If
 
+        ' Professional/color polish pass: the status bar itself now
+        ' reinforces which Operating Mode is active - Normal stays the
+        ' original neutral DimGray, Monitor (read-only) turns RoyalBlue,
+        ' Force (writes enabled, higher-risk) turns Firebrick. Purely
+        ' visual - WatchModeService's own state is the only source of
+        ' truth this reads from.
+        pnlStatusBar.BackColor = ModeStatusColor(_watchModeService.State.CurrentMode)
+
+        RefreshKpiBar()
+
     End Sub
+
+    Private Shared Function ModeStatusColor(mode As WatchOperatingMode) As Color
+
+        Select Case mode
+
+            Case WatchOperatingMode.Monitor
+                Return Color.RoyalBlue
+
+            Case WatchOperatingMode.Force
+                Return Color.Firebrick
+
+            Case Else
+                Return Color.DimGray
+
+        End Select
+
+    End Function
 
     Private Sub SetCellIfChanged(cell As DataGridViewCell, newValue As String)
 
@@ -491,17 +720,21 @@ Public Class WatchTableControl
     End Function
 
     ' Light Yellow on the Current Value cell while HasChanged is True,
-    ' otherwise back to the grid's normal White cell background.
+    ' otherwise back to the row's own zebra/hover color (row.DefaultCellStyle,
+    ' kept current by PopulateWatchTable/the hover handlers above) rather
+    ' than a hardcoded White, so this cell blends back into its row instead
+    ' of always resetting to plain white.
     Private Sub ApplyHighlight(row As DataGridViewRow, highlightStateHasChanged As Boolean)
 
         row.Cells(colWatchCurrentValue.Index).Style.BackColor =
-            If(highlightStateHasChanged, Color.LightYellow, Color.White)
+            If(highlightStateHasChanged, Color.LightYellow, row.DefaultCellStyle.BackColor)
 
     End Sub
 
     ' Orange "Forced" overrides the Quality cell's normal Good/Bad/Unknown/
     ' Disconnected text for any Tag WatchModeService still remembers as
-    ' forced - cleared entirely once the user exits Force/Monitor Mode.
+    ' forced - cleared entirely once the user exits Force/Monitor Mode, back
+    ' to the row's own zebra/hover color rather than a hardcoded White.
     Private Sub ApplyForcedIndicator(row As DataGridViewRow, tagId As Guid)
 
         If _watchModeService.IsForced(tagId) Then
@@ -511,7 +744,7 @@ Public Class WatchTableControl
 
         Else
 
-            row.Cells(colWatchQuality.Index).Style.BackColor = Color.White
+            row.Cells(colWatchQuality.Index).Style.BackColor = row.DefaultCellStyle.BackColor
 
         End If
 

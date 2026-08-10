@@ -58,6 +58,12 @@ Public Class LogViewerControl
     ' from re-triggering txtSearch_TextChanged/cboSearchField_SelectedIndexChanged.
     Private _suppressSearchEvent As Boolean = False
 
+    ' Professional/color polish pass: KPI tiles built in pnlKpiBar (see
+    ' BuildKpiBar) - Total/Warning/Error/Critical come from a full
+    ' LogViewerService.GetLogs() scan (the same O(n) cost DistinctSources()
+    ' already pays), Displayed is just the grid's own current row count.
+    Private ReadOnly _kpiValues As New Dictionary(Of String, Label)
+
     Public Sub New(logViewerService As LogViewerService, filterService As LogFilterService, searchService As LogSearchService, fileService As LogFileService, exportService As LogExportService)
 
         InitializeComponent()
@@ -71,6 +77,10 @@ Public Class LogViewerControl
         InitializeGrid()
         InitializeFilterToolbar()
         InitializeSearchToolbar()
+        BuildKpiBar()
+        ApplyIcons()
+        AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
+
         RefreshGrid()
         UpdateCurrentLogFileDisplay(_fileService.GetCurrentLogFile())
 
@@ -79,6 +89,146 @@ Public Class LogViewerControl
         AddHandler _fileService.DailyLogSwitched, AddressOf FileService_DailyLogSwitched
 
         AddHandler Me.VisibleChanged, AddressOf LogViewerControl_VisibleChanged
+
+    End Sub
+
+    ' Every action button sits on its own colored background now (see
+    ' LogViewerControl.Designer.vb), so - same fix every other colored-
+    ' button page this session uses - each icon is requested with an
+    ' explicit white TintColor instead of IconService's default theme-
+    ' foreground color, which would be nearly invisible here. Open Log
+    ' Folder/Apply Filter/Clear Filter/Clear Search stay text-only, matching
+    ' the same "only buttons with a clear icon match get one" precedent
+    ' TrendControl's own Zoom/Pan/Auto Scale buttons already established.
+    Private Sub ApplyIcons()
+
+        Dim options As New IconOptions With {.Size = IconSize.Size20, .TintColor = Color.White}
+
+        ApplyButtonIcon(btnPause, IconType.ActionStop, options)
+        ApplyButtonIcon(btnResume, IconType.ActionPlay, options)
+        ApplyButtonIcon(btnClear, IconType.ActionDelete, options)
+        ApplyButtonIcon(btnExportCsv, IconType.ActionExport, options)
+        ApplyButtonIcon(btnExportTxt, IconType.ActionExport, options)
+        ApplyButtonIcon(btnExportPdf, IconType.ActionExport, options)
+
+    End Sub
+
+    Private Sub ApplyButtonIcon(btn As Button, iconType As IconType, options As IconOptions)
+
+        btn.Image = IconService.Instance.GetIcon(iconType, options)
+        btn.ImageAlign = ContentAlignment.MiddleLeft
+        btn.TextImageRelation = TextImageRelation.ImageBeforeText
+
+    End Sub
+
+    Private Sub OnThemeChanged(effectiveTheme As AppTheme)
+
+        If InvokeRequired Then
+            Invoke(Sub() OnThemeChanged(effectiveTheme))
+            Return
+        End If
+
+        ApplyIcons()
+
+    End Sub
+
+    ' -----------------------------------------------------------------
+    ' KPI bar (professional/color polish pass)
+    ' -----------------------------------------------------------------
+
+    Private Sub BuildKpiBar()
+
+        Dim table As New TableLayoutPanel() With {
+            .Dock = DockStyle.Fill,
+            .ColumnCount = 5,
+            .RowCount = 1
+        }
+        table.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        For i As Integer = 0 To 4
+            table.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 20.0F))
+        Next
+
+        AddKpiTile(table, 0, "LogViewKpiTotal", "Total", Color.Black, Color.FromArgb(244, 245, 247))
+        AddKpiTile(table, 1, "LogViewKpiWarning", "Warning", Color.DarkOrange, Color.FromArgb(255, 247, 235))
+        AddKpiTile(table, 2, "LogViewKpiError", "Error", Color.Firebrick, Color.FromArgb(255, 240, 240))
+        AddKpiTile(table, 3, "LogViewKpiCritical", "Critical", Color.DarkRed, Color.FromArgb(255, 235, 235))
+        AddKpiTile(table, 4, "LogViewKpiDisplayed", "Displayed", Color.RoyalBlue, Color.FromArgb(235, 242, 255))
+
+        pnlKpiBar.Controls.Add(table)
+
+    End Sub
+
+    Private Sub AddKpiTile(table As TableLayoutPanel, column As Integer, captionKey As String, captionFallback As String, valueColor As Color, tileBackColor As Color)
+
+        Dim card As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = tileBackColor,
+            .Margin = New Padding(6, 0, 6, 0)
+        }
+
+        Dim valueLbl As New Label() With {
+            .Text = "0",
+            .Dock = DockStyle.Fill,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = valueColor,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        Dim captionLbl As New Label() With {
+            .Text = captionFallback,
+            .Tag = captionKey,
+            .Dock = DockStyle.Bottom,
+            .Height = 22,
+            .Font = New Font("Segoe UI", 8.5F),
+            .ForeColor = Color.Gray,
+            .TextAlign = ContentAlignment.MiddleCenter
+        }
+
+        card.Controls.Add(valueLbl)
+        card.Controls.Add(captionLbl)
+
+        table.Controls.Add(card, column, 0)
+        _kpiValues(captionFallback) = valueLbl
+
+    End Sub
+
+    Private Sub RefreshKpiBar()
+
+        Dim allLogs As IReadOnlyList(Of LogEntry) = _logViewerService.GetLogs()
+
+        Dim warningCount As Integer = 0
+        Dim errorCount As Integer = 0
+        Dim criticalCount As Integer = 0
+
+        For Each entry As LogEntry In allLogs
+
+            Select Case entry.Severity
+                Case LogLevel.Warning
+                    warningCount += 1
+                Case LogLevel.Error
+                    errorCount += 1
+                Case LogLevel.Critical
+                    criticalCount += 1
+            End Select
+
+        Next
+
+        SetKpiValue("Total", allLogs.Count.ToString())
+        SetKpiValue("Warning", warningCount.ToString())
+        SetKpiValue("Error", errorCount.ToString())
+        SetKpiValue("Critical", criticalCount.ToString())
+        SetKpiValue("Displayed", dgvLogViewer.Rows.Count.ToString())
+
+    End Sub
+
+    Private Sub SetKpiValue(key As String, text As String)
+
+        Dim lbl As Label = Nothing
+
+        If _kpiValues.TryGetValue(key, lbl) Then
+            lbl.Text = text
+        End If
 
     End Sub
 
@@ -98,6 +248,52 @@ Public Class LogViewerControl
         dgvLogViewer.ReadOnly = True
         dgvLogViewer.MultiSelect = False
         dgvLogViewer.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+
+        ' Professional/color polish pass: same modern grid styling already
+        ' applied to every other redesigned grid this session - header
+        ' color/font, taller rows, softer selection/grid-line colors. No
+        ' column or data-binding behavior changes.
+        dgvLogViewer.EnableHeadersVisualStyles = False
+        dgvLogViewer.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(245, 246, 248)
+        dgvLogViewer.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
+        dgvLogViewer.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        dgvLogViewer.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
+        dgvLogViewer.ColumnHeadersHeight = 36
+        dgvLogViewer.RowTemplate.Height = 30
+        dgvLogViewer.DefaultCellStyle.Font = New Font("Segoe UI", 9.0F)
+        dgvLogViewer.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 224, 255)
+        dgvLogViewer.DefaultCellStyle.SelectionForeColor = Color.Black
+        dgvLogViewer.DefaultCellStyle.Padding = New Padding(6, 0, 4, 0)
+        dgvLogViewer.GridColor = Color.FromArgb(232, 232, 232)
+
+    End Sub
+
+    ' Subtle zebra striping for a grid with no per-row semantic color of its
+    ' own (unlike Alarm History's Active/Cleared) - ApplyRowColor's own
+    ' Level ForeColor stays untouched, this only ever sets BackColor.
+    Private Function RowZebraColor(rowIndex As Integer) As Color
+
+        If rowIndex Mod 2 = 0 Then
+            Return Color.White
+        Else
+            Return Color.FromArgb(247, 248, 250)
+        End If
+
+    End Function
+
+    Private Sub dgvLogViewer_CellMouseEnter(sender As Object, e As DataGridViewCellEventArgs) Handles dgvLogViewer.CellMouseEnter
+
+        If e.RowIndex >= 0 Then
+            dgvLogViewer.Rows(e.RowIndex).DefaultCellStyle.BackColor = Color.FromArgb(224, 236, 255)
+        End If
+
+    End Sub
+
+    Private Sub dgvLogViewer_CellMouseLeave(sender As Object, e As DataGridViewCellEventArgs) Handles dgvLogViewer.CellMouseLeave
+
+        If e.RowIndex >= 0 AndAlso e.RowIndex < dgvLogViewer.Rows.Count Then
+            dgvLogViewer.Rows(e.RowIndex).DefaultCellStyle.BackColor = RowZebraColor(e.RowIndex)
+        End If
 
     End Sub
 
@@ -442,6 +638,7 @@ Public Class LogViewerControl
             Next
 
             ApplyAutoScroll()
+            RefreshKpiBar()
 
         Catch ex As Exception
 
@@ -482,11 +679,13 @@ Public Class LogViewerControl
             ' in it) - still recorded in LogViewerService, just not shown
             ' in the current view.
             If Not BelongsInCurrentView(entry) Then
+                RefreshKpiBar()
                 Return
             End If
 
             AddLogRow(entry)
             ApplyAutoScroll()
+            RefreshKpiBar()
 
         Catch ex As Exception
 
@@ -533,6 +732,7 @@ Public Class LogViewerControl
             End Try
 
             ApplyAutoScroll()
+            RefreshKpiBar()
 
         Catch ex As Exception
 
@@ -559,6 +759,8 @@ Public Class LogViewerControl
                 entry.Source,
                 entry.Message,
                 entry.ThreadId.ToString())
+
+            dgvLogViewer.Rows(rowIndex).DefaultCellStyle.BackColor = RowZebraColor(rowIndex)
 
             ApplyRowColor(dgvLogViewer.Rows(rowIndex), entry.Severity)
             ApplySearchHighlight(dgvLogViewer.Rows(rowIndex))
@@ -661,6 +863,8 @@ Public Class LogViewerControl
 
             _logViewerService.ClearViewer()
             dgvLogViewer.Rows.Clear()
+
+            RefreshKpiBar()
 
         Catch ex As Exception
 

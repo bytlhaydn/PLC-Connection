@@ -17,6 +17,9 @@ Partial Class LogViewerControl
     'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
+    ' pnlKpiBar's tiles are built in code (see LogViewerControl.vb's
+    ' BuildKpiBar) - the same data-driven approach already used for every
+    ' other redesigned page's KPI row this session.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         pnlHeader = New Panel()
@@ -33,6 +36,7 @@ Partial Class LogViewerControl
         btnExportCsv = New Button()
         btnExportTxt = New Button()
         btnExportPdf = New Button()
+        pnlKpiBar = New Panel()
         pnlFilterToolbar = New Panel()
         lblLevelFilter = New Label()
         chkShowInfo = New CheckBox()
@@ -55,6 +59,8 @@ Partial Class LogViewerControl
         cboSearchField = New ComboBox()
         chkCaseSensitive = New CheckBox()
         btnClearSearch = New Button()
+        pnlContentWrapper = New Panel()
+        pnlGridCard = New Panel()
         dgvLogViewer = New DataGridView()
         colLogTime = New DataGridViewTextBoxColumn()
         colLogLevel = New DataGridViewTextBoxColumn()
@@ -65,12 +71,14 @@ Partial Class LogViewerControl
         pnlToolbar.SuspendLayout()
         pnlFilterToolbar.SuspendLayout()
         pnlSearchToolbar.SuspendLayout()
+        pnlContentWrapper.SuspendLayout()
+        pnlGridCard.SuspendLayout()
         CType(dgvLogViewer, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.WhiteSmoke
+        pnlHeader.BackColor = Color.White
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Dock = DockStyle.Top
@@ -105,7 +113,7 @@ Partial Class LogViewerControl
         '
         ' pnlToolbar
         '
-        pnlToolbar.BackColor = Color.WhiteSmoke
+        pnlToolbar.BackColor = Color.White
         pnlToolbar.Controls.Add(btnPause)
         pnlToolbar.Controls.Add(btnResume)
         pnlToolbar.Controls.Add(btnClear)
@@ -119,42 +127,58 @@ Partial Class LogViewerControl
         pnlToolbar.Dock = DockStyle.Top
         pnlToolbar.Location = New Point(0, 70)
         pnlToolbar.Name = "pnlToolbar"
+        pnlToolbar.Padding = New Padding(0, 0, 0, 1)
         pnlToolbar.Size = New Size(1611, 54)
         pnlToolbar.TabIndex = 1
         '
         ' btnPause
         '
+        btnPause.BackColor = Color.DarkOrange
+        btnPause.Cursor = Cursors.Hand
+        btnPause.FlatStyle = FlatStyle.Flat
         btnPause.Font = New Font("Segoe UI", 9.0F)
+        btnPause.ForeColor = Color.White
         btnPause.Location = New Point(20, 10)
         btnPause.Name = "btnPause"
         btnPause.Size = New Size(100, 34)
         btnPause.TabIndex = 0
         btnPause.Tag = "LogViewPause"
-        btnPause.Text = "Pause"
-        btnPause.UseVisualStyleBackColor = True
+        btnPause.Text = "  Pause"
+        btnPause.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnPause.UseVisualStyleBackColor = False
         '
         ' btnResume
         '
+        btnResume.BackColor = Color.SeaGreen
+        btnResume.Cursor = Cursors.Hand
         btnResume.Enabled = False
+        btnResume.FlatStyle = FlatStyle.Flat
         btnResume.Font = New Font("Segoe UI", 9.0F)
+        btnResume.ForeColor = Color.White
         btnResume.Location = New Point(130, 10)
         btnResume.Name = "btnResume"
         btnResume.Size = New Size(100, 34)
         btnResume.TabIndex = 1
         btnResume.Tag = "LogViewResume"
-        btnResume.Text = "Resume"
-        btnResume.UseVisualStyleBackColor = True
+        btnResume.Text = "  Resume"
+        btnResume.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnResume.UseVisualStyleBackColor = False
         '
         ' btnClear
         '
+        btnClear.BackColor = Color.Firebrick
+        btnClear.Cursor = Cursors.Hand
+        btnClear.FlatStyle = FlatStyle.Flat
         btnClear.Font = New Font("Segoe UI", 9.0F)
+        btnClear.ForeColor = Color.White
         btnClear.Location = New Point(240, 10)
         btnClear.Name = "btnClear"
         btnClear.Size = New Size(100, 34)
         btnClear.TabIndex = 2
         btnClear.Tag = "LogViewClear"
-        btnClear.Text = "Clear"
-        btnClear.UseVisualStyleBackColor = True
+        btnClear.Text = "  Clear"
+        btnClear.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnClear.UseVisualStyleBackColor = False
         '
         ' chkAutoScroll
         '
@@ -162,6 +186,7 @@ Partial Class LogViewerControl
         chkAutoScroll.Checked = True
         chkAutoScroll.CheckState = CheckState.Checked
         chkAutoScroll.Font = New Font("Segoe UI", 9.0F)
+        chkAutoScroll.ForeColor = Color.DimGray
         chkAutoScroll.Location = New Point(360, 18)
         chkAutoScroll.Name = "chkAutoScroll"
         chkAutoScroll.Size = New Size(93, 19)
@@ -172,14 +197,18 @@ Partial Class LogViewerControl
         '
         ' btnOpenLogFolder
         '
+        btnOpenLogFolder.BackColor = Color.RoyalBlue
+        btnOpenLogFolder.Cursor = Cursors.Hand
+        btnOpenLogFolder.FlatStyle = FlatStyle.Flat
         btnOpenLogFolder.Font = New Font("Segoe UI", 9.0F)
+        btnOpenLogFolder.ForeColor = Color.White
         btnOpenLogFolder.Location = New Point(480, 10)
         btnOpenLogFolder.Name = "btnOpenLogFolder"
         btnOpenLogFolder.Size = New Size(150, 34)
         btnOpenLogFolder.TabIndex = 4
         btnOpenLogFolder.Tag = "LogViewOpenLogFolder"
         btnOpenLogFolder.Text = "Open Log Folder"
-        btnOpenLogFolder.UseVisualStyleBackColor = True
+        btnOpenLogFolder.UseVisualStyleBackColor = False
         '
         ' lblCurrentLogFileCaption
         '
@@ -197,6 +226,7 @@ Partial Class LogViewerControl
         '
         lblCurrentLogFileValue.AutoSize = True
         lblCurrentLogFileValue.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
+        lblCurrentLogFileValue.ForeColor = Color.RoyalBlue
         lblCurrentLogFileValue.Location = New Point(765, 18)
         lblCurrentLogFileValue.Name = "lblCurrentLogFileValue"
         lblCurrentLogFileValue.Size = New Size(20, 15)
@@ -205,40 +235,66 @@ Partial Class LogViewerControl
         '
         ' btnExportCsv
         '
+        btnExportCsv.BackColor = Color.Teal
+        btnExportCsv.Cursor = Cursors.Hand
+        btnExportCsv.FlatStyle = FlatStyle.Flat
         btnExportCsv.Font = New Font("Segoe UI", 9.0F)
+        btnExportCsv.ForeColor = Color.White
         btnExportCsv.Location = New Point(950, 10)
         btnExportCsv.Name = "btnExportCsv"
         btnExportCsv.Size = New Size(100, 34)
         btnExportCsv.TabIndex = 7
         btnExportCsv.Tag = "LogViewExportCsv"
-        btnExportCsv.Text = "Export CSV"
-        btnExportCsv.UseVisualStyleBackColor = True
+        btnExportCsv.Text = "  Export CSV"
+        btnExportCsv.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnExportCsv.UseVisualStyleBackColor = False
         '
         ' btnExportTxt
         '
+        btnExportTxt.BackColor = Color.Teal
+        btnExportTxt.Cursor = Cursors.Hand
+        btnExportTxt.FlatStyle = FlatStyle.Flat
         btnExportTxt.Font = New Font("Segoe UI", 9.0F)
+        btnExportTxt.ForeColor = Color.White
         btnExportTxt.Location = New Point(1060, 10)
         btnExportTxt.Name = "btnExportTxt"
         btnExportTxt.Size = New Size(100, 34)
         btnExportTxt.TabIndex = 8
         btnExportTxt.Tag = "LogViewExportTxt"
-        btnExportTxt.Text = "Export TXT"
-        btnExportTxt.UseVisualStyleBackColor = True
+        btnExportTxt.Text = "  Export TXT"
+        btnExportTxt.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnExportTxt.UseVisualStyleBackColor = False
         '
         ' btnExportPdf
         '
+        btnExportPdf.BackColor = Color.Teal
+        btnExportPdf.Cursor = Cursors.Hand
+        btnExportPdf.FlatStyle = FlatStyle.Flat
         btnExportPdf.Font = New Font("Segoe UI", 9.0F)
+        btnExportPdf.ForeColor = Color.White
         btnExportPdf.Location = New Point(1170, 10)
         btnExportPdf.Name = "btnExportPdf"
         btnExportPdf.Size = New Size(100, 34)
         btnExportPdf.TabIndex = 9
         btnExportPdf.Tag = "LogViewExportPdf"
-        btnExportPdf.Text = "Export PDF"
-        btnExportPdf.UseVisualStyleBackColor = True
+        btnExportPdf.Text = "  Export PDF"
+        btnExportPdf.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnExportPdf.UseVisualStyleBackColor = False
+        '
+        ' pnlKpiBar
+        '
+        pnlKpiBar.BackColor = Color.White
+        pnlKpiBar.Dock = DockStyle.Top
+        pnlKpiBar.Location = New Point(0, 124)
+        pnlKpiBar.Margin = New Padding(0)
+        pnlKpiBar.Padding = New Padding(20, 8, 20, 12)
+        pnlKpiBar.Name = "pnlKpiBar"
+        pnlKpiBar.Size = New Size(1611, 92)
+        pnlKpiBar.TabIndex = 2
         '
         ' pnlFilterToolbar
         '
-        pnlFilterToolbar.BackColor = Color.WhiteSmoke
+        pnlFilterToolbar.BackColor = Color.White
         pnlFilterToolbar.Controls.Add(lblLevelFilter)
         pnlFilterToolbar.Controls.Add(chkShowInfo)
         pnlFilterToolbar.Controls.Add(chkShowWarning)
@@ -254,10 +310,11 @@ Partial Class LogViewerControl
         pnlFilterToolbar.Controls.Add(btnApplyFilter)
         pnlFilterToolbar.Controls.Add(btnClearFilter)
         pnlFilterToolbar.Dock = DockStyle.Top
-        pnlFilterToolbar.Location = New Point(0, 124)
+        pnlFilterToolbar.Location = New Point(0, 216)
         pnlFilterToolbar.Name = "pnlFilterToolbar"
+        pnlFilterToolbar.Padding = New Padding(0, 0, 0, 1)
         pnlFilterToolbar.Size = New Size(1611, 54)
-        pnlFilterToolbar.TabIndex = 2
+        pnlFilterToolbar.TabIndex = 3
         '
         ' lblLevelFilter
         '
@@ -407,29 +464,37 @@ Partial Class LogViewerControl
         '
         ' btnApplyFilter
         '
+        btnApplyFilter.BackColor = Color.RoyalBlue
+        btnApplyFilter.Cursor = Cursors.Hand
+        btnApplyFilter.FlatStyle = FlatStyle.Flat
         btnApplyFilter.Font = New Font("Segoe UI", 9.0F)
+        btnApplyFilter.ForeColor = Color.White
         btnApplyFilter.Location = New Point(1230, 12)
         btnApplyFilter.Name = "btnApplyFilter"
         btnApplyFilter.Size = New Size(110, 30)
         btnApplyFilter.TabIndex = 12
         btnApplyFilter.Tag = "LogViewApplyFilter"
         btnApplyFilter.Text = "Apply Filter"
-        btnApplyFilter.UseVisualStyleBackColor = True
+        btnApplyFilter.UseVisualStyleBackColor = False
         '
         ' btnClearFilter
         '
+        btnClearFilter.BackColor = Color.Gray
+        btnClearFilter.Cursor = Cursors.Hand
+        btnClearFilter.FlatStyle = FlatStyle.Flat
         btnClearFilter.Font = New Font("Segoe UI", 9.0F)
+        btnClearFilter.ForeColor = Color.White
         btnClearFilter.Location = New Point(1350, 12)
         btnClearFilter.Name = "btnClearFilter"
         btnClearFilter.Size = New Size(110, 30)
         btnClearFilter.TabIndex = 13
         btnClearFilter.Tag = "LogViewClearFilter"
         btnClearFilter.Text = "Clear Filter"
-        btnClearFilter.UseVisualStyleBackColor = True
+        btnClearFilter.UseVisualStyleBackColor = False
         '
         ' pnlSearchToolbar
         '
-        pnlSearchToolbar.BackColor = Color.WhiteSmoke
+        pnlSearchToolbar.BackColor = Color.White
         pnlSearchToolbar.Controls.Add(lblSearch)
         pnlSearchToolbar.Controls.Add(txtSearch)
         pnlSearchToolbar.Controls.Add(lblSearchField)
@@ -437,10 +502,11 @@ Partial Class LogViewerControl
         pnlSearchToolbar.Controls.Add(chkCaseSensitive)
         pnlSearchToolbar.Controls.Add(btnClearSearch)
         pnlSearchToolbar.Dock = DockStyle.Top
-        pnlSearchToolbar.Location = New Point(0, 178)
+        pnlSearchToolbar.Location = New Point(0, 270)
         pnlSearchToolbar.Name = "pnlSearchToolbar"
+        pnlSearchToolbar.Padding = New Padding(0, 0, 0, 1)
         pnlSearchToolbar.Size = New Size(1611, 54)
-        pnlSearchToolbar.TabIndex = 3
+        pnlSearchToolbar.TabIndex = 4
         '
         ' lblSearch
         '
@@ -498,14 +564,41 @@ Partial Class LogViewerControl
         '
         ' btnClearSearch
         '
+        btnClearSearch.BackColor = Color.Gray
+        btnClearSearch.Cursor = Cursors.Hand
+        btnClearSearch.FlatStyle = FlatStyle.Flat
         btnClearSearch.Font = New Font("Segoe UI", 9.0F)
+        btnClearSearch.ForeColor = Color.White
         btnClearSearch.Location = New Point(700, 13)
         btnClearSearch.Name = "btnClearSearch"
         btnClearSearch.Size = New Size(110, 30)
         btnClearSearch.TabIndex = 5
         btnClearSearch.Tag = "LogViewClearSearch"
         btnClearSearch.Text = "Clear Search"
-        btnClearSearch.UseVisualStyleBackColor = True
+        btnClearSearch.UseVisualStyleBackColor = False
+        '
+        ' pnlContentWrapper
+        '
+        pnlContentWrapper.BackColor = Color.FromArgb(214, 230, 250)
+        pnlContentWrapper.Controls.Add(pnlGridCard)
+        pnlContentWrapper.Dock = DockStyle.Fill
+        pnlContentWrapper.Location = New Point(0, 324)
+        pnlContentWrapper.Name = "pnlContentWrapper"
+        pnlContentWrapper.Padding = New Padding(20, 16, 20, 16)
+        pnlContentWrapper.Size = New Size(1611, 546)
+        pnlContentWrapper.TabIndex = 5
+        '
+        ' pnlGridCard
+        '
+        pnlGridCard.BackColor = Color.White
+        pnlGridCard.BorderStyle = BorderStyle.FixedSingle
+        pnlGridCard.Controls.Add(dgvLogViewer)
+        pnlGridCard.Dock = DockStyle.Fill
+        pnlGridCard.Location = New Point(20, 16)
+        pnlGridCard.Name = "pnlGridCard"
+        pnlGridCard.Padding = New Padding(1)
+        pnlGridCard.Size = New Size(1571, 514)
+        pnlGridCard.TabIndex = 0
         '
         ' dgvLogViewer
         '
@@ -513,17 +606,19 @@ Partial Class LogViewerControl
         dgvLogViewer.AllowUserToDeleteRows = False
         dgvLogViewer.AutoGenerateColumns = False
         dgvLogViewer.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-        dgvLogViewer.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        dgvLogViewer.BackgroundColor = Color.White
+        dgvLogViewer.BorderStyle = BorderStyle.None
+        dgvLogViewer.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
         dgvLogViewer.Columns.AddRange(New DataGridViewColumn() {colLogTime, colLogLevel, colLogSource, colLogMessage, colLogThread})
         dgvLogViewer.Dock = DockStyle.Fill
-        dgvLogViewer.Location = New Point(0, 232)
+        dgvLogViewer.Location = New Point(1, 1)
         dgvLogViewer.MultiSelect = False
         dgvLogViewer.Name = "dgvLogViewer"
         dgvLogViewer.ReadOnly = True
         dgvLogViewer.RowHeadersWidth = 30
         dgvLogViewer.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        dgvLogViewer.Size = New Size(1611, 638)
-        dgvLogViewer.TabIndex = 2
+        dgvLogViewer.Size = New Size(1569, 512)
+        dgvLogViewer.TabIndex = 0
         '
         ' colLogTime
         '
@@ -564,10 +659,11 @@ Partial Class LogViewerControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
-        BackColor = Color.WhiteSmoke
-        Controls.Add(dgvLogViewer)
+        BackColor = Color.FromArgb(214, 230, 250)
+        Controls.Add(pnlContentWrapper)
         Controls.Add(pnlSearchToolbar)
         Controls.Add(pnlFilterToolbar)
+        Controls.Add(pnlKpiBar)
         Controls.Add(pnlToolbar)
         Controls.Add(pnlHeader)
         Name = "LogViewerControl"
@@ -580,6 +676,8 @@ Partial Class LogViewerControl
         pnlFilterToolbar.PerformLayout()
         pnlSearchToolbar.ResumeLayout(False)
         pnlSearchToolbar.PerformLayout()
+        pnlContentWrapper.ResumeLayout(False)
+        pnlGridCard.ResumeLayout(False)
         CType(dgvLogViewer, ComponentModel.ISupportInitialize).EndInit()
         ResumeLayout(False)
     End Sub
@@ -598,6 +696,7 @@ Partial Class LogViewerControl
     Friend WithEvents btnExportCsv As Button
     Friend WithEvents btnExportTxt As Button
     Friend WithEvents btnExportPdf As Button
+    Friend WithEvents pnlKpiBar As Panel
     Friend WithEvents pnlFilterToolbar As Panel
     Friend WithEvents lblLevelFilter As Label
     Friend WithEvents chkShowInfo As CheckBox
@@ -620,6 +719,8 @@ Partial Class LogViewerControl
     Friend WithEvents cboSearchField As ComboBox
     Friend WithEvents chkCaseSensitive As CheckBox
     Friend WithEvents btnClearSearch As Button
+    Friend WithEvents pnlContentWrapper As Panel
+    Friend WithEvents pnlGridCard As Panel
     Friend WithEvents dgvLogViewer As DataGridView
     Friend WithEvents colLogTime As DataGridViewTextBoxColumn
     Friend WithEvents colLogLevel As DataGridViewTextBoxColumn

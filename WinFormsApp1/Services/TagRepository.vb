@@ -1,16 +1,30 @@
+Imports Microsoft.Data.Sqlite
+
 ' Single source of truth for all PLC Tag definitions used by the Tag
-' Manager UI. Storage is a private in-memory List(Of Tag); every caller
-' goes through GetAll/GetById/GetByName/Count instead of touching a
-' collection directly, so a future sprint can swap the in-memory List for
-' JSON or SQLite storage behind these same methods without any caller
-' (TagManagerControl or otherwise) needing to change.
+' Manager UI. Every caller goes through GetAll/GetById/GetByName/Count
+' instead of touching a collection directly.
+'
+' Tag Manager TIA Integration Task: backed by the Tags SQLite table, same
+' repository pattern (and same DatabaseManager) already used by
+' AlarmRepository/ConnectionHistoryRepository/RuntimeStatisticsRepository/
+' the Logs table - the in-memory List(Of Tag) is kept as-is (every read
+' method below still only ever touches it, unchanged), but now serves as a
+' read-optimized cache that's loaded once from Tags at construction and
+' kept in sync with it: every method that mutates a Tag (Add/Update/
+' UpdateByName/AssignToPLC/RemoveAssignment/Enable/Disable) also upserts
+' that same Tag into Tags immediately afterward, so both the existing CSV
+' import path and the new TIA import path persist automatically through
+' these same calls without either one needing to know persistence exists.
 Public Class TagRepository
 
     Private ReadOnly _tags As New List(Of Tag)
+    Private ReadOnly _databaseManager As DatabaseManager
 
-    Public Sub New()
+    Public Sub New(databaseManager As DatabaseManager)
 
-        SeedInitialData()
+        _databaseManager = databaseManager
+
+        Load()
 
     End Sub
 
@@ -54,19 +68,20 @@ Public Class TagRepository
 
     End Function
 
-    ' Sprint 11.3: appends the new tag only - no validation, no duplicate
-    ' checking, no persistence, no PLC/polling/alarm wiring. Those are
-    ' explicitly out of scope until later sprints.
+    ' Sprint 11.3: appends the new tag - no validation, no duplicate
+    ' checking. Now also persists it (Tag Manager TIA Integration Task).
     Public Sub Add(tag As Tag)
 
         _tags.Add(tag)
+        Save(tag)
 
     End Sub
 
     ' Sprint 11.4: finds the existing tag by Id (reusing GetById rather
     ' than duplicating the lookup) and copies the editable fields onto it
     ' in place - the existing Tag object, and therefore its Id, is never
-    ' replaced. No validation, no duplicate checking, same as Add.
+    ' replaced. No validation, no duplicate checking, same as Add. Now also
+    ' persists the change (Tag Manager TIA Integration Task).
     Public Sub Update(tag As Tag)
 
         Dim existing As Tag = GetById(tag.Id)
@@ -82,6 +97,8 @@ Public Class TagRepository
         existing.Description = tag.Description
         existing.Enabled = tag.Enabled
 
+        Save(existing)
+
     End Sub
 
     ' Sprint 13.9: finds the existing tag by Name (reusing GetByName
@@ -91,6 +108,7 @@ Public Class TagRepository
     ' cannot rename a tag or move it under a different Id. Returns False
     ' (no-op) if no tag with that name exists, letting the caller decide
     ' how to treat that as a failure rather than silently doing nothing.
+    ' Now also persists the change (Tag Manager TIA Integration Task).
     Public Function UpdateByName(name As String, updatedTag As Tag) As Boolean
 
         Dim existing As Tag = GetByName(name)
@@ -105,6 +123,8 @@ Public Class TagRepository
         existing.Group = updatedTag.Group
         existing.Enabled = updatedTag.Enabled
 
+        Save(existing)
+
         Return True
 
     End Function
@@ -116,7 +136,8 @@ Public Class TagRepository
     ' dependency on PLCConfigurationRepository. One Tag can only ever have
     ' one active assignment, so assigning to a different PLC simply
     ' overwrites PLCId/PLCName - there is no separate "unassign first"
-    ' step required.
+    ' step required. Now also persists the change (Tag Manager TIA
+    ' Integration Task).
     Public Sub AssignToPLC(tagId As Guid, plcId As Guid, plcName As String)
 
         Dim existing As Tag = GetById(tagId)
@@ -128,10 +149,13 @@ Public Class TagRepository
         existing.PLCId = plcId
         existing.PLCName = plcName
 
+        Save(existing)
+
     End Sub
 
     ' Clears only the PLC relationship - the Tag itself, and every other
-    ' field on it, is left untouched.
+    ' field on it, is left untouched. Now also persists the change (Tag
+    ' Manager TIA Integration Task).
     Public Sub RemoveAssignment(tagId As Guid)
 
         Dim existing As Tag = GetById(tagId)
@@ -142,6 +166,8 @@ Public Class TagRepository
 
         existing.PLCId = Nothing
         existing.PLCName = Nothing
+
+        Save(existing)
 
     End Sub
 
@@ -220,6 +246,8 @@ Public Class TagRepository
         End If
 
         existing.Enabled = enabled
+
+        Save(existing)
 
     End Sub
 
@@ -314,82 +342,101 @@ Public Class TagRepository
 
     End Function
 
-    ' The 8 placeholder tags moved here from TagManagerControl (Sprint
-    ' 11.1) - the grid no longer invents its own rows, it only displays
-    ' whatever the repository holds.
-    Private Sub SeedInitialData()
+    ' Loads every row from Tags into _tags, once, at construction. Any
+    ' failure (missing table, locked file, corrupted database) leaves the
+    ' repository empty rather than throwing - matching every other
+    ' repository's "recovery is impossible" handling in this app - so a
+    ' database problem never prevents Tag Manager (or any other page) from
+    ' opening.
+    Private Sub Load()
 
-        _tags.Add(New Tag With {
-            .Name = "MotorStart",
-            .Address = "DB1.DBX0.0",
-            .DataType = "Bool",
-            .Group = "Motors",
-            .Description = "Starts Conveyor",
-            .Enabled = True
-        })
+        Try
 
-        _tags.Add(New Tag With {
-            .Name = "Speed",
-            .Address = "DB1.DBW2",
-            .DataType = "Int",
-            .Group = "Motors",
-            .Description = "Motor Speed",
-            .Enabled = True
-        })
+            _tags.Clear()
 
-        _tags.Add(New Tag With {
-            .Name = "ConveyorStop",
-            .Address = "DB1.DBX0.1",
-            .DataType = "Bool",
-            .Group = "Motors",
-            .Description = "Stops Conveyor",
-            .Enabled = True
-        })
+            Using connection As SqliteConnection = _databaseManager.CreateConnection()
+                Using command As SqliteCommand = connection.CreateCommand()
 
-        _tags.Add(New Tag With {
-            .Name = "Pressure",
-            .Address = "DB10.DBD0",
-            .DataType = "Real",
-            .Group = "Sensors",
-            .Description = "Tank Pressure",
-            .Enabled = False
-        })
+                    command.CommandText = "SELECT Id, Name, Address, DataType, ""Group"", Description, Enabled, PLCId, PLCName FROM Tags;"
 
-        _tags.Add(New Tag With {
-            .Name = "TempSensor1",
-            .Address = "DB10.DBD4",
-            .DataType = "Real",
-            .Group = "Sensors",
-            .Description = "Tank Temperature",
-            .Enabled = True
-        })
+                    Using reader As SqliteDataReader = command.ExecuteReader()
 
-        _tags.Add(New Tag With {
-            .Name = "PalletPresent",
-            .Address = "DB2.DBX1.0",
-            .DataType = "Bool",
-            .Group = "Sensors",
-            .Description = "Pallet Detection Sensor",
-            .Enabled = True
-        })
+                        While reader.Read()
 
-        _tags.Add(New Tag With {
-            .Name = "BatchCounter",
-            .Address = "DB3.DBW0",
-            .DataType = "Int",
-            .Group = "Production",
-            .Description = "Completed Batch Count",
-            .Enabled = True
-        })
+                            _tags.Add(New Tag With {
+                                .Id = Guid.Parse(reader.GetString(0)),
+                                .Name = If(reader.IsDBNull(1), Nothing, reader.GetString(1)),
+                                .Address = If(reader.IsDBNull(2), Nothing, reader.GetString(2)),
+                                .DataType = If(reader.IsDBNull(3), Nothing, reader.GetString(3)),
+                                .Group = If(reader.IsDBNull(4), Nothing, reader.GetString(4)),
+                                .Description = If(reader.IsDBNull(5), Nothing, reader.GetString(5)),
+                                .Enabled = reader.GetBoolean(6),
+                                .PLCId = If(reader.IsDBNull(7), CType(Nothing, Guid?), Guid.Parse(reader.GetString(7))),
+                                .PLCName = If(reader.IsDBNull(8), Nothing, reader.GetString(8))
+                            })
 
-        _tags.Add(New Tag With {
-            .Name = "AlarmResetButton",
-            .Address = "DB1.DBX2.0",
-            .DataType = "Bool",
-            .Group = "Control",
-            .Description = "Resets Active Alarms",
-            .Enabled = False
-        })
+                        End While
+
+                    End Using
+
+                End Using
+            End Using
+
+            LoggingService.Instance.LogInfo($"Tags loaded: {_tags.Count} tag(s).", "TagRepository")
+
+        Catch ex As Exception
+
+            LoggingService.Instance.LogException(ex, "TagRepository")
+
+            _tags.Clear()
+
+        End Try
+
+    End Sub
+
+    ' Upserts one Tag into the Tags table - called after every mutation
+    ' above, so every existing caller (Add/Update/UpdateByName/
+    ' AssignToPLC/RemoveAssignment/Enable/Disable) persists automatically
+    ' without itself knowing persistence exists. Same
+    ' DatabaseManager.ExecuteInTransaction()/ON CONFLICT upsert pattern
+    ' ApplicationSettingsRepository.SetValue already uses.
+    Private Sub Save(tag As Tag)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+
+                    command.CommandText =
+                        "INSERT INTO Tags (Id, Name, Address, DataType, ""Group"", Description, Enabled, PLCId, PLCName)
+                         VALUES ($id, $name, $address, $dataType, $group, $description, $enabled, $plcId, $plcName)
+                         ON CONFLICT(Id) DO UPDATE SET
+                            Name = excluded.Name,
+                            Address = excluded.Address,
+                            DataType = excluded.DataType,
+                            ""Group"" = excluded.""Group"",
+                            Description = excluded.Description,
+                            Enabled = excluded.Enabled,
+                            PLCId = excluded.PLCId,
+                            PLCName = excluded.PLCName;"
+
+                    command.Parameters.AddWithValue("$id", tag.Id.ToString())
+                    command.Parameters.AddWithValue("$name", If(tag.Name Is Nothing, CObj(DBNull.Value), CObj(tag.Name)))
+                    command.Parameters.AddWithValue("$address", If(tag.Address Is Nothing, CObj(DBNull.Value), CObj(tag.Address)))
+                    command.Parameters.AddWithValue("$dataType", If(tag.DataType Is Nothing, CObj(DBNull.Value), CObj(tag.DataType)))
+                    command.Parameters.AddWithValue("$group", If(tag.Group Is Nothing, CObj(DBNull.Value), CObj(tag.Group)))
+                    command.Parameters.AddWithValue("$description", If(tag.Description Is Nothing, CObj(DBNull.Value), CObj(tag.Description)))
+                    command.Parameters.AddWithValue("$enabled", If(tag.Enabled, 1, 0))
+                    command.Parameters.AddWithValue("$plcId", If(tag.PLCId.HasValue, CObj(tag.PLCId.Value.ToString()), CObj(DBNull.Value)))
+                    command.Parameters.AddWithValue("$plcName", If(tag.PLCName Is Nothing, CObj(DBNull.Value), CObj(tag.PLCName)))
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
 
     End Sub
 
