@@ -31,12 +31,10 @@ Partial Class PLCMonitorControl
         pnlConnectionBar = New Panel()
         btnDisconnect = New Button()
         btnConnect = New Button()
-        txtSlot = New TextBox()
-        lblSlot = New Label()
-        txtRack = New TextBox()
-        lblRack = New Label()
-        txtIP = New TextBox()
-        lblIP = New Label()
+        cmbPlc = New ComboBox()
+        lblPlcSelect = New Label()
+        cmbDataBlock = New ComboBox()
+        lblDataBlockSelect = New Label()
         lblConnectionStateValue = New Label()
         lblPlcNameValue = New Label()
         lblPlcNameCaption = New Label()
@@ -51,6 +49,7 @@ Partial Class PLCMonitorControl
         btnWrite = New Button()
         txtWriteValue = New TextBox()
         lblWriteValue = New Label()
+        btnReadTag = New Button()
         lblCurrentValueValue = New Label()
         lblCurrentValueCaption = New Label()
         cmbWriteVariable = New ComboBox()
@@ -69,12 +68,10 @@ Partial Class PLCMonitorControl
         pnlConnectionBar.BackColor = Color.White
         pnlConnectionBar.Controls.Add(btnDisconnect)
         pnlConnectionBar.Controls.Add(btnConnect)
-        pnlConnectionBar.Controls.Add(txtSlot)
-        pnlConnectionBar.Controls.Add(lblSlot)
-        pnlConnectionBar.Controls.Add(txtRack)
-        pnlConnectionBar.Controls.Add(lblRack)
-        pnlConnectionBar.Controls.Add(txtIP)
-        pnlConnectionBar.Controls.Add(lblIP)
+        pnlConnectionBar.Controls.Add(cmbPlc)
+        pnlConnectionBar.Controls.Add(lblPlcSelect)
+        pnlConnectionBar.Controls.Add(cmbDataBlock)
+        pnlConnectionBar.Controls.Add(lblDataBlockSelect)
         pnlConnectionBar.Controls.Add(lblConnectionStateValue)
         pnlConnectionBar.Controls.Add(lblPlcNameValue)
         pnlConnectionBar.Controls.Add(lblPlcNameCaption)
@@ -118,70 +115,49 @@ Partial Class PLCMonitorControl
         btnConnect.TextImageRelation = TextImageRelation.ImageBeforeText
         btnConnect.UseVisualStyleBackColor = False
         '
-        ' txtSlot
+        ' cmbPlc
         '
-        txtSlot.Font = New Font("Segoe UI", 9.5F)
-        txtSlot.Location = New Point(497, 30)
-        txtSlot.Name = "txtSlot"
-        txtSlot.Size = New Size(50, 25)
-        txtSlot.TabIndex = 6
-        txtSlot.Text = "1"
-        txtSlot.TextAlign = HorizontalAlignment.Center
+        cmbPlc.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbPlc.Font = New Font("Segoe UI", 9.5F)
+        cmbPlc.FormattingEnabled = True
+        cmbPlc.Location = New Point(280, 30)
+        cmbPlc.Name = "cmbPlc"
+        cmbPlc.Size = New Size(270, 25)
+        cmbPlc.TabIndex = 2
         '
-        ' lblSlot
+        ' lblPlcSelect
         '
-        lblSlot.AutoSize = True
-        lblSlot.Font = New Font("Segoe UI", 8.5F)
-        lblSlot.ForeColor = Color.Gray
-        lblSlot.Location = New Point(497, 12)
-        lblSlot.Name = "lblSlot"
-        lblSlot.Size = New Size(26, 15)
-        lblSlot.TabIndex = 5
-        lblSlot.Tag = "PlcMonLblSlot"
-        lblSlot.Text = "Slot"
+        lblPlcSelect.AutoSize = True
+        lblPlcSelect.Font = New Font("Segoe UI", 8.5F)
+        lblPlcSelect.ForeColor = Color.Gray
+        lblPlcSelect.Location = New Point(280, 12)
+        lblPlcSelect.Name = "lblPlcSelect"
+        lblPlcSelect.Size = New Size(29, 15)
+        lblPlcSelect.TabIndex = 1
+        lblPlcSelect.Tag = "PlcMonLblPlcSelect"
+        lblPlcSelect.Text = "PLC"
         '
-        ' txtRack
+        ' cmbDataBlock
         '
-        txtRack.Font = New Font("Segoe UI", 9.5F)
-        txtRack.Location = New Point(420, 30)
-        txtRack.Name = "txtRack"
-        txtRack.Size = New Size(50, 25)
-        txtRack.TabIndex = 4
-        txtRack.Text = "0"
-        txtRack.TextAlign = HorizontalAlignment.Center
+        cmbDataBlock.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbDataBlock.Font = New Font("Segoe UI", 9.5F)
+        cmbDataBlock.FormattingEnabled = True
+        cmbDataBlock.Location = New Point(860, 30)
+        cmbDataBlock.Name = "cmbDataBlock"
+        cmbDataBlock.Size = New Size(270, 25)
+        cmbDataBlock.TabIndex = 13
         '
-        ' lblRack
+        ' lblDataBlockSelect
         '
-        lblRack.AutoSize = True
-        lblRack.Font = New Font("Segoe UI", 8.5F)
-        lblRack.ForeColor = Color.Gray
-        lblRack.Location = New Point(420, 12)
-        lblRack.Name = "lblRack"
-        lblRack.Size = New Size(33, 15)
-        lblRack.TabIndex = 3
-        lblRack.Tag = "PlcMonLblRack"
-        lblRack.Text = "Rack"
-        '
-        ' txtIP
-        '
-        txtIP.Font = New Font("Segoe UI", 9.5F)
-        txtIP.Location = New Point(280, 30)
-        txtIP.Name = "txtIP"
-        txtIP.Size = New Size(130, 25)
-        txtIP.TabIndex = 2
-        txtIP.Text = "192.168.1.10"
-        '
-        ' lblIP
-        '
-        lblIP.AutoSize = True
-        lblIP.Font = New Font("Segoe UI", 8.5F)
-        lblIP.ForeColor = Color.Gray
-        lblIP.Location = New Point(280, 12)
-        lblIP.Name = "lblIP"
-        lblIP.Size = New Size(64, 15)
-        lblIP.TabIndex = 1
-        lblIP.Tag = "PlcMonLblIp"
-        lblIP.Text = "IP Address"
+        lblDataBlockSelect.AutoSize = True
+        lblDataBlockSelect.Font = New Font("Segoe UI", 8.5F)
+        lblDataBlockSelect.ForeColor = Color.Gray
+        lblDataBlockSelect.Location = New Point(860, 12)
+        lblDataBlockSelect.Name = "lblDataBlockSelect"
+        lblDataBlockSelect.Size = New Size(66, 15)
+        lblDataBlockSelect.TabIndex = 14
+        lblDataBlockSelect.Tag = "PlcMonLblDataBlockSelect"
+        lblDataBlockSelect.Text = "Data Block"
         '
         ' lblConnectionStateValue
         '
@@ -306,6 +282,7 @@ Partial Class PLCMonitorControl
         pnlWritePanel.Controls.Add(btnWrite)
         pnlWritePanel.Controls.Add(txtWriteValue)
         pnlWritePanel.Controls.Add(lblWriteValue)
+        pnlWritePanel.Controls.Add(btnReadTag)
         pnlWritePanel.Controls.Add(lblCurrentValueValue)
         pnlWritePanel.Controls.Add(lblCurrentValueCaption)
         pnlWritePanel.Controls.Add(cmbWriteVariable)
@@ -365,6 +342,22 @@ Partial Class PLCMonitorControl
         lblWriteValue.Tag = "PlcMonLblWriteValue"
         lblWriteValue.Text = "New Value :"
         '
+        ' btnReadTag
+        '
+        btnReadTag.BackColor = Color.RoyalBlue
+        btnReadTag.Cursor = Cursors.Hand
+        btnReadTag.FlatStyle = FlatStyle.Flat
+        btnReadTag.Font = New Font("Segoe UI", 9.0F)
+        btnReadTag.ForeColor = Color.White
+        btnReadTag.Location = New Point(20, 132)
+        btnReadTag.Name = "btnReadTag"
+        btnReadTag.Size = New Size(339, 32)
+        btnReadTag.TabIndex = 9
+        btnReadTag.Tag = "PlcMonBtnReadTag"
+        btnReadTag.Text = "  Read"
+        btnReadTag.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnReadTag.UseVisualStyleBackColor = False
+        '
         ' lblCurrentValueValue
         '
         lblCurrentValueValue.AutoSize = True
@@ -406,7 +399,7 @@ Partial Class PLCMonitorControl
         lblWriteVariable.Size = New Size(61, 17)
         lblWriteVariable.TabIndex = 1
         lblWriteVariable.Tag = "PlcMonLblWriteVar"
-        lblWriteVariable.Text = "Variable :"
+        lblWriteVariable.Text = "Tag :"
         '
         ' lblWriteHeader
         '
@@ -455,12 +448,10 @@ Partial Class PLCMonitorControl
     Friend WithEvents lblPlcNameCaption As Label
     Friend WithEvents lblPlcNameValue As Label
     Friend WithEvents lblConnectionStateValue As Label
-    Friend WithEvents lblIP As Label
-    Friend WithEvents txtIP As TextBox
-    Friend WithEvents lblRack As Label
-    Friend WithEvents txtRack As TextBox
-    Friend WithEvents lblSlot As Label
-    Friend WithEvents txtSlot As TextBox
+    Friend WithEvents lblPlcSelect As Label
+    Friend WithEvents cmbPlc As ComboBox
+    Friend WithEvents lblDataBlockSelect As Label
+    Friend WithEvents cmbDataBlock As ComboBox
     Friend WithEvents btnConnect As Button
     Friend WithEvents btnDisconnect As Button
     Friend WithEvents tblMainSplit As TableLayoutPanel
@@ -476,6 +467,7 @@ Partial Class PLCMonitorControl
     Friend WithEvents lblCurrentValueValue As Label
     Friend WithEvents lblWriteValue As Label
     Friend WithEvents txtWriteValue As TextBox
+    Friend WithEvents btnReadTag As Button
     Friend WithEvents lblValidationFeedback As Label
     Friend WithEvents btnWrite As Button
     Friend WithEvents pnlStatusBar As Panel

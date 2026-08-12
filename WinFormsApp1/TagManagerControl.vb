@@ -74,6 +74,8 @@ Public Class TagManagerControl
         ApplyButtonIcon(btnImportTags, IconType.ActionImport, options)
         ApplyButtonIcon(btnExportTags, IconType.ActionExport, options)
         ApplyButtonIcon(btnAssignPlc, IconType.PlcDevice, options)
+        ApplyButtonIcon(btnAssignAddress, IconType.ActionEdit, options)
+        ApplyButtonIcon(btnDeleteAllTags, IconType.ActionDelete, options)
 
     End Sub
 
@@ -144,6 +146,26 @@ Public Class TagManagerControl
         End If
 
         row.Cells("colTagAssignedPlc").Style.ForeColor = If(tag.PLCId.HasValue, Color.RoyalBlue, Color.Gray)
+
+        ' TIA Tag Import Redesign - Phase 1 review fix: makes a symbolic
+        ' (Address = "") tag's "Not Assigned" cell visually distinct from
+        ' an ordinary populated address, at a glance, without adding a new
+        ' grid column/icon. Phase 2 extends the same green/orange language
+        ' to the dedicated Runtime Status column - "Show a green
+        ' indicator" once an address exists.
+        If String.IsNullOrWhiteSpace(tag.Address) Then
+
+            row.Cells("colTagAddress").Style.ForeColor = Color.FromArgb(230, 126, 34)
+            row.Cells("colTagAddress").Style.Font = New Font(dgvTags.Font, FontStyle.Italic)
+            row.Cells("colTagRuntimeStatus").Style.ForeColor = Color.FromArgb(230, 126, 34)
+            row.Cells("colTagRuntimeStatus").Style.Font = New Font(dgvTags.Font, FontStyle.Italic)
+
+        Else
+
+            row.Cells("colTagRuntimeStatus").Style.ForeColor = Color.SeaGreen
+            row.Cells("colTagRuntimeStatus").Style.Font = New Font(dgvTags.Font, FontStyle.Bold)
+
+        End If
 
     End Sub
 
@@ -258,33 +280,33 @@ Public Class TagManagerControl
     End Sub
 
     ' Populates the three filter ComboBoxes once, at construction. Group's
-    ' item list is derived from the repository's current contents; Data
-    ' Type and Status are the fixed lists the sprint specifies. Setting
-    ' SelectedIndex fires each combo's SelectedIndexChanged, which calls
+    ' and Data Type's item lists are both derived from the repository's
+    ' current contents (TIA Tag Import Redesign - Phase 1: Data Type used
+    ' to be a fixed list, but TIA-imported tags carry real Siemens type
+    ' strings like "Array[1..22] of Byte" that list never anticipated);
+    ' Status is the fixed list the sprint specifies. Setting SelectedIndex
+    ' fires each combo's SelectedIndexChanged, which calls
     ' PopulateFromRepository() a couple of extra times during startup -
     ' harmless with a handful of sample rows, and far simpler than
     ' suppressing events during setup.
     Private Sub SetupFilterComboBoxes()
 
-        cmbFilterGroup.Items.Add("All Groups")
-
-        For Each groupName As String In _tagRepository.GetDistinctGroups()
-            cmbFilterGroup.Items.Add(groupName)
-        Next
-
-        cmbFilterGroup.SelectedIndex = 0
-
-        cmbFilterDataType.Items.AddRange({"All Types", "Bool", "Int", "DInt", "Real", "String"})
-        cmbFilterDataType.SelectedIndex = 0
+        RefreshGroupFilterItems()
+        RefreshDataTypeFilterItems()
 
         ' Localized via PopulateLocalizedCombo since only SelectedIndex is
         ' ever read (Select Case in PopulateFromRepository) - never
         ' SelectedItem text, so retranslation on language change is safe.
-        ' cmbFilterGroup/cmbFilterDataType are left untranslated: Group
-        ' mixes a static "All Groups" entry with dynamic tag Group values,
-        ' and Data Type's entries ("Bool", "Int", ...) are fixed technical
-        ' literals compared directly against tag.DataType.
+        ' cmbFilterGroup/cmbFilterDataType are left untranslated: both mix
+        ' a static "All ..." entry with dynamic values read straight from
+        ' tag data, never a fixed set of localizable literals.
         PopulateLocalizedCombo(cmbFilterStatus, {StringKeys.TagMgrFilterAll, StringKeys.TagMgrFilterEnabled, StringKeys.TagMgrFilterDisabled})
+
+        ' Phase 2 - Manual Address Assignment: Runtime Status is exactly
+        ' three fixed values (unlike Group/Data Type, nothing to derive
+        ' from repository contents) - same PopulateLocalizedCombo idiom
+        ' cmbFilterStatus already uses.
+        PopulateLocalizedCombo(cmbFilterRuntimeStatus, {StringKeys.TagMgrFilterAll, StringKeys.TagMgrRuntimeStatusReady, StringKeys.TagMgrRuntimeStatusSymbolic})
 
     End Sub
 
@@ -323,16 +345,51 @@ Public Class TagManagerControl
                 enabledFilter = False
         End Select
 
-        For Each tag As Tag In _tagRepository.GetFiltered(searchText, group, dataType, enabledFilter)
+        ' Phase 2 - Manual Address Assignment: index 1 = "Runtime Ready"
+        ' (True), index 2 = "Symbolic Only" (False) - same 0/1/2 -> Nothing/
+        ' True/False convention cmbFilterStatus already uses above.
+        Dim runtimeStatusFilter As Boolean? = Nothing
+
+        Select Case cmbFilterRuntimeStatus.SelectedIndex
+            Case 1
+                runtimeStatusFilter = True
+            Case 2
+                runtimeStatusFilter = False
+        End Select
+
+        For Each tag As Tag In _tagRepository.GetFiltered(searchText, group, dataType, enabledFilter, runtimeStatusFilter)
+
+            ' TIA Tag Import Redesign - Phase 1 review fix: a symbolic
+            ' TIA-imported tag's Address is always "" by design (see
+            ' TIAProjectService.ImportDataBlockMembers's remarks) - shown
+            ' as a translated "Not Assigned" rather than a blank cell that
+            ' could otherwise be mistaken for a rendering glitch or a
+            ' missing value on an ordinary tag.
+            Dim isRuntimeReady As Boolean = Not String.IsNullOrWhiteSpace(tag.Address)
+
+            Dim addressDisplay As String =
+                If(isRuntimeReady,
+                   tag.Address,
+                   LocalizationService.Instance.Translate(StringKeys.TagMgrAddressNotAssigned))
+
+            ' Phase 2 - Manual Address Assignment: Runtime Status is purely
+            ' derived from Address at render time, same as addressDisplay
+            ' above - nothing new to keep in sync after AddressAssignmentForm
+            ' persists a real Address.
+            Dim runtimeStatusDisplay As String =
+                If(isRuntimeReady,
+                   LocalizationService.Instance.Translate(StringKeys.TagMgrRuntimeStatusReady),
+                   LocalizationService.Instance.Translate(StringKeys.TagMgrRuntimeStatusSymbolic))
 
             Dim rowIndex As Integer = dgvTags.Rows.Add(
                 tag.Name,
-                tag.Address,
+                addressDisplay,
                 tag.DataType,
                 tag.Group,
                 tag.Description,
                 If(tag.Enabled, LocalizationService.Instance.Translate(StringKeys.StatusEnabled), LocalizationService.Instance.Translate(StringKeys.StatusDisabled)),
-                If(tag.PLCId.HasValue, tag.PLCName, LocalizationService.Instance.Translate(StringKeys.StatusUnassigned)))
+                If(tag.PLCId.HasValue, tag.PLCName, LocalizationService.Instance.Translate(StringKeys.StatusUnassigned)),
+                runtimeStatusDisplay)
 
             ' Keep a direct reference to the underlying Tag on its row so
             ' Edit Tag can identify the selected tag unambiguously - names
@@ -379,6 +436,12 @@ Public Class TagManagerControl
     End Sub
 
     Private Sub cmbFilterStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterStatus.SelectedIndexChanged
+
+        PopulateFromRepository()
+
+    End Sub
+
+    Private Sub cmbFilterRuntimeStatus_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterRuntimeStatus.SelectedIndexChanged
 
         PopulateFromRepository()
 
@@ -435,6 +498,110 @@ Public Class TagManagerControl
 
     End Sub
 
+    ' Delete Tag investigation: this handler, and TagRepository.Remove(),
+    ' never existed before - btnDeleteTag was permanently
+    ' Enabled = False with no Click handler wired at all (confirmed across
+    ' this project's entire git history, both before and after the
+    ' SQLite migration), and TagRepository had no delete capability of any
+    ' kind. Not a regression - the feature was simply never implemented.
+    ' Multi-select aware (dgvTags.MultiSelect = True, Phase 2) so all
+    ' currently selected rows are deleted together after one confirmation,
+    ' matching AssignAddressesSequentially's selection-gathering pattern.
+    Private Sub btnDeleteTag_Click(sender As Object, e As EventArgs) Handles btnDeleteTag.Click
+
+        If dgvTags.SelectedRows.Count = 0 Then
+
+            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.TagMgrSelectTag))
+            Return
+
+        End If
+
+        Dim selectedTags As New List(Of Tag)
+
+        For Each row As DataGridViewRow In dgvTags.SelectedRows
+
+            Dim tag As Tag = TryCast(row.Tag, Tag)
+
+            If tag IsNot Nothing Then
+                selectedTags.Add(tag)
+            End If
+
+        Next
+
+        If selectedTags.Count = 0 Then
+            Return
+        End If
+
+        Dim confirmMessage As String =
+            If(selectedTags.Count = 1,
+               String.Format(LocalizationService.Instance.Translate(StringKeys.TagMgrConfirmDeleteSingleFormat), selectedTags(0).Name),
+               String.Format(LocalizationService.Instance.Translate(StringKeys.TagMgrConfirmDeleteMultipleFormat), selectedTags.Count))
+
+        Dim confirm As DialogResult = MessageBox.Show(
+            confirmMessage,
+            LocalizationService.Instance.Translate(StringKeys.WatchConfirmDeleteTitle),
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning)
+
+        If confirm <> DialogResult.Yes Then
+            Return
+        End If
+
+        For Each tag As Tag In selectedTags
+
+            _tagRepository.Remove(tag.Id)
+
+            LoggingService.Instance.LogInfo($"Tag deleted: {tag.Name}.", "TagRepository")
+
+        Next
+
+        ' Reuse the existing population method rather than recreating
+        ' TagManagerControl or the grid - already refreshes the KPI bar
+        ' internally (PopulateFromRepository -> RefreshKpiBar).
+        PopulateFromRepository()
+
+        RaiseEvent TagsChanged()
+
+    End Sub
+
+    ' Deletes every Tag in the repository - deliberately ignores the
+    ' current selection/search/filter (reads _tagRepository.Count()
+    ' directly, not the grid), since "Delete All" means the whole
+    ' repository, not just whatever happens to be visible. Same
+    ' confirm -> repository call -> PopulateFromRepository -> TagsChanged
+    ' shape as btnDeleteTag_Click, just via RemoveAll() instead of a
+    ' per-Id loop.
+    Private Sub btnDeleteAllTags_Click(sender As Object, e As EventArgs) Handles btnDeleteAllTags.Click
+
+        Dim totalCount As Integer = _tagRepository.Count()
+
+        If totalCount = 0 Then
+
+            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.TagMgrNoTagsToDelete))
+            Return
+
+        End If
+
+        Dim confirm As DialogResult = MessageBox.Show(
+            String.Format(LocalizationService.Instance.Translate(StringKeys.TagMgrConfirmDeleteAllFormat), totalCount),
+            LocalizationService.Instance.Translate(StringKeys.WatchConfirmDeleteTitle),
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning)
+
+        If confirm <> DialogResult.Yes Then
+            Return
+        End If
+
+        _tagRepository.RemoveAll()
+
+        LoggingService.Instance.LogInfo($"All tags deleted ({totalCount}).", "TagRepository")
+
+        PopulateFromRepository()
+
+        RaiseEvent TagsChanged()
+
+    End Sub
+
     Private Sub btnEnableTag_Click(sender As Object, e As EventArgs) Handles btnEnableTag.Click
 
         SetSelectedTagEnabled(True)
@@ -471,6 +638,12 @@ Public Class TagManagerControl
         End If
 
         PopulateFromRepository()
+
+        ' PLC Monitor New Architecture Task: Enable/Disable previously never
+        ' raised this event (the only one of TagManagerControl's mutations
+        ' that didn't), so a Tag disabled here stayed in PLC Monitor's
+        ' Runtime Ready list until that page was next made visible.
+        RaiseEvent TagsChanged()
 
     End Sub
 
@@ -536,10 +709,13 @@ Public Class TagManagerControl
     '     project is reused as-is and OpenProject() is never called;
     '   - otherwise the same "pick a .ap18 file" dialog SettingsControl's
     '     btnOpenTiaProject_Click already uses is shown once, then
-    '     OpenProject() opens it - "Open Project -> Browse Data Blocks ->
-    '     Browse DB Members -> Import" collapses to this one existing
-    '     ImportDataBlockMembers() call, which already walks every Data
-    '     Block and its members and imports them in a single pass.
+    '     OpenProject() opens it.
+    ' Single-Data-Block Import Workflow: "Open Project -> Browse Data
+    ' Blocks -> Browse DB Members -> Import" no longer collapses to one
+    ' ImportDataBlockMembers() call that walks every Data Block - a
+    ' TIADataBlockPickerForm now sits between opening the project and
+    ' importing, listing GetDataBlockNames()'s result, and only the one
+    ' Data Block the user picks is imported.
     Private Sub tsmiImportTia_Click(sender As Object, e As EventArgs) Handles tsmiImportTia.Click
 
         Try
@@ -560,7 +736,28 @@ Public Class TagManagerControl
 
             End If
 
-            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository)
+            Dim dataBlockNames As List(Of String) = _tiaProjectService.GetDataBlockNames()
+
+            If dataBlockNames.Count = 0 Then
+
+                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.TiaDbPickerNoDataBlocks))
+                Return
+
+            End If
+
+            Dim selectedDataBlockName As String
+
+            Using picker As New TIADataBlockPickerForm(dataBlockNames)
+
+                If picker.ShowDialog(Me) <> DialogResult.OK Then
+                    Return
+                End If
+
+                selectedDataBlockName = picker.SelectedDataBlockName
+
+            End Using
+
+            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository, selectedDataBlockName)
 
             ' Group filter's item list is only ever populated once, at
             ' construction (SetupFilterComboBoxes) - a TIA import very
@@ -568,8 +765,11 @@ Public Class TagManagerControl
             ' there before, so this refreshes it the same way
             ' SetupFilterComboBoxes originally built it. CSV import is
             ' deliberately left untouched (out of this task's scope) and
-            ' still doesn't do this.
+            ' still doesn't do this. RefreshDataTypeFilterItems() likewise
+            ' picks up any new Siemens type strings the import just added
+            ' (TIA Tag Import Redesign - Phase 1).
             RefreshGroupFilterItems()
+            RefreshDataTypeFilterItems()
 
             PopulateFromRepository()
 
@@ -617,6 +817,32 @@ Public Class TagManagerControl
             cmbFilterGroup.SelectedItem = currentSelection
         Else
             cmbFilterGroup.SelectedIndex = 0
+        End If
+
+    End Sub
+
+    ' TIA Tag Import Redesign - Phase 1: rebuilds cmbFilterDataType's item
+    ' list from the repository's current DataType values, same pattern as
+    ' RefreshGroupFilterItems - replaces the old fixed
+    ' {"Bool","Int","DInt","Real","String"} list, which never anticipated
+    ' TIA-imported Siemens type strings such as "Array[1..22] of Byte" or a
+    ' UDT name.
+    Private Sub RefreshDataTypeFilterItems()
+
+        Dim currentSelection As String =
+            If(cmbFilterDataType.SelectedIndex > 0, CStr(cmbFilterDataType.SelectedItem), Nothing)
+
+        cmbFilterDataType.Items.Clear()
+        cmbFilterDataType.Items.Add("All Types")
+
+        For Each dataTypeName As String In _tagRepository.GetDistinctDataTypes()
+            cmbFilterDataType.Items.Add(dataTypeName)
+        Next
+
+        If currentSelection IsNot Nothing AndAlso cmbFilterDataType.Items.Contains(currentSelection) Then
+            cmbFilterDataType.SelectedItem = currentSelection
+        Else
+            cmbFilterDataType.SelectedIndex = 0
         End If
 
     End Sub
@@ -680,6 +906,24 @@ Public Class TagManagerControl
             Return
         End If
 
+        ' TIA Tag Import Redesign - Phase 1 review fix: a TIA-imported
+        ' symbolic tag (Address = "") has nothing for PLCService/S7NetPlus
+        ' to read or write yet - block the assignment itself here, at the
+        ' one place a Tag becomes eligible for Watch Mode/PLC operations,
+        ' rather than letting it reach WatchTagPickerForm/WatchMonitoringService
+        ' and fail silently there.
+        If String.IsNullOrWhiteSpace(selectedTag.Address) Then
+
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.TagSymbolicNoAddressMessage),
+                LocalizationService.Instance.Translate(StringKeys.TagMgrAssignPlcTitle),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning)
+
+            Return
+
+        End If
+
         Using dialog As New AssignPLCForm(_plcConfigurationRepository, selectedTag.PLCId)
 
             If dialog.ShowDialog(Me) <> DialogResult.OK Then
@@ -740,6 +984,114 @@ Public Class TagManagerControl
             RaiseEvent TagsChanged()
 
         End Using
+
+    End Sub
+
+    ' Phase 2 - Manual Address Assignment: opens AddressAssignmentForm once
+    ' per selected row, in sequence - dgvTags.MultiSelect is now True
+    ' (TagManagerControl.Designer.vb) specifically so a batch of symbolic
+    ' tags can be walked through "one by one" without reopening the dialog
+    ' from the button each time. AddressAssignmentForm persists each
+    ' address itself (see its own remarks), so this loop only needs to
+    ' track progress and refresh once at the end - not accumulate results
+    ' the way TagEditorForm's single-tag Add/Edit flow does.
+    Private Sub btnAssignAddress_Click(sender As Object, e As EventArgs) Handles btnAssignAddress.Click
+
+        If dgvTags.SelectedRows.Count = 0 Then
+
+            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.TagMgrSelectTagsToAssignAddress))
+            Return
+
+        End If
+
+        Dim selectedTags As New List(Of Tag)
+
+        For Each row As DataGridViewRow In dgvTags.SelectedRows
+
+            Dim tag As Tag = TryCast(row.Tag, Tag)
+
+            If tag IsNot Nothing Then
+                selectedTags.Add(tag)
+            End If
+
+        Next
+
+        ' Oldest-selected-first is irrelevant here (there is no natural
+        ' order to preserve) - grid row order gives a stable, predictable
+        ' walk instead of DataGridView's own SelectedRows order (which is
+        ' reverse click order). One pass to map each Tag to its row index,
+        ' rather than re-scanning the grid inside the sort comparator.
+        Dim rowOrder As New Dictionary(Of Tag, Integer)
+
+        For i As Integer = 0 To dgvTags.Rows.Count - 1
+
+            Dim rowTag As Tag = TryCast(dgvTags.Rows(i).Tag, Tag)
+
+            If rowTag IsNot Nothing Then
+                rowOrder(rowTag) = i
+            End If
+
+        Next
+
+        selectedTags.Sort(Function(a, b) rowOrder(a).CompareTo(rowOrder(b)))
+
+        AssignAddressesSequentially(selectedTags)
+
+    End Sub
+
+    Private Sub AssignAddressesSequentially(tags As List(Of Tag))
+
+        For index As Integer = 0 To tags.Count - 1
+
+            Dim progressText As String =
+                If(tags.Count > 1,
+                   String.Format(LocalizationService.Instance.Translate(StringKeys.AddrAsgnProgressFormat), index + 1, tags.Count),
+                   Nothing)
+
+            Using dialog As New AddressAssignmentForm(tags(index), _tagRepository, progressText)
+
+                If dialog.ShowDialog(Me) <> DialogResult.OK Then
+
+                    ' Cancelling one tag stops the whole remaining batch -
+                    ' predictable, and whatever was already saved in prior
+                    ' iterations (AddressAssignmentForm persists
+                    ' immediately, per its own remarks) is kept.
+                    Exit For
+
+                End If
+
+            End Using
+
+        Next
+
+        PopulateFromRepository()
+
+        RaiseEvent TagsChanged()
+
+    End Sub
+
+    ' Phase 2 - Manual Address Assignment: double-clicking the Address
+    ' cell is the other entry point the task calls for, alongside the
+    ' "Assign Address" button - both end up at the same single-tag path
+    ' through AssignAddressesSequentially (progressText stays Nothing for
+    ' a list of one).
+    Private Sub dgvTags_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvTags.CellDoubleClick
+
+        If e.RowIndex < 0 Then
+            Return
+        End If
+
+        If dgvTags.Columns(e.ColumnIndex).Name <> "colTagAddress" Then
+            Return
+        End If
+
+        Dim tag As Tag = TryCast(dgvTags.Rows(e.RowIndex).Tag, Tag)
+
+        If tag Is Nothing Then
+            Return
+        End If
+
+        AssignAddressesSequentially(New List(Of Tag) From {tag})
 
     End Sub
 

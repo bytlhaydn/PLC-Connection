@@ -72,9 +72,24 @@ Public Class PLCRecoveryManager
 
                 Dim plcId As Guid = connection.Configuration.Id
 
+                ' PLC Monitor / PLC Manager Connection Sync fix: an
+                ' externally managed connection (PLCConnectionManager.
+                ' RegisterExternalConnection) is a PLCService another page
+                ' already owns and reconnects on its own (PLCMonitorControl's
+                ' _plcService, recovered by Form1's existing
+                ' AttemptAutomaticReconnect on the shared plcService object).
+                ' StartRecovery's own RunRecovery always reconnects via
+                ' _connectionManager.Connect(plcId), which creates a brand
+                ' new PLCService - racing that against the owning page's own
+                ' reconnect of its own PLCService would leave two separate,
+                ' independently-connected PLCService instances for the same
+                ' physical PLC. Skipping here leaves recovery entirely to
+                ' whichever page registered the connection, exactly as
+                ' before RegisterExternalConnection existed.
                 If connection.IsConnected AndAlso
                    connection.PLCService IsNot Nothing AndAlso
                    Not connection.PLCService.IsConnected AndAlso
+                   Not connection.IsExternallyManaged AndAlso
                    Not IsRecovering(plcId) Then
 
                     RaiseEvent ConnectionLost(plcId)

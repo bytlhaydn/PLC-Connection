@@ -6,6 +6,25 @@
 ' data on TIADataBlockMemberInfo, plus S7AddressBuilder (also Siemens-free)
 ' and TagValidator (already UI-layer-safe). Never deletes a Tag and never
 ' touches a Tag it didn't itself Add or Update.
+'
+' TIA Tag Import Redesign - Phase 1 review (Synchronization Safety):
+' GetDataBlockMembers() still reads DataType/Offset via
+' Member.GetAttribute, which TIA Openness V18 does not support (see
+' TiaEngine.ImportDataBlockMembersFromExport's remarks) - every member it
+' returns therefore always has a blank DataType/Offset, so
+' BuildCandidate's S7AddressBuilder.TryBuildAddress call below always
+' fails and every member is always classified Invalid. Confirmed safe with
+' respect to the symbolic tags TIA Tag Import Redesign - Phase 1 adds to
+' the same repository (Name = "{DbName}.{MemberPath}", Address = "",
+' never touched by Add/UpdateByName here) for two independent reasons:
+' (1) Invalid candidates are always skipped, never Added/Updated, so
+' nothing from this class ever overwrites an existing Tag's Address
+' (valid or empty) or deletes anything - Delete is never called anywhere
+' in this class; (2) even if that changes, this service's own
+' BuildTagName (S7AddressBuilder.BuildTagName, underscore-joined) never
+' produces the same Name as a Phase 1 symbolic import (dot-joined), so a
+' Sprint 13.8/13.9 candidate cannot resolve to the same repository Tag a
+' TIA-imported symbolic tag uses.
 Public Class TIASynchronizationService
 
     ' Bundles one member's classification (used for display, Compare())

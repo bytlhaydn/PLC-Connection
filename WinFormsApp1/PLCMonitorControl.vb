@@ -1,4 +1,4 @@
-Imports S7.Net
+﻿Imports S7.Net
 
 Public Class PLCMonitorControl
 
@@ -10,7 +10,17 @@ Public Class PLCMonitorControl
     Public Event ReadFailed(ex As Exception)
 
     Private ReadOnly _plcService As PLCService
-    Private ReadOnly _writeQueueService As WriteQueueService
+
+    ' PLC Monitor / PLC Manager Connection Sync fix: the same
+    ' PLCConnectionManager PLCManagerControl already observes - this page's
+    ' Connect button still connects _plcService directly (unchanged), but
+    ' registers it here afterward so PLCManagerControl and everything else
+    ' watching this class's Connected/Disconnected events sees it. See
+    ' ActivePlcService below for how this is also used to read/write over
+    ' whichever connection - this page's own, or one PLC Manager made for
+    ' the same PLC - is actually live right now.
+    Private ReadOnly _connectionManager As PLCConnectionManager
+
     Private ReadOnly _loggingService As LoggingService
     Private ReadOnly _settingsService As SettingsService
     Private ReadOnly _pollingService As PollingService
@@ -31,6 +41,39 @@ Public Class PLCMonitorControl
     Private ReadOnly _tagRepository As TagRepository
     Private ReadOnly _plcConfigurationRepository As PLCConfigurationRepository
 
+    ' New Architecture Task: the sole source of "auto-refresh whenever a
+    ' Tag changes" - TagManagerControl already raises TagsChanged for every
+    ' mutation that matters here (Address Assignment, PLC Assignment,
+    ' Enable/Disable, Delete, TIA/CSV Import). Reused as-is rather than
+    ' inventing a second notification path or polling TagRepository.
+    Private ReadOnly _tagManagerControl As TagManagerControl
+
+    ' Sprint 3.3A: the one centralized write pipeline every writer in the
+    ' app (PLC Monitor, Watch Write, Batch Write, RetryPolicyService) now
+    ' goes through - datatype validation, the actual PLCService.WriteTag
+    ' call, and the WriteSucceeded/WriteFailed events all live there once
+    ' instead of once per caller.
+    Private ReadOnly _writeEngine As WriteEngine
+
+    ' Sprint 3.4: the one centralized read pipeline every repository-based
+    ' read in this page now goes through - Address/Connection/DataType
+    ' validation, the actual PLCService.ReadTag call, and the
+    ' ReadSucceeded/ReadFailed events all live there once instead of once
+    ' per caller (single-tag Read, bulk grid refresh, post-Write confirm).
+    Private ReadOnly _readEngine As ReadEngine
+
+    ' Sprint 3.5: the one live polling loop for this page - reads
+    ' _currentReadTags through ReadEngine.ReadManyAsync on a timer instead of
+    ' only when the user presses Read.
+    ' Sprint 3.5A: also now owns the runtime value cache and its lifecycle
+    ' decisions - see NotifyPlcSelected/NotifyPlcDisconnected/
+    ' NotifyRuntimeTagsChanged/NotifyPageVisible/NotifyPageHidden below (this
+    ' page no longer calls Start()/Stop() directly) and
+    ' RecordValue/TryGetLastValue (this page no longer keeps its own
+    ' _lastReadValues dictionary - see the field that used to be declared
+    ' here).
+    Private ReadOnly _pollingEngine As PLCMonitorPollingService
+
     ' UI Redesign Task: status bar KPIs reuse the same app-wide statistics
     ' services DashboardControl already displays (fed by DiagnosticsControl's
     ' counters) - no new counters, no fabricated numbers.
@@ -39,15 +82,18 @@ Public Class PLCMonitorControl
 
     ' Tags currently shown in the Read grid (assigned to the resolved
     ' current PLC and Enabled) - rebuilt by RefreshTagBindings(), never
-    ' hardcoded. _lastReadValues is keyed by Tag.Id so a background-thread
-    ' read and the UI-thread grid update stay correctly paired even if the
-    ' tag list is rebuilt in between.
+    ' hardcoded.
     Private ReadOnly _currentReadTags As New List(Of Tag)
-    Private ReadOnly _lastReadValues As New Dictionary(Of Guid, Object)
 
     ' Same source list backing cmbWriteVariable's items - resolved back to a
-    ' Tag by name when the user clicks Write.
+    ' Tag by name when the user clicks Read/Write.
     Private ReadOnly _writeTags As New List(Of Tag)
+
+    ' New Architecture Task: backs cmbPlc the same way _writeTags backs
+    ' cmbWriteVariable - the ComboBox only ever shows PLCConfiguration.Name,
+    ' resolved back to the full PLCConfiguration (and therefore its Id) by
+    ' matching SelectedIndex against this list.
+    Private ReadOnly _plcComboItems As New List(Of PLCConfiguration)
 
     Private ReadOnly _statusBarValues As New Dictionary(Of String, Label)
 
@@ -55,7 +101,6 @@ Public Class PLCMonitorControl
 
     Public Sub New(
     plcService As PLCService,
-    writeQueueService As WriteQueueService,
     loggingService As LoggingService,
     settingsService As SettingsService,
     pollingService As PollingService,
@@ -63,12 +108,16 @@ Public Class PLCMonitorControl
     tagRepository As TagRepository,
     plcConfigurationRepository As PLCConfigurationRepository,
     readStatisticsService As ReadStatisticsService,
-    writeStatisticsService As WriteStatisticsService)
+    writeStatisticsService As WriteStatisticsService,
+    connectionManager As PLCConnectionManager,
+    tagManagerControl As TagManagerControl,
+    writeEngine As WriteEngine,
+    readEngine As ReadEngine,
+    pollingEngine As PLCMonitorPollingService)
 
         InitializeComponent()
 
         _plcService = plcService
-        _writeQueueService = writeQueueService
         _loggingService = loggingService
         _settingsService = settingsService
         _pollingService = pollingService
@@ -77,10 +126,22 @@ Public Class PLCMonitorControl
         _plcConfigurationRepository = plcConfigurationRepository
         _readStatisticsService = readStatisticsService
         _writeStatisticsService = writeStatisticsService
+        _connectionManager = connectionManager
+        _tagManagerControl = tagManagerControl
+        _writeEngine = writeEngine
+        _readEngine = readEngine
+        _pollingEngine = pollingEngine
+
+        AddHandler _pollingEngine.PollingStarted, AddressOf PollingEngine_PollingStarted
+        AddHandler _pollingEngine.PollingStopped, AddressOf PollingEngine_PollingStopped
+        AddHandler _pollingEngine.PollingCycleCompleted, AddressOf PollingEngine_PollingCycleCompleted
+        AddHandler _pollingEngine.PollingError, AddressOf PollingEngine_PollingError
 
         ApplyButtonIcons()
         SetupTagGrid()
         BuildStatusBar()
+
+        _statusBarValues("Live Polling").Text = "Stopped"
 
         UpdateConnectionButtons(False)
 
@@ -91,6 +152,21 @@ Public Class PLCMonitorControl
         ' restart.
         AddHandler Me.VisibleChanged, AddressOf PLCMonitorControl_VisibleChanged
 
+        ' PLC Monitor / PLC Manager Connection Sync fix: reflects a
+        ' Connect/Disconnect made from PLC Manager (or recovery) for the PLC
+        ' currently entered here, and is also how this page's own
+        ' RegisterExternalConnection call (see ConnectToPLC) triggers its
+        ' own UI update through the same path PLC Manager uses.
+        AddHandler _connectionManager.Connected, AddressOf ConnectionManager_Connected
+        AddHandler _connectionManager.Disconnected, AddressOf ConnectionManager_Disconnected
+
+        ' New Architecture Task: the one place a Tag Manager mutation
+        ' (Address Assignment, PLC Assignment, Enable/Disable, Delete,
+        ' TIA/CSV Import) reaches this page - reused as-is, no polling.
+        AddHandler _tagManagerControl.TagsChanged, AddressOf TagManagerControl_TagsChanged
+
+        PopulatePlcComboBox()
+
         RefreshTagBindings()
 
     End Sub
@@ -98,8 +174,81 @@ Public Class PLCMonitorControl
     Private Sub PLCMonitorControl_VisibleChanged(sender As Object, e As EventArgs)
 
         If Visible Then
+
+            PopulatePlcComboBox()
+            RefreshTagBindings()
+
+            ' Sprint 3.5A: explicit "Page became visible" notification (the
+            ' RefreshTagBindings call above also reaches
+            ' NotifyRuntimeTagsChanged via RefreshFilteredTagBindings, but
+            ' this page's job is only to report what changed - which of the
+            ' five state changes it was is for PollingService's own
+            ' bookkeeping, not something this page needs to dedupe).
+            _pollingEngine.NotifyPageVisible(ActivePlcService, Function() _currentReadTags.ToList())
+
+        Else
+
+            ' Sprint 3.5, requirement 4 / Sprint 3.5A, Issue 2: pages here
+            ' are never disposed, only docked/undocked (see LoadPage in
+            ' Form1.vb) - navigating away is this app's actual "page closes"
+            ' for a UserControl kept alive off-tree, so that is what reports
+            ' "Page hidden." PollingService itself decides that this means
+            ' stop.
+            _pollingEngine.NotifyPageHidden()
+
+        End If
+
+    End Sub
+
+    ' PLC Monitor / PLC Manager Connection Sync fix: only reacts when the
+    ' event is for the PLC currently selected in cmbPlc here (matches
+    ' PLCManagerControl's own PopulatePlcList refresh, but scoped to this
+    ' page's single active tag grid/status bar instead of a list).
+    Private Sub ConnectionManager_Connected(plcId As Guid)
+
+        If InvokeRequired Then
+            Invoke(Sub() ConnectionManager_Connected(plcId))
+            Return
+        End If
+
+        Dim currentPlcId As Guid? = ResolveCurrentPlcId()
+
+        If currentPlcId.HasValue AndAlso currentPlcId.Value = plcId Then
+            UpdateConnectionButtons(True)
             RefreshTagBindings()
         End If
+
+    End Sub
+
+    Private Sub ConnectionManager_Disconnected(plcId As Guid)
+
+        If InvokeRequired Then
+            Invoke(Sub() ConnectionManager_Disconnected(plcId))
+            Return
+        End If
+
+        Dim currentPlcId As Guid? = ResolveCurrentPlcId()
+
+        If currentPlcId.HasValue AndAlso currentPlcId.Value = plcId Then
+            UpdateConnectionButtons(False)
+        End If
+
+    End Sub
+
+    ' New Architecture Task: the one auto-refresh hook this page needs -
+    ' TagManagerControl.TagsChanged already fires for every Tag mutation
+    ' that matters here (Address Assignment, PLC Assignment, Enable/
+    ' Disable, Delete, TIA/CSV Import), so a Tag changed on that page is
+    ' reflected here immediately without this page ever polling
+    ' TagRepository on a timer.
+    Private Sub TagManagerControl_TagsChanged()
+
+        If InvokeRequired Then
+            Invoke(Sub() TagManagerControl_TagsChanged())
+            Return
+        End If
+
+        RefreshTagBindings()
 
     End Sub
 
@@ -214,8 +363,11 @@ Public Class PLCMonitorControl
 
     ' Rebuilds the grid from scratch every call - one row per Tag, replacing
     ' whatever the previous call generated. Never references a fixed tag
-    ' name.
-    Private Sub PopulateTagGrid(tags As List(Of Tag))
+    ' name. emptyMessage is resolved by the caller (ResolveEmptyStateMessage)
+    ' since it depends on which stage of the PLC -> Runtime Ready Tags ->
+    ' Data Block pipeline is actually empty - not something this purely
+    ' presentational method should re-derive itself.
+    Private Sub PopulateTagGrid(tags As List(Of Tag), emptyMessage As String)
 
         dgvTags.SuspendLayout()
 
@@ -227,7 +379,8 @@ Public Class PLCMonitorControl
 
                 Dim emptyIndex As Integer = dgvTags.Rows.Add()
                 Dim emptyRow As DataGridViewRow = dgvTags.Rows(emptyIndex)
-                emptyRow.Cells("colTagName").Value = "No tags are assigned to this PLC."
+
+                emptyRow.Cells("colTagName").Value = emptyMessage
                 emptyRow.DefaultCellStyle.ForeColor = Color.Gray
                 emptyRow.Tag = Nothing
                 Return
@@ -258,8 +411,10 @@ Public Class PLCMonitorControl
 
     End Sub
 
-    ' Applies the latest _lastReadValues snapshot to the grid - separate
-    ' from PopulateTagGrid so a value refresh never needs to rebuild rows.
+    ' Applies the latest runtime values (now cached inside _pollingEngine,
+    ' not a dictionary this page owns - Sprint 3.5A, Issue 1) to the grid -
+    ' separate from PopulateTagGrid so a value refresh never needs to
+    ' rebuild rows.
     Private Sub UpdateGridValues()
 
         For Each row As DataGridViewRow In dgvTags.Rows
@@ -268,10 +423,60 @@ Public Class PLCMonitorControl
             If tag Is Nothing Then Continue For
 
             Dim value As Object = Nothing
-            Dim hasValue As Boolean = _lastReadValues.TryGetValue(tag.Id, value)
+            Dim hasValue As Boolean = _pollingEngine.TryGetLastValue(tag.Id, value)
 
             row.Cells("colValue").Value = FormatTagValue(tag, value)
             row.Cells("colStatus").Value = CreateStatusDot(If(hasValue AndAlso value IsNot Nothing, Color.SeaGreen, Color.Firebrick))
+
+        Next
+
+    End Sub
+
+    ' Sprint 3.5, requirement 7 / Sprint 3.5A, Issue 3: unlike UpdateGridValues
+    ' above (which always repaints every row - fine for a manual, infrequent
+    ' Read/Bulk Read/Write-confirm), a poll cycle runs every PollInterval, so
+    ' only a tag whose value actually changed gets its row repainted or its
+    ' Current Value textbox updated. As of Sprint 3.5A, _pollingEngine only
+    ' ever raises this with the already-changed subset (it does its own
+    ' comparison against its own cache internally) - this page no longer
+    ' compares old vs. new value itself, it only renders what it's told
+    ' changed.
+    Private Sub ApplyPollResults(changedResults As List(Of ReadResult))
+
+        Dim selectedTag As Tag = ResolveSelectedWriteTag()
+
+        For Each result As ReadResult In changedResults
+
+            Dim tag As Tag = result.Tag
+            If tag Is Nothing Then Continue For
+
+            Dim newValue As Object = If(result.Success, result.Value, Nothing)
+
+            UpdateGridRowForTag(tag, newValue)
+
+            If selectedTag IsNot Nothing AndAlso selectedTag.Id = tag.Id Then
+                lblCurrentValueValue.Text = FormatTagValue(tag, newValue)
+            End If
+
+        Next
+
+    End Sub
+
+    ' Repaints exactly the one grid row for a changed tag - ApplyPollResults'
+    ' counterpart to UpdateGridValues looping every row unconditionally.
+    Private Sub UpdateGridRowForTag(tag As Tag, value As Object)
+
+        For Each row As DataGridViewRow In dgvTags.Rows
+
+            Dim rowTag As Tag = TryCast(row.Tag, Tag)
+
+            If rowTag IsNot Nothing AndAlso rowTag.Id = tag.Id Then
+
+                row.Cells("colValue").Value = FormatTagValue(tag, value)
+                row.Cells("colStatus").Value = CreateStatusDot(If(value IsNot Nothing, Color.SeaGreen, Color.Firebrick))
+                Exit For
+
+            End If
 
         Next
 
@@ -285,7 +490,8 @@ Public Class PLCMonitorControl
 
         Dim captions() As String = {
             "Total Tags", "Connected PLC", "Read Success", "Write Success",
-            "Last Read", "Last Write", "Polling Rate", "Avg Latency"
+            "Last Read", "Last Write", "Polling Rate", "Avg Latency",
+            "Live Polling", "Last Poll Time", "Poll Duration", "Tags Read", "Failed Reads"
         }
 
         Dim table As New TableLayoutPanel() With {
@@ -343,7 +549,7 @@ Public Class PLCMonitorControl
         Try
 
             _statusBarValues("Total Tags").Text = _currentReadTags.Count.ToString()
-            _statusBarValues("Connected PLC").Text = If(_plcService.IsConnected, lblPlcNameValue.Text, "None")
+            _statusBarValues("Connected PLC").Text = If(ActivePlcService.IsConnected, lblPlcNameValue.Text, "None")
             _statusBarValues("Polling Rate").Text = $"{_pollingService.Interval} ms"
 
             Dim readStats As ReadStatistics = _readStatisticsService.BuildStatistics()
@@ -369,27 +575,21 @@ Public Class PLCMonitorControl
 
     Private Sub UpdateConnectionButtons(isConnected As Boolean)
 
-        btnConnect.Enabled = Not isConnected
+        Dim selectedPlc As PLCConfiguration = ResolveSelectedPlc()
+
+        btnConnect.Enabled = Not isConnected AndAlso selectedPlc IsNot Nothing
         btnDisconnect.Enabled = isConnected
         btnRead.Enabled = isConnected
         btnWrite.Enabled = isConnected
+        btnReadTag.Enabled = isConnected
 
         ledConnection.State = If(isConnected, LedState.SuccessGreen, LedState.CriticalRed)
-        lblConnectionStateValue.Text = If(isConnected, "Connected", "Disconnected")
+        lblConnectionStateValue.Text = LocalizationService.Instance.Translate(If(isConnected, StringKeys.StatusConnected, StringKeys.StatusDisconnected))
         lblConnectionStateValue.ForeColor = If(isConnected, Color.SeaGreen, Color.Firebrick)
 
-        Dim plcId As Guid? = ResolveCurrentPlcId()
+        If selectedPlc IsNot Nothing Then
 
-        If plcId.HasValue Then
-
-            For Each config As PLCConfiguration In _plcConfigurationRepository.GetAll()
-
-                If config.Id = plcId.Value Then
-                    lblPlcNameValue.Text = config.Name
-                    Exit For
-                End If
-
-            Next
+            lblPlcNameValue.Text = selectedPlc.Name
 
         ElseIf Not isConnected Then
 
@@ -399,60 +599,223 @@ Public Class PLCMonitorControl
 
         RefreshStatusBarValues()
 
+        ' Sprint 3.5A, Issue 2: this page reports "PLC selected" or "PLC
+        ' disconnected" - PollingService itself decides whether that means
+        ' start, keep running, restart, or stop.
+        If isConnected Then
+            _pollingEngine.NotifyPlcSelected(ActivePlcService, Function() _currentReadTags.ToList())
+        Else
+            _pollingEngine.NotifyPlcDisconnected()
+        End If
+
+    End Sub
+
+    ' PLC Monitor / PLC Manager Connection Sync fix: reflects the shared
+    ' plcService's own automatic-reconnect cycle (Form1.AttemptAutomaticReconnect,
+    ' which detects an unexpected drop - e.g. an unplugged Ethernet cable -
+    ' via the existing polling loop and retries on the exact same PLCService
+    ' object this page reads/writes through) on this page's existing
+    ' connection indicator. Form1 is the only caller - it already owns the
+    ' one place that knows a reconnect cycle has started, succeeded, or been
+    ' exhausted for the shared PLCService every page here reads through, so
+    ' no second detection mechanism is introduced here.
+    Public Sub ShowReconnecting()
+
+        If InvokeRequired Then
+            Invoke(Sub() ShowReconnecting())
+            Return
+        End If
+
+        btnConnect.Enabled = False
+        btnDisconnect.Enabled = False
+        btnRead.Enabled = False
+        btnWrite.Enabled = False
+        btnReadTag.Enabled = False
+
+        ledConnection.State = LedState.WarningYellow
+        lblConnectionStateValue.Text = LocalizationService.Instance.Translate(StringKeys.StatusReconnecting)
+        lblConnectionStateValue.ForeColor = Color.DarkOrange
+
+        ' Sprint 3.5A: this method doesn't go through UpdateConnectionButtons
+        ' (it has its own "reconnecting" button/LED state, not plain
+        ' disconnected), so its NotifyPlcSelected/NotifyPlcDisconnected call
+        ' is never reached here - reported as "PLC disconnected" directly
+        ' instead, since the connection is unusable for the duration of this
+        ' state regardless and there is no separate "reconnecting" entry in
+        ' the five-notification vocabulary.
+        _pollingEngine.NotifyPlcDisconnected()
+
+    End Sub
+
+    ' Called once the shared PLCService reports Connected again - reuses
+    ' UpdateConnectionButtons exactly as a fresh manual connect already
+    ' does, so the LED/label/buttons/tag bindings all return to their
+    ' normal connected state with no separate code path to keep in sync.
+    Public Sub ShowConnected()
+
+        If InvokeRequired Then
+            Invoke(Sub() ShowConnected())
+            Return
+        End If
+
+        UpdateConnectionButtons(True)
+        RefreshTagBindings()
+
+    End Sub
+
+    Public Sub ShowReconnectFailed()
+
+        If InvokeRequired Then
+            Invoke(Sub() ShowReconnectFailed())
+            Return
+        End If
+
+        UpdateConnectionButtons(False)
+        lblConnectionStateValue.Text = LocalizationService.Instance.Translate(StringKeys.StatusReconnectFailed)
+        lblConnectionStateValue.ForeColor = Color.Firebrick
+
     End Sub
 
     ' -----------------------------------------------------------------
     ' TagRepository-driven tag binding (Investigation Task)
     ' -----------------------------------------------------------------
 
-    ' Resolves which PLCConfiguration the currently entered IP/Rack/Slot
-    ' correspond to, if any - PLCMonitorControl connects through its own
-    ' ad-hoc PLCService rather than picking a PLC from a list, so this is
-    ' the only way to answer "which configured PLC is this." Returns
-    ' Nothing (no match) rather than throwing if the fields don't parse or
-    ' no configuration matches - callers fall back to showing every
-    ' assigned Tag in that case.
-    Private Function ResolveCurrentPlcId() As Guid?
+    ' New Architecture Task: repopulates cmbPlc from PLCConfigurationRepository
+    ' - called at construction and every time this page becomes visible
+    ' again (PLCMonitorControl_VisibleChanged), matching the same "picks up
+    ' changes made on another page without an app restart" precedent
+    ' RefreshTagBindings() already established for Tags. Preserves the
+    ' current selection across a repopulate (by Id, not index) so a
+    ' Connected page doesn't lose its selection just because a PLC was
+    ' added/edited/removed elsewhere while it was showing.
+    Private Sub PopulatePlcComboBox()
 
-        Dim ip As String = txtIP.Text.Trim()
-        Dim rack As Integer
-        Dim slot As Integer
+        Dim previousSelectionId As Guid? = ResolveCurrentPlcId()
 
-        If Not Integer.TryParse(txtRack.Text, rack) Then Return Nothing
-        If Not Integer.TryParse(txtSlot.Text, slot) Then Return Nothing
+        cmbPlc.Items.Clear()
+        _plcComboItems.Clear()
 
         For Each config As PLCConfiguration In _plcConfigurationRepository.GetAll()
-
-            If String.Equals(config.IPAddress, ip, StringComparison.OrdinalIgnoreCase) AndAlso
-               config.Rack = rack AndAlso config.Slot = slot Then
-
-                Return config.Id
-
-            End If
-
+            _plcComboItems.Add(config)
+            cmbPlc.Items.Add(config.Name)
         Next
 
-        Return Nothing
+        If previousSelectionId.HasValue Then
+
+            For i As Integer = 0 To _plcComboItems.Count - 1
+
+                If _plcComboItems(i).Id = previousSelectionId.Value Then
+                    cmbPlc.SelectedIndex = i
+                    Exit For
+                End If
+
+            Next
+
+        End If
+
+    End Sub
+
+    ' New Architecture Task: resolves cmbPlc's current selection back to the
+    ' full PLCConfiguration, the same by-index-into-a-parallel-list pattern
+    ' ResolveSelectedWriteTag() already uses for cmbWriteVariable/_writeTags.
+    Private Function ResolveSelectedPlc() As PLCConfiguration
+
+        If cmbPlc.SelectedIndex < 0 OrElse cmbPlc.SelectedIndex >= _plcComboItems.Count Then
+            Return Nothing
+        End If
+
+        Return _plcComboItems(cmbPlc.SelectedIndex)
 
     End Function
 
-    ' TagRepository-driven, never hardcoded: tags assigned to the resolved
-    ' current PLC (or, if the entered IP/Rack/Slot don't match any
-    ' configured PLC, every assigned Tag across all PLCs - still 100%
-    ' repository data, just not narrowed to one PLC), filtered to Enabled
-    ' only.
-    Private Function GetRelevantTags() As List(Of Tag)
+    Private Sub cmbPlc_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbPlc.SelectedIndexChanged
+
+        UpdateConnectionButtons(ActivePlcService.IsConnected)
+        RefreshTagBindings()
+
+    End Sub
+
+    ' New Architecture Task: manual IP/Rack/Slot entry is gone - the user
+    ' now always picks an already-configured PLC (PLC Manager) from cmbPlc,
+    ' so "which configured PLC is this" is just the selection itself,
+    ' never inferred by matching typed values against the repository.
+    Private Function ResolveCurrentPlcId() As Guid?
+
+        Dim selectedPlc As PLCConfiguration = ResolveSelectedPlc()
+
+        If selectedPlc Is Nothing Then
+            Return Nothing
+        End If
+
+        Return selectedPlc.Id
+
+    End Function
+
+    ' PLC Monitor / PLC Manager Connection Sync fix: the ONE connection
+    ' object this page reads/writes/checks IsConnected through, whichever
+    ' page actually made it. When the PLC selected in cmbPlc matches a
+    ' PLCConfiguration that PLCConnectionManager currently shows connected
+    ' - whether because this page's own ConnectToPLC registered it there,
+    ' or because PLC Manager connected it directly - that shared PLCService
+    ' is used. Otherwise (nothing connected yet for the selected PLC) this
+    ' falls back to _plcService exactly as every call site here used
+    ' unconditionally before this fix.
+    '
+    ' Deliberately NOT used for alarm evaluation (ExecuteAlarmTask still
+    ' calls _plcService.alarmService directly) - AlarmService is a
+    ' per-PLCService instance field, and every other alarm consumer
+    ' (AlarmControl, alarmHistoryService, etc.) is wired specifically to
+    ' Form1's shared plcService.alarmService. Routing alarm checks through
+    ' whichever service happens to be ActivePlcService right now would
+    ' silently detach alarm evaluation from that wiring. This is safe
+    ' because CheckForAlarms only reads tag.Value already populated onto
+    ' the shared PLCTags.All objects by ExecuteReadTask - it doesn't need
+    ' its own live connection.
+    Private ReadOnly Property ActivePlcService As PLCService
+        Get
+
+            Dim plcId As Guid? = ResolveCurrentPlcId()
+
+            If plcId.HasValue Then
+
+                Dim managedConnection As PLCConnection = _connectionManager.GetConnection(plcId.Value)
+
+                If managedConnection IsNot Nothing AndAlso
+                   managedConnection.PLCService IsNot Nothing AndAlso
+                   managedConnection.PLCService.IsConnected Then
+
+                    Return managedConnection.PLCService
+
+                End If
+
+            End If
+
+            Return _plcService
+
+        End Get
+    End Property
+
+    ' Sprint 3.1: Address <> Empty, AssignedPLC == selected PLC, Enabled ==
+    ' True ("Runtime Ready"). Empty when no PLC is selected. Always queried
+    ' fresh from TagRepository, never cached separately. Sprint 3.2: this is
+    ' now stage one of a two-stage pipeline (see GetTagsForSelectedDataBlock
+    ' below) rather than feeding the grid/Tag ComboBox directly - it is also
+    ' the source PopulateDataBlockComboBox draws its distinct Group list
+    ' from, so the Data Block list and the tags it filters can never
+    ' disagree about what "Runtime Ready" means.
+    Private Function GetRuntimeReadyTags() As List(Of Tag)
 
         Dim plcId As Guid? = ResolveCurrentPlcId()
 
-        Dim source As IReadOnlyList(Of Tag) =
-            If(plcId.HasValue, _tagRepository.GetTagsForPLC(plcId.Value), _tagRepository.GetAssignedTags())
+        If Not plcId.HasValue Then
+            Return New List(Of Tag)
+        End If
 
         Dim results As New List(Of Tag)
 
-        For Each tag As Tag In source
+        For Each tag As Tag In _tagRepository.GetTagsForPLC(plcId.Value)
 
-            If tag.Enabled Then
+            If tag.Enabled AndAlso Not String.IsNullOrWhiteSpace(tag.Address) Then
                 results.Add(tag)
             End If
 
@@ -462,18 +825,267 @@ Public Class PLCMonitorControl
 
     End Function
 
+    ' Sprint 3.2: stage two of the one filtering pipeline - Runtime Ready
+    ' Tags narrowed to Group == the Data Block currently selected in
+    ' cmbDataBlock. This is the ONLY place that filters by Data Block; the
+    ' grid, the Tag ComboBox, and the status bar all consume its result,
+    ' never a second, separately-filtered collection.
+    Private Function GetTagsForSelectedDataBlock(runtimeReadyTags As List(Of Tag)) As List(Of Tag)
+
+        Dim selectedDataBlock As String = ResolveSelectedDataBlock()
+
+        Dim results As New List(Of Tag)
+
+        If selectedDataBlock Is Nothing Then
+            Return results
+        End If
+
+        For Each tag As Tag In runtimeReadyTags
+
+            If String.Equals(tag.Group, selectedDataBlock, StringComparison.Ordinal) Then
+                results.Add(tag)
+            End If
+
+        Next
+
+        Return results
+
+    End Function
+
+    Private Function ResolveSelectedDataBlock() As String
+
+        If cmbDataBlock.SelectedIndex < 0 Then
+            Return Nothing
+        End If
+
+        Return CStr(cmbDataBlock.SelectedItem)
+
+    End Function
+
+    ' Sprint 3.2: distinct Tag.Group values from the Runtime Ready set,
+    ' sorted alphabetically, never hardcoded. Always selects the first Data
+    ' Block (if any) - called only from the full "PLC changed" cascade
+    ' (RefreshTagBindings), matching "When PLC changes: ... Automatically
+    ' select the first one."
+    Private Sub PopulateDataBlockComboBox(runtimeReadyTags As List(Of Tag))
+
+        Dim distinctGroups As New List(Of String)
+
+        For Each tag As Tag In runtimeReadyTags
+
+            If Not distinctGroups.Contains(tag.Group) Then
+                distinctGroups.Add(tag.Group)
+            End If
+
+        Next
+
+        distinctGroups.Sort(AddressOf CompareDataBlockNames)
+
+        cmbDataBlock.Items.Clear()
+
+        For Each group As String In distinctGroups
+            cmbDataBlock.Items.Add(group)
+        Next
+
+        If cmbDataBlock.Items.Count > 0 Then
+            cmbDataBlock.SelectedIndex = 0
+        End If
+
+    End Sub
+
+    ' Natural numeric sort for Data Block names - "db2" must sort before
+    ' "db10", which plain ordinal/alphabetical comparison gets wrong (it
+    ' compares '1' against '2' at the second character and puts "db10"
+    ' first). Both sides are parsed by TryParseDataBlockNumber; two
+    ' db<number>-shaped names compare by that number, and anything that
+    ' does not match the shape falls back to case-insensitive alphabetical
+    ' - ahead of any db<number> name if only one side matches, so the
+    ' well-formed names still form one contiguous numeric run.
+    Private Function CompareDataBlockNames(a As String, b As String) As Integer
+
+        Dim numberA As Integer
+        Dim numberB As Integer
+        Dim isNumericA As Boolean = TryParseDataBlockNumber(a, numberA)
+        Dim isNumericB As Boolean = TryParseDataBlockNumber(b, numberB)
+
+        If isNumericA AndAlso isNumericB Then
+            Return numberA.CompareTo(numberB)
+        End If
+
+        If isNumericA Then
+            Return -1
+        End If
+
+        If isNumericB Then
+            Return 1
+        End If
+
+        Return String.Compare(a, b, StringComparison.OrdinalIgnoreCase)
+
+    End Function
+
+    ' Matches "db" (case-insensitive) followed immediately by one or more
+    ' digits - e.g. "db310_pc_haberlesme1" -> 310 (only the digit run right
+    ' after the prefix is the Data Block number; anything after it, like
+    ' "_pc_haberlesme1", is ignored). Groups that don't start this way (no
+    ' "db" prefix, or "db" not immediately followed by a digit) return
+    ' False, which CompareDataBlockNames treats as "fall back to
+    ' alphabetical."
+    Private Function TryParseDataBlockNumber(group As String, ByRef number As Integer) As Boolean
+
+        number = 0
+
+        If String.IsNullOrEmpty(group) OrElse Not group.StartsWith("db", StringComparison.OrdinalIgnoreCase) Then
+            Return False
+        End If
+
+        Dim digitsStart As Integer = 2
+        Dim i As Integer = digitsStart
+
+        While i < group.Length AndAlso Char.IsDigit(group(i))
+            i += 1
+        End While
+
+        If i = digitsStart Then
+            Return False
+        End If
+
+        Return Integer.TryParse(group.Substring(digitsStart, i - digitsStart), number)
+
+    End Function
+
+    Private Sub cmbDataBlock_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbDataBlock.SelectedIndexChanged
+
+        RefreshFilteredTagBindings(GetRuntimeReadyTags())
+
+    End Sub
+
+    ' Full pipeline reload - "Changing PLC: Reload Runtime Ready Tags ->
+    ' Reload Data Blocks -> Select first Data Block -> Reload Grid -> Reload
+    ' Tag ComboBox." Also the one place a Tag Manager mutation (TagsChanged)
+    ' or this page becoming visible again reaches, since either could have
+    ' changed which Data Blocks even exist for the selected PLC.
     Private Sub RefreshTagBindings()
 
-        Dim tags As List(Of Tag) = GetRelevantTags()
+        Dim runtimeReadyTags As List(Of Tag) = GetRuntimeReadyTags()
+
+        PopulateDataBlockComboBox(runtimeReadyTags)
+
+        RefreshFilteredTagBindings(runtimeReadyTags)
+
+    End Sub
+
+    ' "Changing Data Block: Reload Grid -> Reload Tag ComboBox" - the
+    ' re-filter step, shared by both the full pipeline reload above and
+    ' cmbDataBlock's own SelectedIndexChanged (which only needs to
+    ' re-filter, not repopulate the Data Block list itself).
+    Private Sub RefreshFilteredTagBindings(runtimeReadyTags As List(Of Tag))
+
+        Dim tags As List(Of Tag) = GetTagsForSelectedDataBlock(runtimeReadyTags)
 
         _currentReadTags.Clear()
         _currentReadTags.AddRange(tags)
 
-        PopulateTagGrid(tags)
+        PopulateTagGrid(tags, ResolveEmptyStateMessage(runtimeReadyTags))
+
         BuildWriteComboBox(tags)
+
         RefreshStatusBarValues()
 
+        ' Sprint 3.5A, Issue 2: this page reports "Runtime tags changed" -
+        ' _currentReadTags was just rebuilt above, for any reason (PLC
+        ' change, Data Block change, a Tag Manager mutation). PollingService
+        ' decides whether that means start, keep running, restart, or stop -
+        ' this page no longer computes that itself.
+        '
+        ' _currentReadTags.ToList() hands the polling engine its own
+        ' snapshot copy rather than the live list - this method clears and
+        ' repopulates that same List(Of Tag) instance in place, and a Data
+        ' Block switch on the UI thread could otherwise run in between two
+        ' awaited steps of an in-flight ReadManyAsync's For Each over it.
+        _pollingEngine.NotifyRuntimeTagsChanged(ActivePlcService, Function() _currentReadTags.ToList())
+
     End Sub
+
+    ' -----------------------------------------------------------------
+    ' Live Polling (Sprint 3.5 / Sprint 3.5A)
+    ' -----------------------------------------------------------------
+
+    Private Sub PollingEngine_PollingStarted()
+
+        If InvokeRequired Then
+            Invoke(Sub() PollingEngine_PollingStarted())
+            Return
+        End If
+
+        _statusBarValues("Live Polling").Text = "Running"
+
+    End Sub
+
+    Private Sub PollingEngine_PollingStopped()
+
+        If InvokeRequired Then
+            Invoke(Sub() PollingEngine_PollingStopped())
+            Return
+        End If
+
+        _statusBarValues("Live Polling").Text = "Stopped"
+
+    End Sub
+
+    ' Sprint 3.5A, Issue 3: changedResults is now only the tags whose value
+    ' actually changed this cycle (PLCMonitorPollingService does its own
+    ' comparison internally and filters before raising this) - tagsReadCount/
+    ' failedReadCount are separate, service-computed totals over the *whole*
+    ' cycle, so the Tags Read/Failed Reads status cards keep showing the same
+    ' numbers they always have, even though changedResults itself is now a
+    ' subset.
+    Private Sub PollingEngine_PollingCycleCompleted(changedResults As List(Of ReadResult), tagsReadCount As Integer, failedReadCount As Integer, durationMs As Long)
+
+        If InvokeRequired Then
+            Invoke(Sub() PollingEngine_PollingCycleCompleted(changedResults, tagsReadCount, failedReadCount, durationMs))
+            Return
+        End If
+
+        ApplyPollResults(changedResults)
+
+        _statusBarValues("Last Poll Time").Text = DateTime.Now.ToString("HH:mm:ss")
+        _statusBarValues("Poll Duration").Text = $"{durationMs} ms"
+        _statusBarValues("Tags Read").Text = (tagsReadCount - failedReadCount).ToString()
+        _statusBarValues("Failed Reads").Text = failedReadCount.ToString()
+
+    End Sub
+
+    Private Sub PollingEngine_PollingError(ex As Exception)
+
+        If InvokeRequired Then
+            Invoke(Sub() PollingEngine_PollingError(ex))
+            Return
+        End If
+
+        _loggingService.LogError($"Polling cycle failed: {ex.Message}", "PLCMonitorPollingService")
+
+    End Sub
+
+    ' Sprint 3.2: the exact empty-state message for wherever the PLC ->
+    ' Runtime Ready Tags -> Data Block -> Tags pipeline is currently empty.
+    Private Function ResolveEmptyStateMessage(runtimeReadyTags As List(Of Tag)) As String
+
+        If Not ResolveCurrentPlcId().HasValue Then
+            Return "No PLC selected."
+        End If
+
+        If runtimeReadyTags.Count = 0 Then
+            Return "No runtime tags assigned to this PLC."
+        End If
+
+        If cmbDataBlock.Items.Count = 0 Then
+            Return "No Data Blocks available."
+        End If
+
+        Return "No tags in this Data Block."
+
+    End Function
 
     Private Sub BuildWriteComboBox(tags As List(Of Tag))
 
@@ -519,8 +1131,112 @@ Public Class PLCMonitorControl
         End If
 
         Dim value As Object = Nothing
-        _lastReadValues.TryGetValue(tag.Id, value)
+        _pollingEngine.TryGetLastValue(tag.Id, value)
         lblCurrentValueValue.Text = FormatTagValue(tag, value)
+
+    End Sub
+
+    ' Sprint 3.3A: the "which datatypes are supported" question moved to
+    ' WriteEngine.IsSupportedDataType - the same allow-list Sprint 3.3
+    ' defined here is now shared with every other writer instead of kept as
+    ' a private copy.
+    ' Sprint 3.3: the one place every precondition from the ERROR HANDLING
+    ' section is checked, in the same order the READ/WRITE FLOW diagrams
+    ' resolve them (PLC -> Tag -> Address -> connection -> datatype) -
+    ' shared by both Read and Write so neither can drift out of sync with
+    ' the other's validation. Resolves the Tag exactly once (via
+    ' ResolveSelectedWriteTag(), an in-memory scan of the already-loaded
+    ' _writeTags list - no repository query here) and returns that same
+    ' object for the caller to act on; every other check operates on
+    ' fields already sitting on it.
+    Private Function ValidateCommunicationPreconditions(ByRef errorMessage As String) As Tag
+
+        If Not ResolveCurrentPlcId().HasValue Then
+            errorMessage = LocalizationService.Instance.Translate(StringKeys.MsgNoPlcSelected)
+            Return Nothing
+        End If
+
+        Dim tag As Tag = ResolveSelectedWriteTag()
+
+        If tag Is Nothing Then
+            errorMessage = LocalizationService.Instance.Translate(StringKeys.MsgNoTagSelected)
+            Return Nothing
+        End If
+
+        If String.IsNullOrWhiteSpace(tag.Address) Then
+            errorMessage = LocalizationService.Instance.Translate(StringKeys.MsgTagHasNoRuntimeAddress)
+            Return Nothing
+        End If
+
+        If Not ActivePlcService.IsConnected Then
+            errorMessage = LocalizationService.Instance.Translate(StringKeys.MsgPlcNotConnected)
+            Return Nothing
+        End If
+
+        If Not _writeEngine.IsSupportedDataType(tag.DataType) Then
+            errorMessage = LocalizationService.Instance.Translate(StringKeys.MsgDataTypeNotSupported)
+            Return Nothing
+        End If
+
+        errorMessage = Nothing
+        Return tag
+
+    End Function
+
+    ' Selected Tag -> lookup TagRepository (via the freshly-fetched
+    ' _writeTags list, never a cached address) -> Address/DataType ->
+    ' ReadEngine.ReadAsync(...) -> display. A single-tag read, distinct from
+    ' btnRead_Click's bulk grid refresh. Sprint 3.4: no longer calls
+    ' PLCService.ReadTag directly - ReadEngine is the only caller now, the
+    ' same execution/validation path Bulk Read and the post-Write confirm
+    ' read below also use.
+    Private Async Sub btnReadTag_Click(sender As Object, e As EventArgs) Handles btnReadTag.Click
+
+        lblValidationFeedback.Text = ""
+
+        Dim errorMessage As String = Nothing
+        Dim targetTag As Tag = ValidateCommunicationPreconditions(errorMessage)
+
+        If targetTag Is Nothing Then
+            lblValidationFeedback.Text = errorMessage
+            Return
+        End If
+
+        btnReadTag.Enabled = False
+        UserExperienceService.Instance.ShowBusyOverlay(Me, "Reading tag...")
+
+        ' Resolved here, on the UI thread, for the same reason as
+        ' btnRead_Click - see the comment there.
+        Dim activeService As PLCService = ActivePlcService
+
+        Try
+
+            Dim result As ReadResult = Await _readEngine.ReadAsync(activeService, targetTag)
+
+            If Not result.Success Then
+
+                _loggingService.LogError($"Tag read failed: {targetTag.Name} - {result.ErrorMessage}", "PLCService")
+                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgReadErrorPrefix) & result.ErrorMessage)
+
+            Else
+
+                _pollingEngine.RecordValue(targetTag.Id, result.Value)
+                lblCurrentValueValue.Text = FormatTagValue(targetTag, result.Value)
+                UpdateGridValues()
+
+            End If
+
+        Catch ex As Exception
+
+            _loggingService.LogError($"Tag read failed: {targetTag.Name} - {ex.Message}", "PLCService")
+            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgReadErrorPrefix) & ex.Message)
+
+        Finally
+
+            UserExperienceService.Instance.HideBusyOverlay(Me)
+            btnReadTag.Enabled = ActivePlcService.IsConnected
+
+        End Try
 
     End Sub
 
@@ -530,7 +1246,7 @@ Public Class PLCMonitorControl
 
     Private Async Sub btnRead_Click(sender As Object, e As EventArgs) Handles btnRead.Click
 
-        If Not _plcService.IsConnected Then
+        If Not ActivePlcService.IsConnected Then
 
             MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgPlcNotConnected))
             Return
@@ -540,13 +1256,21 @@ Public Class PLCMonitorControl
         btnRead.Enabled = False
         UserExperienceService.Instance.ShowBusyOverlay(Me, "Reading PLC data...")
 
+        ' PLC Monitor / PLC Manager Connection Sync fix: ActivePlcService
+        ' resolves via ResolveCurrentPlcId(), which reads the cmbPlc
+        ' selection - must be resolved here on the UI thread, before
+        ' calling ExecuteReadTaskAsync.
+        Dim activeService As PLCService = ActivePlcService
+
         Try
 
-            Await Task.Run(
-                Sub()
-                    ExecuteReadTask()
-                    ExecuteAlarmTask()
-                End Sub)
+            ' Sprint 3.5B: no outer Task.Run needed anymore -
+            ' ExecuteReadTaskAsync properly awaits everything it does
+            ' (including its own internal Task.Run for the one remaining
+            ' synchronous PLCService call), so calling it directly from the
+            ' UI thread via Await no longer blocks.
+            Await ExecuteReadTaskAsync(activeService)
+            ExecuteAlarmTask()
 
             ExecuteUiUpdateTask()
 
@@ -573,7 +1297,7 @@ Public Class PLCMonitorControl
         Finally
 
             UserExperienceService.Instance.HideBusyOverlay(Me)
-            btnRead.Enabled = _plcService.IsConnected
+            btnRead.Enabled = ActivePlcService.IsConnected
 
         End Try
 
@@ -584,14 +1308,23 @@ Public Class PLCMonitorControl
     ' because the alarm system (CheckForAlarms) is keyed off it and this
     ' task's scope explicitly excludes modifying the alarm system. The Read
     ' grid itself no longer displays anything from this list - see
-    ' ReadDynamicTagValues below for the repository-driven values it
+    ' ReadDynamicTagValuesAsync below for the repository-driven values it
     ' actually shows.
-    Private Sub ExecuteReadTask()
+    ' Sprint 3.5B: Async Connection & UI Freeze Fix. ExecuteReadTask ->
+    ' ExecuteReadTaskAsync - callable directly from the UI thread via Await,
+    ' with no outer Task.Run needed at any call site, because this method now
+    ' offloads its own one remaining synchronous PLCService call
+    ' (ReadAllTags(PLCTags.All), the legacy fixed-list read - untouched,
+    ' still required by ExecuteAlarmTask) via Task.Run itself, and
+    ' ReadDynamicTagValuesAsync below properly awaits ReadEngine.ReadManyAsync
+    ' instead of blocking on it.
+    Private Async Function ExecuteReadTaskAsync(service As PLCService) As Task
 
-        _plcService.ReadAllTags(PLCTags.All)
-        ReadDynamicTagValues()
+        Await Task.Run(Sub() service.ReadAllTags(PLCTags.All))
 
-    End Sub
+        Await ReadDynamicTagValuesAsync(service)
+
+    End Function
 
     Private Sub ExecuteAlarmTask()
 
@@ -599,25 +1332,24 @@ Public Class PLCMonitorControl
 
     End Sub
 
-    ' Runs on the background thread (called from ExecuteReadTask, same as
-    ' the PLCTags.All read above) - reuses PLCService.ReadTag(tag As Tag),
-    ' the overload already built specifically for TagRepository tags, so no
-    ' PLC communication code is added or changed here. Results are cached in
-    ' _lastReadValues rather than written to the grid directly, since this
-    ' runs off the UI thread.
-    Private Sub ReadDynamicTagValues()
+    ' Sprint 3.5B: ReadDynamicTagValues -> ReadDynamicTagValuesAsync. This was
+    ' the exact line the Sprint 3.7 timing investigation caught the UI thread
+    ' frozen inside - GetAwaiter().GetResult() blocked the calling thread
+    ' until every tag had been read one at a time. Now properly awaited:
+    ' ReadEngine.ReadManyAsync still reads strictly sequentially internally
+    ' (no Parallel.ForEach/Task.WhenAll - unchanged), it just no longer
+    ' blocks whichever thread called this while doing so. Safe to call
+    ' directly from the UI thread now; no longer requires an outer
+    ' background thread the way the old comment here described.
+    Private Async Function ReadDynamicTagValuesAsync(service As PLCService) As Task
 
-        For Each tag As Tag In _currentReadTags
+        Dim results As List(Of ReadResult) = Await _readEngine.ReadManyAsync(service, _currentReadTags)
 
-            Try
-                _lastReadValues(tag.Id) = _plcService.ReadTag(tag)
-            Catch ex As Exception
-                _lastReadValues(tag.Id) = Nothing
-            End Try
-
+        For Each result As ReadResult In results
+            _pollingEngine.RecordValue(result.Tag.Id, If(result.Success, result.Value, Nothing))
         Next
 
-    End Sub
+    End Function
 
     Private Function FormatTagValue(tag As Tag, value As Object) As String
 
@@ -641,6 +1373,7 @@ Public Class PLCMonitorControl
         End If
 
         UpdateGridValues()
+
         RefreshStatusBarValues()
 
         Dim selectedTag As Tag = ResolveSelectedWriteTag()
@@ -648,19 +1381,28 @@ Public Class PLCMonitorControl
         If selectedTag IsNot Nothing Then
 
             Dim value As Object = Nothing
-            _lastReadValues.TryGetValue(selectedTag.Id, value)
+            _pollingEngine.TryGetLastValue(selectedTag.Id, value)
             lblCurrentValueValue.Text = FormatTagValue(selectedTag, value)
 
         End If
 
     End Sub
 
-    Private Sub ReadPLCData()
+    ' Sprint 3.5B: ReadPLCData -> ReadPLCDataAsync, awaited by both callers
+    ' (ConnectToPLC's first post-connect read, and btnRead_Click's manual
+    ' Bulk Read). ExecuteAlarmTask is left as a plain synchronous call
+    ' (unchanged, per this sprint's scope - Alarm system not modified): it
+    ' is CPU-only (evaluates values ExecuteReadTaskAsync already read into
+    ' PLCTags.All, no PLC I/O of its own), so it was never the blocking
+    ' operation and doesn't need offloading.
+    Private Async Function ReadPLCDataAsync() As Task
 
         Try
 
-            ExecuteReadTask()
+            Await ExecuteReadTaskAsync(ActivePlcService)
+
             ExecuteAlarmTask()
+
             ExecuteUiUpdateTask()
 
             If _connectionLost Then
@@ -685,30 +1427,36 @@ Public Class PLCMonitorControl
 
         End Try
 
-    End Sub
+    End Function
 
     ' -----------------------------------------------------------------
     ' Write
     ' -----------------------------------------------------------------
 
+    ' Sprint 3.3A: "Validate value according to DataType" and the actual
+    ' PLC write both moved into WriteEngine - IsSupportedDataType/
+    ' TryValidateWriteValue/ParseBooleanValue and the direct
+    ' activeService.WriteTag(...) call this method used to make (Sprint
+    ' 3.3) are gone from here; this page only ever calls
+    ' _writeEngine.WriteAsync now, exactly as Batch Write/Watch Write/
+    ' RetryPolicyService do.
+    '
+    ' WRITE FLOW: Selected Tag -> Resolve Address -> Resolve DataType ->
+    ' Validate New Value -> WriteEngine.WriteAsync (validates, then calls
+    ' PLCService.WriteTag synchronously) -> Immediately perform Read() ->
+    ' Refresh Current Value. The confirm-Read below is unchanged from
+    ' Sprint 3.3 - it is deliberately NOT part of WriteEngine (see Sprint
+    ' 3.3A's report for why Read stayed out of the write pipeline).
     Private Async Sub btnWrite_Click(sender As Object, e As EventArgs) Handles btnWrite.Click
 
         lblValidationFeedback.Text = ""
 
-        If Not _plcService.IsConnected Then
-
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgPlcNotConnected))
-            Return
-
-        End If
-
-        Dim targetTag As Tag = ResolveSelectedWriteTag()
+        Dim errorMessage As String = Nothing
+        Dim targetTag As Tag = ValidateCommunicationPreconditions(errorMessage)
 
         If targetTag Is Nothing Then
-
-            lblValidationFeedback.Text = "Please select a variable to write."
+            lblValidationFeedback.Text = errorMessage
             Return
-
         End If
 
         If String.IsNullOrWhiteSpace(txtWriteValue.Text) Then
@@ -718,31 +1466,41 @@ Public Class PLCMonitorControl
 
         End If
 
-        Dim targetValue As String = txtWriteValue.Text.Trim()
-
         btnWrite.Enabled = False
         UserExperienceService.Instance.ShowBusyOverlay(Me, "Writing value to PLC...")
 
+        ' Resolved here, on the UI thread, for the same reason as
+        ' btnRead_Click - see the comment there.
+        Dim activeService As PLCService = ActivePlcService
+
         Try
 
-            Dim success As Boolean = Await Task.Run(
-                Function()
-                    Return PerformWriteVariable(targetTag, targetValue)
-                End Function)
+            Dim writeResult As WriteResult = Await _writeEngine.WriteAsync(activeService, targetTag, txtWriteValue.Text.Trim())
 
-            If success Then
+            If Not writeResult.Success Then
 
-                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgWriteSuccessful))
-
-                Await Task.Run(
-                    Sub()
-                        ExecuteReadTask()
-                        ExecuteAlarmTask()
-                    End Sub)
-
-                ExecuteUiUpdateTask()
+                lblValidationFeedback.Text = writeResult.ErrorMessage
+                Return
 
             End If
+
+            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgWriteSuccessful))
+
+            ' Do not trust the written value - always confirm from PLC,
+            ' immediately, not on the next Auto Refresh. Sprint 3.4: goes
+            ' through ReadEngine like every other read in this page now; a
+            ' failed confirm-read is rethrown so it is handled by the same
+            ' Catch block below exactly as the old direct ReadTag call's
+            ' exception was.
+            Dim confirmResult As ReadResult = Await _readEngine.ReadAsync(activeService, targetTag)
+
+            If Not confirmResult.Success Then
+                Throw New Exception(confirmResult.ErrorMessage)
+            End If
+
+            _pollingEngine.RecordValue(targetTag.Id, confirmResult.Value)
+            lblCurrentValueValue.Text = FormatTagValue(targetTag, confirmResult.Value)
+            UpdateGridValues()
 
         Catch ex As Exception
 
@@ -752,108 +1510,11 @@ Public Class PLCMonitorControl
         Finally
 
             UserExperienceService.Instance.HideBusyOverlay(Me)
-            btnWrite.Enabled = _plcService.IsConnected
+            btnWrite.Enabled = ActivePlcService.IsConnected
 
         End Try
 
     End Sub
-
-    ' Repository-driven replacement for the old fixed Select Case over
-    ' PLCTags' 10 hardcoded names - branches purely on the selected Tag's
-    ' own DataType, the same Bool-vs-else-Integer convention
-    ' PLCService.ReadTag(Tag)/WriteTag(Tag) already use internally, so any
-    ' Tag Manager tag works here without PLCMonitorControl needing to know
-    ' its name in advance. Runs on a background thread (Task.Run from
-    ' btnWrite_Click), so its error path still uses MessageBox.Show (thread-
-    ' safe in WinForms) rather than the lblValidationFeedback label used by
-    ' btnWrite_Click's own UI-thread pre-checks.
-    Private Function PerformWriteVariable(tag As Tag, valText As String) As Boolean
-
-        If String.Equals(tag.DataType, "Bool", StringComparison.OrdinalIgnoreCase) Then
-            Return WriteBoolean(tag, valText, "Please enter ON/OFF, TRUE/FALSE, YES/NO or 1/0.")
-        End If
-
-        Return WriteInteger(tag, valText, $"Invalid {tag.Name} value.")
-
-    End Function
-
-    Private Function ParseBooleanValue(text As String) As Boolean?
-
-        Select Case text.Trim().ToUpper()
-
-            Case "ON", "1", "TRUE", "YES"
-                Return True
-
-            Case "OFF", "0", "FALSE", "NO"
-                Return False
-
-            Case Else
-                Return Nothing
-
-        End Select
-
-    End Function
-
-    ' WriteQueueService/WriteRequest are unchanged (still PLCTag-based, per
-    ' this task's "do not modify read/write logic" scope) - this builds the
-    ' lightweight PLCTag the queue expects from the repository Tag's own
-    ' Name/Address/DataType, the same Bool-vs-else-Integer convention used
-    ' throughout, and enqueues exactly like the old hardcoded path did.
-    Private Sub EnqueueWrite(tag As Tag, value As Object)
-
-        Dim plcTag As New PLCTag With {
-            .Name = tag.Name,
-            .Address = tag.Address,
-            .DataType = If(String.Equals(tag.DataType, "Bool", StringComparison.OrdinalIgnoreCase),
-                           PLCTagDataType.BooleanType,
-                           PLCTagDataType.IntegerType)
-        }
-
-        Dim request As New WriteRequest(plcTag, value)
-
-        _writeQueueService.Enqueue(request)
-
-        ' Request the polling pipeline to process the queued write
-        _pollingService.RequestImmediatePoll()
-
-        _loggingService.LogInfo(
-            $"Write queued : {tag.Name} = {value}", "WriteQueueService")
-
-    End Sub
-
-    Private Function WriteInteger(tag As Tag,
-                              text As String,
-                              errorMessage As String) As Boolean
-
-        Dim value As Short
-
-        If Not Short.TryParse(text, value) Then
-            MessageBox.Show(errorMessage)
-            Return False
-        End If
-
-        EnqueueWrite(tag, value)
-
-        Return True
-
-    End Function
-
-    Private Function WriteBoolean(tag As Tag,
-                              text As String,
-                              errorMessage As String) As Boolean
-
-        Dim parsedValue As Boolean? = ParseBooleanValue(text)
-
-        If Not parsedValue.HasValue Then
-            MessageBox.Show(errorMessage)
-            Return False
-        End If
-
-        EnqueueWrite(tag, parsedValue.Value)
-
-        Return True
-
-    End Function
 
     ' -----------------------------------------------------------------
     ' Connect / Disconnect
@@ -861,131 +1522,120 @@ Public Class PLCMonitorControl
 
     Private Async Function ConnectToPLC() As Task
 
-        If _plcService.IsConnected Then
+        If ActivePlcService.IsConnected Then
 
             MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgPlcAlreadyConnected))
             Return
 
         End If
 
-        Dim rack As Integer = Integer.Parse(txtRack.Text)
-        Dim slot As Integer = Integer.Parse(txtSlot.Text)
-        Dim ipAddress As String = txtIP.Text.Trim()
+        Dim selectedPlc As PLCConfiguration = ResolveSelectedPlc()
 
-        Dim currentSettings As PLCSettings = _settingsService.Load()
-        Dim cpu As CpuType = PLCService.ParseCpuType(currentSettings.CpuType)
+        If selectedPlc Is Nothing Then
+            Return
+        End If
+
+        Dim cpu As CpuType = PLCService.ParseCpuType(selectedPlc.CpuType)
 
         ' Sprint 23.3: ConnectionTimeoutMs now comes from
         ' _communicationSettingsService, not PLCSettings.
         ' CommunicationTimeoutMs - EnableKeepAlive is untouched.
         Dim connectionTimeoutMs As Integer = _communicationSettingsService.CurrentSettings.ConnectionTimeoutMs
+        Dim enableKeepAlive As Boolean = _settingsService.Load().EnableKeepAlive
 
-        ' Task.Run so a slow/unreachable PLC can't freeze the UI thread -
-        ' same fix as Form1.ConnectToPLC.
-        Dim connected As Boolean =
-        Await Task.Run(
-            Function()
-                Return _plcService.Connect(
-                    cpu,
-                    ipAddress,
-                    rack,
-                    slot,
-                    connectionTimeoutMs,
-                    currentSettings.EnableKeepAlive)
-            End Function)
+        ' Sprint 3.5B: "Show Connecting..." - btnConnect is disabled and a
+        ' busy overlay shown for the whole sequence below (Connect -> first
+        ' repository read), the same UserExperienceService overlay
+        ' btnReadTag_Click/btnWrite_Click/btnRead_Click already use elsewhere
+        ' on this page, reused here rather than a new mechanism.
+        btnConnect.Enabled = False
+        UserExperienceService.Instance.ShowBusyOverlay(Me, "Connecting to PLC...")
 
-        If connected Then
+        Try
 
-            UpdateConnectionButtons(True)
+            ' Task.Run so a slow/unreachable PLC can't freeze the UI thread -
+            ' same fix as Form1.ConnectToPLC.
+            Dim connected As Boolean =
+            Await Task.Run(
+                Function()
+                    Dim result As Boolean = _plcService.Connect(
+                        cpu,
+                        selectedPlc.IPAddress,
+                        selectedPlc.Rack,
+                        selectedPlc.Slot,
+                        connectionTimeoutMs,
+                        enableKeepAlive)
+                    Return result
+                End Function)
 
-            ' The IP/Rack/Slot just connected with may resolve to a
-            ' different PLCConfiguration than whatever was last entered, so
-            ' the Read/Write tag list is re-resolved here rather than
-            ' relying on the VisibleChanged refresh alone.
-            RefreshTagBindings()
+            If connected Then
 
-            ReadPLCData()
+                ' PLC Monitor / PLC Manager Connection Sync fix: registers
+                ' this page's own, already-connected _plcService with the
+                ' shared PLCConnectionManager so PLCManagerControl and
+                ' anything else observing PLCConnectionManager.Connected sees
+                ' this connection immediately, without opening a second
+                ' connection to the PLC. New Architecture Task: selectedPlc
+                ' is always an existing, already-saved PLCConfiguration now
+                ' (chosen from cmbPlc) - there is no more ad-hoc/unsaved IP to
+                ' conjure a configuration for.
+                '
+                ' Sprint 3.5B: RegisterExternalConnection raises
+                ' PLCConnectionManager.Connected synchronously (still on this
+                ' UI thread, since we're past the Await above), which
+                ' ConnectionManager_Connected handles by calling
+                ' UpdateConnectionButtons(True) + RefreshTagBindings() exactly
+                ' once. This method used to call that same pair a second time
+                ' immediately afterward - the Sprint 3.7 investigation traced
+                ' that duplicate rebuild directly. It is not repeated here
+                ' anymore; RegisterExternalConnection is the single owner of
+                ' both for this success path.
+                _connectionManager.RegisterExternalConnection(selectedPlc.Id, _plcService)
 
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgPlcConnectedSuccessfully))
+                Await ReadPLCDataAsync()
 
-        Else
+                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgPlcConnectedSuccessfully))
 
-            UpdateConnectionButtons(False)
+            Else
 
-            _loggingService.LogError("PLC connection failed.", "PLCService")
+                UpdateConnectionButtons(False)
 
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgPlcConnectionFailed))
+                _loggingService.LogError("PLC connection failed.", "PLCService")
 
-        End If
+                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgPlcConnectionFailed))
+
+            End If
+
+        Finally
+
+            UserExperienceService.Instance.HideBusyOverlay(Me)
+
+            ' Defensive re-sync matching UpdateConnectionButtons' own rule -
+            ' guarantees btnConnect ends up in the right state even if an
+            ' unexpected exception skipped both branches above (UpdateConnectionButtons
+            ' itself already covers the two branches' normal outcomes).
+            btnConnect.Enabled = Not ActivePlcService.IsConnected AndAlso ResolveSelectedPlc() IsNot Nothing
+
+        End Try
 
     End Function
 
+    ' New Architecture Task: manual IP/Rack/Slot entry is gone, so the only
+    ' thing left to validate before connecting is that a PLC is actually
+    ' selected in cmbPlc.
     Private Function ValidateSettings() As Boolean
 
-        If String.IsNullOrWhiteSpace(txtIP.Text) Then
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgIpEmpty),
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning)
+        If ResolveSelectedPlc() Is Nothing Then
 
-            txtIP.Focus()
+            MessageBox.Show(
+                LocalizationService.Instance.Translate(StringKeys.MsgSelectPlc),
+                "Validation",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning)
+
+            cmbPlc.Focus()
             Return False
-        End If
 
-        Dim ip As Net.IPAddress = Nothing
-
-        If Not Net.IPAddress.TryParse(txtIP.Text, ip) Then
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgIpInvalid),
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning)
-
-            txtIP.Focus()
-            Return False
-        End If
-
-        Dim rack As Integer
-
-        If Not Integer.TryParse(txtRack.Text, rack) Then
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgRackNotNumeric),
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning)
-
-            txtRack.Focus()
-            Return False
-        End If
-
-        If rack < 0 Then
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgRackNegative),
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning)
-
-            txtRack.Focus()
-            Return False
-        End If
-
-        Dim slot As Integer
-
-        If Not Integer.TryParse(txtSlot.Text, slot) Then
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgSlotNotNumeric),
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning)
-
-            txtSlot.Focus()
-            Return False
-        End If
-
-        If slot < 0 Then
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgSlotNegative),
-                    "Validation",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning)
-
-            txtSlot.Focus()
-            Return False
         End If
 
         Return True
@@ -998,13 +1648,18 @@ Public Class PLCMonitorControl
             Return
         End If
 
+        Dim selectedPlc As PLCConfiguration = ResolveSelectedPlc()
         Dim currentSettings = _settingsService.Load()
 
+        ' Still saved into the legacy single-PLC PLCSettings object - Form1's
+        ' AttemptAutomaticReconnect (unchanged, out of this task's scope)
+        ' reads exactly these fields to reconnect the shared plcService this
+        ' page also reads/writes through after an unexpected drop.
         Dim settings As New PLCSettings With {
-    .IpAddress = txtIP.Text,
-    .Rack = Integer.Parse(txtRack.Text),
-    .Slot = Integer.Parse(txtSlot.Text),
-    .CpuType = "S71200",
+    .IpAddress = selectedPlc.IPAddress,
+    .Rack = selectedPlc.Rack,
+    .Slot = selectedPlc.Slot,
+    .CpuType = selectedPlc.CpuType,
     .PollingInterval = currentSettings.PollingInterval
 }
 
@@ -1019,7 +1674,7 @@ Public Class PLCMonitorControl
 
         Try
 
-            If _plcService.IsConnected Then
+            If ActivePlcService.IsConnected Then
 
                 If _settingsService.Load().ConfirmBeforeDisconnect Then
 
@@ -1036,7 +1691,23 @@ Public Class PLCMonitorControl
                 End If
 
                 _pollingService.Stop()
-                _plcService.Disconnect()
+
+                ' PLC Monitor / PLC Manager Connection Sync fix: if the
+                ' active connection for this PLC is tracked by
+                ' PLCConnectionManager - whether registered here by
+                ' ConnectToPLC, or connected directly from PLC Manager -
+                ' disconnecting through it closes that same PLCService and
+                ' raises Disconnected so PLC Manager updates immediately.
+                ' Falls back to the direct call if nothing is tracked for the
+                ' selected PLC (e.g. cmbPlc's selection changed after
+                ' connecting, or nothing is selected).
+                Dim plcId As Guid? = ResolveCurrentPlcId()
+
+                If plcId.HasValue AndAlso _connectionManager.IsConnected(plcId.Value) Then
+                    _connectionManager.Disconnect(plcId.Value)
+                Else
+                    _plcService.Disconnect()
+                End If
 
             End If
 

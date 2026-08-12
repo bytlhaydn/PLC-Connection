@@ -56,7 +56,7 @@ Public Class BatchOperationIntegrityTests
         Dim connManager As New PLCConnectionManager(configRepo)
         Dim tagRepo As New TagRepository(New DatabaseManager())
 
-        Dim batchWriteService As New BatchWriteService(connManager, tagRepo)
+        Dim batchWriteService As New BatchWriteService(connManager, tagRepo, New WriteEngine())
 
         Dim testTag As New Tag With {
             .Id = Guid.NewGuid(),

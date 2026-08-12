@@ -6,12 +6,39 @@
     <StartupObject>Sub Main</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <MyType>WindowsForms</MyType>
+
+    <!-- TIA Openness Out-of-Process Host Task: NU1702 is MSBuild noting
+         that TiaOpennessHost.vbproj (net48) targets a different framework
+         than this project (net10.0-windows) - expected and harmless here,
+         since that ProjectReference has ReferenceOutputAssembly=false
+         (below): it exists purely to order the build, never to link
+         TiaOpennessHost.exe's assembly into this one (which would be
+         impossible across these two runtimes regardless). -->
+    <NoWarn>$(NoWarn);NU1702</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <Import Include="System.Data" />
     <Import Include="System.Drawing" />
     <Import Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- TIA Openness Out-of-Process Host Task: the plain DTOs/enum/
+         S7AddressBuilder every TIA-related type used to live in this
+         project moved here - shared, unchanged, with TiaOpennessHost
+         (which needs them for its IPC responses) and referenced by both
+         TIAProjectService (the IPC client, below) and the pre-existing
+         Siemens-free TIASynchronizationService. -->
+    <ProjectReference Include="..\TiaOpenness.Contracts\TiaOpenness.Contracts.vbproj" />
+
+    <!-- ReferenceOutputAssembly=false: this project never links against
+         TiaOpennessHost.exe (impossible - net10.0-windows cannot reference
+         a net48 assembly) - the ProjectReference exists purely so MSBuild
+         always builds TiaOpennessHost first, guaranteeing
+         CopyTiaOpennessHost (below) has a current build to copy, whether
+         this project is built standalone or as part of the solution. -->
+    <ProjectReference Include="..\TiaOpennessHost\TiaOpennessHost.vbproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,30 +51,27 @@
     <PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- TIA Openness Reference Audit: peksSiemens removed - a stray,
-         non-portable reference (HintPath pointed at a Desktop file on one
-         developer's machine) with no relation to Siemens.Engineering; grep
-         across the whole solution confirmed zero code ever used its
-         namespace. It was not the cause of the Contract.dll mismatch below,
-         but it was dead weight being copied into every build's output. -->
-    <!-- Siemens.Engineering is the ONLY Siemens.Engineering.* assembly this
-         project references directly, and TIAProjectService.vb is the only
-         file allowed to use it (see that file's own header comment). Its
-         further runtime dependency on Siemens.Engineering.Contract.dll is
-         resolved by Siemens's own Openness runtime (via the TIA Portal V18
-         installation's registry entry / internal assembly-resolution
-         logic), never via this project file - Contract.dll is not, and
-         should not be, referenced here, since doing so would not change
-         which physical file Siemens's own resolver loads at runtime. See
-         the TIA Openness DLL Audit report for why this currently fails on
-         a machine whose installed Siemens.Engineering.dll and
-         Siemens.Engineering.Contract.dll are from two different patch
-         levels of the same V18 installation. -->
-    <Reference Include="Siemens.Engineering">
-      <HintPath>C:\Program Files\Siemens\Automation\Portal V18\PublicAPI\V18\Siemens.Engineering.dll</HintPath>
-    </Reference>
-  </ItemGroup>
+  <!-- TIA Openness Out-of-Process Host Task: this project no longer
+       references Siemens.Engineering at all (the earlier reference here,
+       and the dead peksSiemens reference before it, are both gone) - TIA
+       Openness .NET Runtime Compatibility Investigation proved
+       Siemens.Engineering.dll cannot run correctly under .NET 10
+       (MissingMethodException; works correctly under .NET Framework 4.8),
+       so every Siemens.Engineering call now happens in the separate
+       TiaOpennessHost.exe child process instead, reached only through
+       TIAProjectService's Named Pipe / JSON client code. This target
+       copies that process's build output into a TiaOpennessHost\
+       subfolder of this project's own output directory after every build,
+       so TIAProjectService.GetHostExecutablePath()'s fixed relative path
+       (AppDomain.CurrentDomain.BaseDirectory + "TiaOpennessHost\TiaOpennessHost.exe")
+       always finds a current copy without either project needing to know
+       the other's absolute location. -->
+  <Target Name="CopyTiaOpennessHost" AfterTargets="Build">
+    <ItemGroup>
+      <TiaOpennessHostFiles Include="..\TiaOpennessHost\bin\$(Configuration)\net48\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TiaOpennessHostFiles)" DestinationFolder="$(OutDir)TiaOpennessHost\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
 
   <ItemGroup>
     <Compile Update="My Project\Application.Designer.vb">

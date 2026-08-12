@@ -36,6 +36,37 @@ Public Class PLCManagerControl
         ApplyIcons()
         AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
 
+        ' PLC Monitor / PLC Manager Connection Sync fix: refreshes the grid
+        ' whenever this same PLCConnectionManager reports a Connect/
+        ' Disconnect from anywhere - PLC Monitor's own Connect/Disconnect
+        ' buttons (via PLCConnectionManager.RegisterExternalConnection/
+        ' Disconnect), the recovery watchdog, or this page's own buttons -
+        ' instead of only refreshing reactively after this page's own clicks.
+        AddHandler _connectionManager.Connected, AddressOf ConnectionManager_Connected
+        AddHandler _connectionManager.Disconnected, AddressOf ConnectionManager_Disconnected
+
+        PopulatePlcList()
+
+    End Sub
+
+    Private Sub ConnectionManager_Connected(plcId As Guid)
+
+        If InvokeRequired Then
+            Invoke(Sub() ConnectionManager_Connected(plcId))
+            Return
+        End If
+
+        PopulatePlcList()
+
+    End Sub
+
+    Private Sub ConnectionManager_Disconnected(plcId As Guid)
+
+        If InvokeRequired Then
+            Invoke(Sub() ConnectionManager_Disconnected(plcId))
+            Return
+        End If
+
         PopulatePlcList()
 
     End Sub

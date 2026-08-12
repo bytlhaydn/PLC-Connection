@@ -110,13 +110,32 @@ Public Class DashboardService
             Dim connectedPlcs As Integer = _connectionManager.ConnectionCount()
             Dim pollingPlcs As Integer = _pollingManager.GetPollingSessions().Count
 
-            ' The legacy single-PLC pipeline (Form1's main Connect button,
-            ' PLCMonitorControl) is a connection PLCConnectionManager/
-            ' PLCPollingManager never learn about - counted here too so
-            ' "Connected/Polling PLCs" reflects every currently active
-            ' connection regardless of which page made it, without
-            ' introducing a second counter for either pipeline.
-            If _plcService IsNot Nothing AndAlso _plcService.IsConnected Then
+            ' Bug fix (double-counted Connected PLCs): PLCMonitorControl's
+            ' ConnectToPLC and Form1's AttemptAutomaticReconnect now register
+            ' the legacy shared plcService with _connectionManager (PLC
+            ' Monitor / PLC Manager Connection Sync fix), so a connection
+            ' made through that pipeline can already be included in
+            ' ConnectionCount() above. The "legacy pipeline" compensation
+            ' below only adds +1 when plcService's own connection is NOT
+            ' already one of _connectionManager's tracked connections -
+            ' otherwise a single real connection was being counted twice,
+            ' inflating the Dashboard's Connected PLCs card by one.
+            Dim legacyAlreadyTracked As Boolean = False
+
+            If _plcService IsNot Nothing Then
+
+                For Each trackedConnection As PLCConnection In _connectionManager.GetAllConnections()
+
+                    If trackedConnection.PLCService Is _plcService Then
+                        legacyAlreadyTracked = True
+                        Exit For
+                    End If
+
+                Next
+
+            End If
+
+            If _plcService IsNot Nothing AndAlso _plcService.IsConnected AndAlso Not legacyAlreadyTracked Then
                 connectedPlcs += 1
             End If
 

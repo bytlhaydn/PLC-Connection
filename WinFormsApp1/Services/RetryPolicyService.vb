@@ -12,9 +12,17 @@ Public Class RetryPolicyService
     Private ReadOnly _plcConnectionManager As PLCConnectionManager
     Private ReadOnly _communicationDiagnosticsService As CommunicationDiagnosticsService
 
-    Public Sub New(Optional plcConnectionManager As PLCConnectionManager = Nothing,
+    ' Sprint 3.3A - Unified Write Engine: ExecuteWriteTagWithRetryAsync's
+    ' write attempts now go through WriteEngine instead of calling
+    ' plcService.WriteTag directly, the same execution path/events/
+    ' statistics PLC Monitor/Watch Write/Batch Write all use.
+    Private ReadOnly _writeEngine As WriteEngine
+
+    Public Sub New(writeEngine As WriteEngine,
+                   Optional plcConnectionManager As PLCConnectionManager = Nothing,
                    Optional communicationDiagnosticsService As CommunicationDiagnosticsService = Nothing)
 
+        _writeEngine = writeEngine
         _plcConnectionManager = plcConnectionManager
         _communicationDiagnosticsService = communicationDiagnosticsService
 
@@ -184,13 +192,27 @@ Public Class RetryPolicyService
             Return (False, failRes)
         End If
 
-        Dim action = Function() Task.Run(Function()
-                                             plcService.WriteTag(tag, value)
-                                             Return True
-                                         End Function)
+        Dim action = Function() WriteViaEngineAsync(plcService, tag, value)
 
         Dim res = Await ExecuteActionWithRetryAsync(action, "Write", tag.Name, options)
         Return (res.Success, res.Result)
+
+    End Function
+
+    ' ExecuteActionWithRetryAsync retries purely by catching an exception
+    ' from the action it's given - WriteEngine.WriteAsync instead returns a
+    ' WriteResult, so this bridges the two: a failed write becomes a thrown
+    ' exception here, exactly as the direct plcService.WriteTag(tag, value)
+    ' call this replaced already did.
+    Private Async Function WriteViaEngineAsync(plcService As PLCService, tag As Tag, value As Object) As Task(Of Boolean)
+
+        Dim result As WriteResult = Await _writeEngine.WriteAsync(plcService, tag, value)
+
+        If Not result.Success Then
+            Throw New Exception(result.ErrorMessage)
+        End If
+
+        Return True
 
     End Function
 

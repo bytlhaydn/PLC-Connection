@@ -549,6 +549,10 @@
   <data name="MsgConfirmDisconnectBody" xml:space="preserve"><value>PLC bağlantısı kesilsin mi?</value></data>
   <data name="MsgPlcDisconnected" xml:space="preserve"><value>PLC bağlantısı kesildi.</value></data>
   <data name="MsgPlcNotConnected" xml:space="preserve"><value>PLC bağlı değil.</value></data>
+  <data name="MsgNoPlcSelected" xml:space="preserve"><value>Hiçbir PLC seçilmedi.</value></data>
+  <data name="MsgNoTagSelected" xml:space="preserve"><value>Hiçbir etiket seçilmedi.</value></data>
+  <data name="MsgTagHasNoRuntimeAddress" xml:space="preserve"><value>Bu etiketin çalışma zamanı adresi yok.</value></data>
+  <data name="MsgDataTypeNotSupported" xml:space="preserve"><value>Veri tipi desteklenmiyor.</value></data>
   <data name="MsgEnterValue" xml:space="preserve"><value>Lütfen bir değer girin.</value></data>
   <data name="MsgEnterSerialNumber" xml:space="preserve"><value>Lütfen bir seri numarası girin.</value></data>
   <data name="MsgEnterTypeCode" xml:space="preserve"><value>Lütfen bir tür kodu girin.</value></data>
@@ -767,11 +771,24 @@
   <data name="SetCtlPlcEnumFailed" xml:space="preserve"><value>PLC numaralandırma başarısız oldu.</value></data>
   <data name="TagMgrSelectTagToEdit" xml:space="preserve"><value>Lütfen düzenlemek için bir etiket seçin.</value></data>
   <data name="TagMgrSelectTag" xml:space="preserve"><value>Lütfen bir etiket seçin.</value></data>
+  <data name="TagMgrConfirmDeleteSingleFormat" xml:space="preserve"><value>'{0}' etiketi silinsin mi? Bu işlem geri alınamaz.</value></data>
+  <data name="TagMgrConfirmDeleteMultipleFormat" xml:space="preserve"><value>{0} seçili etiket silinsin mi? Bu işlem geri alınamaz.</value></data>
+  <data name="TagMgrBtnDeleteAll" xml:space="preserve"><value>  Tümünü Sil</value></data>
+  <data name="TagMgrConfirmDeleteAllFormat" xml:space="preserve"><value>TÜM {0} etiket silinsin mi? Bu işlem geri alınamaz ve mevcut arama/filtre ile sınırlı değildir.</value></data>
+  <data name="TagMgrNoTagsToDelete" xml:space="preserve"><value>Silinecek etiket yok.</value></data>
   <data name="TagMgrImportTitle" xml:space="preserve"><value>Etiketleri İçe Aktar</value></data>
   <data name="TagMgrExportTitle" xml:space="preserve"><value>Etiketleri Dışa Aktar</value></data>
   <data name="TagMgrExportedTagsFormat" xml:space="preserve"><value>Dışa Aktarılan: {0} Etiket</value></data>
   <data name="TagMgrAssignPlcTitle" xml:space="preserve"><value>PLC Ata</value></data>
   <data name="TagMgrPlcNoLongerExists" xml:space="preserve"><value>Seçilen PLC artık mevcut değil.</value></data>
+  <data name="TagSymbolicNoAddressMessage" xml:space="preserve"><value>Bu etiket TIA Portal'dan sembolik olarak içe aktarıldı ve henüz bir PLC adresi atanmadı.</value></data>
+  <data name="TagMgrAddressNotAssigned" xml:space="preserve"><value>Atanmadı</value></data>
+  <data name="TagMgrBtnAssignAddress" xml:space="preserve"><value>  Adres Ata</value></data>
+  <data name="TagMgrColRuntimeStatus" xml:space="preserve"><value>Çalışma Zamanı Durumu</value></data>
+  <data name="TagMgrLblFilterRuntimeStatus" xml:space="preserve"><value>Çalışma Zamanı Durumu:</value></data>
+  <data name="TagMgrRuntimeStatusReady" xml:space="preserve"><value>Çalışmaya Hazır</value></data>
+  <data name="TagMgrRuntimeStatusSymbolic" xml:space="preserve"><value>Yalnızca Sembolik</value></data>
+  <data name="TagMgrSelectTagsToAssignAddress" xml:space="preserve"><value>Lütfen en az bir Etiket seçin.</value></data>
   <data name="TagMgrValidateTagsTitle" xml:space="preserve"><value>Etiketleri Doğrula</value></data>
   <data name="TagMgrRepositoryValidationComplete" xml:space="preserve"><value>Depo Doğrulaması Tamamlandı</value></data>
   <data name="TagMgrTotalTagsFormat" xml:space="preserve"><value>Toplam Etiket: {0}</value></data>
@@ -793,6 +810,8 @@
   <data name="StatusConnected" xml:space="preserve"><value>🟢 Bağlı</value></data>
   <data name="StatusDisconnected" xml:space="preserve"><value>⚪ Bağlı Değil</value></data>
   <data name="StatusConnecting" xml:space="preserve"><value>🟡 Bağlanıyor...</value></data>
+  <data name="StatusReconnecting" xml:space="preserve"><value>🟡 Bağlantı koptu - tekrar bağlanılıyor...</value></data>
+  <data name="StatusReconnectFailed" xml:space="preserve"><value>🔴 Yeniden bağlanma başarısız</value></data>
   <data name="StatusRunning" xml:space="preserve"><value>🟢 Çalışıyor</value></data>
   <data name="StatusStopped" xml:space="preserve"><value>⚪ Durduruldu</value></data>
   <data name="StatusUnassigned" xml:space="preserve"><value>Atanmamış</value></data>
@@ -1024,16 +1043,16 @@
   <data name="TagMgrBtnAssignPlc" xml:space="preserve"><value>PLC Ata</value></data>
   <data name="PlcMonGrpWrite" xml:space="preserve"><value>PLC Yazma</value></data>
   <data name="PlcMonLblWriteValue" xml:space="preserve"><value>Yeni Değer :</value></data>
-  <data name="PlcMonLblWriteVar" xml:space="preserve"><value>Değişken :</value></data>
+  <data name="PlcMonLblWriteVar" xml:space="preserve"><value>Etiket :</value></data>
   <data name="PlcMonBtnWrite" xml:space="preserve"><value>Yaz</value></data>
   <data name="PlcMonGrpRead" xml:space="preserve"><value>PLC Okuma</value></data>
   <data name="PlcMonBtnRead" xml:space="preserve"><value>Oku</value></data>
+  <data name="PlcMonBtnReadTag" xml:space="preserve"><value>Oku</value></data>
   <data name="PlcMonGrpConnection" xml:space="preserve"><value>Bağlantı Ayarları</value></data>
   <data name="PlcMonBtnConnect" xml:space="preserve"><value>Bağlan</value></data>
-  <data name="PlcMonLblSlot" xml:space="preserve"><value>Slot</value></data>
   <data name="PlcMonBtnDisconnect" xml:space="preserve"><value>Bağlantıyı Kes</value></data>
-  <data name="PlcMonLblRack" xml:space="preserve"><value>Rack</value></data>
-  <data name="PlcMonLblIp" xml:space="preserve"><value>IP Adresi</value></data>
+  <data name="PlcMonLblPlcSelect" xml:space="preserve"><value>PLC</value></data>
+  <data name="PlcMonLblDataBlockSelect" xml:space="preserve"><value>Data Block</value></data>
   <data name="PlcDashFormTitle" xml:space="preserve"><value>PLC Durum Panosu</value></data>
   <data name="PlcDashColPlc" xml:space="preserve"><value>PLC</value></data>
   <data name="PlcDashColConnection" xml:space="preserve"><value>Bağlantı</value></data>
@@ -1068,6 +1087,15 @@
   <data name="TagEdChkEnabled" xml:space="preserve"><value>Etkin</value></data>
   <data name="TagEdBtnSave" xml:space="preserve"><value>Kaydet</value></data>
   <data name="TagEdBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="AddrAsgnFormTitle" xml:space="preserve"><value>Adres Ata</value></data>
+  <data name="AddrAsgnLblTagName" xml:space="preserve"><value>Tag Adı :</value></data>
+  <data name="AddrAsgnLblDataType" xml:space="preserve"><value>Veri Tipi :</value></data>
+  <data name="AddrAsgnLblGroup" xml:space="preserve"><value>Grup :</value></data>
+  <data name="AddrAsgnLblDescription" xml:space="preserve"><value>Açıklama :</value></data>
+  <data name="AddrAsgnLblCurrentAddress" xml:space="preserve"><value>Mevcut Adres :</value></data>
+  <data name="AddrAsgnBtnSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="AddrAsgnBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="AddrAsgnProgressFormat" xml:space="preserve"><value>Adres Ata ({0} / {1})</value></data>
   <data name="WatchEdFormTitle" xml:space="preserve"><value>Yeni İzleme Listesi</value></data>
   <data name="WatchEdLblName" xml:space="preserve"><value>Adı :</value></data>
   <data name="WatchEdLblDescription" xml:space="preserve"><value>Açıklama :</value></data>
@@ -1082,6 +1110,12 @@
   <data name="WatchPickLblInstructions" xml:space="preserve"><value>Eklemek için bir veya daha fazla Tag seçin :</value></data>
   <data name="WatchPickBtnAdd" xml:space="preserve"><value>Ekle</value></data>
   <data name="WatchPickBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="TiaDbPickerFormTitle" xml:space="preserve"><value>Data Block Seç</value></data>
+  <data name="TiaDbPickerLblInstructions" xml:space="preserve"><value>İçe aktarılacak bir Data Block seçin :</value></data>
+  <data name="TiaDbPickerBtnImport" xml:space="preserve"><value>İçe Aktar</value></data>
+  <data name="TiaDbPickerBtnCancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="TiaDbPickerSelectOne" xml:space="preserve"><value>Lütfen bir Data Block seçin.</value></data>
+  <data name="TiaDbPickerNoDataBlocks" xml:space="preserve"><value>Bu projede Data Block bulunamadı.</value></data>
   <data name="PlcBrowseFormTitle" xml:space="preserve"><value>PLC Tarayıcı</value></data>
   <data name="PlcBrowseColName" xml:space="preserve"><value>PLC Adı</value></data>
   <data name="PlcBrowseColDevice" xml:space="preserve"><value>Cihaz Adı</value></data>

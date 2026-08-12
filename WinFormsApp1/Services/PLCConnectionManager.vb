@@ -193,6 +193,45 @@ Public Class PLCConnectionManager
 
     End Function
 
+    ' PLC Monitor / PLC Manager Connection Sync fix: registers a PLCService
+    ' some other page already owns and has already connected (e.g.
+    ' PLCMonitorControl's own _plcService, via its unchanged, direct
+    ' _plcService.Connect() call) under plcId - so every observer of this
+    ' class (PLCManagerControl's grid, anything else subscribed to
+    ' Connected/Disconnected) sees it exactly like a connection made
+    ' through Connect() itself, without opening a second, competing
+    ' connection to the same physical PLC. Never calls service.Connect() -
+    ' the caller has already done that; this only starts tracking it.
+    ' Disconnecting it later - from either page - goes through the normal
+    ' Disconnect(plcId), which closes this exact same PLCService object.
+    Public Sub RegisterExternalConnection(plcId As Guid, service As PLCService)
+
+        Dim configuration As PLCConfiguration = _configurationRepository.GetById(plcId)
+
+        If configuration Is Nothing OrElse service Is Nothing OrElse Not service.IsConnected Then
+            Return
+        End If
+
+        Dim connection As New PLCConnection With {
+            .Configuration = configuration,
+            .PLCService = service,
+            .IsConnected = True,
+            .ConnectedSince = DateTime.Now,
+            .IsExternallyManaged = True
+        }
+
+        SyncLock _lock
+            _connections(plcId) = connection
+        End SyncLock
+
+        configuration.IsConnected = True
+
+        LoggingService.Instance.LogInfo($"PLC connection registered (externally managed): {configuration.Name} ({configuration.IPAddress}).", "PLCConnectionManager")
+
+        RaiseEvent Connected(plcId)
+
+    End Sub
+
     Public Sub DisconnectAll()
 
         Dim plcIds As List(Of Guid)

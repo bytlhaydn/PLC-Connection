@@ -16,12 +16,20 @@ Public Class BatchWriteService
     Private ReadOnly _tagRepository As TagRepository
     Private ReadOnly _runtimeStatisticsService As RuntimeStatisticsService
 
+    ' Sprint 3.3A - Unified Write Engine: the actual per-item PLC write
+    ' below now goes through WriteEngine instead of calling
+    ' conn.PLCService.WriteTag directly, the same execution path/events/
+    ' statistics PLC Monitor/Watch Write/RetryPolicyService all use.
+    Private ReadOnly _writeEngine As WriteEngine
+
     Public Sub New(plcConnectionManager As PLCConnectionManager,
                    tagRepository As TagRepository,
+                   writeEngine As WriteEngine,
                    Optional runtimeStatisticsService As RuntimeStatisticsService = Nothing)
 
         _plcConnectionManager = plcConnectionManager
         _tagRepository = tagRepository
+        _writeEngine = writeEngine
         _runtimeStatisticsService = runtimeStatisticsService
 
     End Sub
@@ -33,7 +41,7 @@ Public Class BatchWriteService
     Public Async Function ExecuteBatchWriteAsync(request As BatchWriteRequest) As Task(Of BatchWriteResult)
 
         Return Await Task.Run(
-            Function()
+            Async Function() As Task(Of BatchWriteResult)
                 Dim result As New BatchWriteResult()
 
                 If request Is Nothing Then
@@ -140,19 +148,14 @@ Public Class BatchWriteService
                         tagResult.WriteDurationMs = 0
                     Else
                         Dim tagStopwatch As Stopwatch = Stopwatch.StartNew()
-                        Try
-                            conn.PLCService.WriteTag(targetTag, item.Value)
-                            tagStopwatch.Stop()
 
-                            tagResult.IsSuccess = True
-                            tagResult.WriteDurationMs = tagStopwatch.ElapsedMilliseconds
-                        Catch ex As Exception
-                            tagStopwatch.Stop()
+                        Dim writeResult As WriteResult = Await _writeEngine.WriteAsync(conn.PLCService, targetTag, item.Value)
 
-                            tagResult.IsSuccess = False
-                            tagResult.ErrorMessage = ex.Message
-                            tagResult.WriteDurationMs = tagStopwatch.ElapsedMilliseconds
-                        End Try
+                        tagStopwatch.Stop()
+
+                        tagResult.IsSuccess = writeResult.Success
+                        tagResult.ErrorMessage = writeResult.ErrorMessage
+                        tagResult.WriteDurationMs = tagStopwatch.ElapsedMilliseconds
                     End If
 
                     result.TagResults.Add(tagResult)

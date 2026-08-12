@@ -1,42 +1,44 @@
 ' Sprint 16.6: writes PLC values from Watch Table without ever touching
 ' Siemens/S7.Net directly and without inventing a new queueing mechanism.
 '
-' The app's one pre-existing write pipeline (WriteQueueService drained by
-' PLCService.ProcessWriteQueue) is hardwired to the single legacy PLC
-' connection (Form1's plcService/pollingService pair) - it has no concept
-' of "which PLC" at all. Sprint 16.2-16.5 already solved the equivalent
-' problem for reads by giving every PLC its own PLCService/PollingService
-' instance (PLCConnectionManager/PLCPollingManager, Sprint 14.5/14.6) and
-' having WatchMonitoringService subscribe to each one's already-running
+' Sprint 16.2-16.5 already solved the equivalent problem for reads by
+' giving every PLC its own PLCService/PollingService instance
+' (PLCConnectionManager/PLCPollingManager, Sprint 14.5/14.6) and having
+' WatchMonitoringService subscribe to each one's already-running
 ' PollRequested tick. This class does the same thing for writes: every PLC
-' that Watch Table ever writes to gets its own WriteQueueService instance
-' (the existing class, unmodified, exactly the same way every PLC already
-' gets its own PLCService/PollingService instance - not "another write
-' queue mechanism," just another instance of the one that already exists),
-' and this class attaches to that PLC's existing PollRequested tick to
-' drain it - reusing PLCPollingManager's already-running polling exactly
-' as WatchMonitoringService already does, never a new timer or thread.
+' that Watch Table ever writes to gets its own pending-write queue, and
+' this class attaches to that PLC's existing PollRequested tick to drain
+' it - reusing PLCPollingManager's already-running polling exactly as
+' WatchMonitoringService already does, never a new timer or thread.
 '
-' The per-PLC drain calls WriteQueueService.Dequeue() and PLCService.
-' WriteTag() directly rather than through PLCService.ProcessWriteQueue()
-' (a two-line wrapper around those same two calls) purely so the resulting
-' WriteRequest is available here to correlate a success or failure back to
-' the Tag that was written - ProcessWriteQueue() swallows that request
-' internally with no way to recover it. Every call this class makes still
-' goes exclusively through WriteQueueService's own Dequeue()/HasItems and
-' PLCService's own WriteTag() - nothing about the queue is bypassed and no
-' write ever reaches the PLC through anything but PLCService.
+' Sprint 3.3A - Unified Write Engine: the per-PLC queue now holds the
+' repository Tag itself (PendingWatchWrite) instead of a PLCTag built via
+' this class's own MapDataType - the actual write, at drain time, goes
+' through WriteEngine.WriteAsync (the same one PLC Monitor/Batch Write/
+' RetryPolicyService all use) instead of calling PLCService.WriteTag
+' directly, so the datatype dispatch/events/statistics live in exactly one
+' place across the whole app. WriteCompleted's own contract/payload is
+' unchanged - WatchTableControl needs no changes.
 Public Class WatchWriteService
 
     Private ReadOnly _connectionManager As PLCConnectionManager
     Private ReadOnly _pollingManager As PLCPollingManager
     Private ReadOnly _tagRepository As TagRepository
     Private ReadOnly _watchMonitoringService As WatchMonitoringService
+    Private ReadOnly _writeEngine As WriteEngine
 
-    ' One WriteQueueService per PLC, created the first time a write targets
-    ' that PLC - mirrors PLCConnectionManager/PLCPollingManager's own "every
-    ' PLC gets its own instance, never shared" pattern.
-    Private ReadOnly _writeQueues As New Dictionary(Of Guid, WriteQueueService)
+    ' A pending write still waiting for its PLC's next poll tick to drain
+    ' it - carries the repository Tag directly (see header comment) rather
+    ' than a PLCTag.
+    Private Class PendingWatchWrite
+        Public Property Tag As Tag
+        Public Property Value As Object
+    End Class
+
+    ' One queue per PLC, created the first time a write targets that PLC -
+    ' mirrors PLCConnectionManager/PLCPollingManager's own "every PLC gets
+    ' its own instance, never shared" pattern.
+    Private ReadOnly _writeQueues As New Dictionary(Of Guid, Queue(Of PendingWatchWrite))
 
     Private ReadOnly _subscribedSessions As New Dictionary(Of Guid, PollingService)
     Private ReadOnly _pollHandlers As New Dictionary(Of Guid, PollingService.PollRequestedEventHandler)
@@ -55,12 +57,14 @@ Public Class WatchWriteService
     Public Sub New(connectionManager As PLCConnectionManager,
                    pollingManager As PLCPollingManager,
                    tagRepository As TagRepository,
-                   watchMonitoringService As WatchMonitoringService)
+                   watchMonitoringService As WatchMonitoringService,
+                   writeEngine As WriteEngine)
 
         _connectionManager = connectionManager
         _pollingManager = pollingManager
         _tagRepository = tagRepository
         _watchMonitoringService = watchMonitoringService
+        _writeEngine = writeEngine
 
     End Sub
 
@@ -125,17 +129,11 @@ Public Class WatchWriteService
             Dim parsedValue As Object = Nothing
             ParseValue(tag, inputValue, parsedValue)
 
-            Dim plcTag As New PLCTag With {
-                .Name = tag.Name,
-                .Address = tag.Address,
-                .DataType = MapDataType(tag.DataType)
-            }
-
-            Dim queue As WriteQueueService = GetOrCreateQueue(tag.PLCId.Value)
+            Dim queue As Queue(Of PendingWatchWrite) = GetOrCreateQueue(tag.PLCId.Value)
 
             _lastKnownOldValues(tag.Name) = oldValue
 
-            queue.Enqueue(New WriteRequest(plcTag, parsedValue))
+            queue.Enqueue(New PendingWatchWrite With {.Tag = tag, .Value = parsedValue})
 
             LoggingService.Instance.LogInfo($"Write queued: {tag.Name} = {parsedValue}.", "WatchWriteService")
 
@@ -260,20 +258,6 @@ Public Class WatchWriteService
 
     End Function
 
-    Private Function MapDataType(dataType As String) As PLCTagDataType
-
-        Select Case If(dataType, "").Trim().ToUpperInvariant()
-
-            Case "BOOL"
-                Return PLCTagDataType.BooleanType
-
-            Case Else
-                Return PLCTagDataType.IntegerType
-
-        End Select
-
-    End Function
-
     Private Function GetLastKnownValue(tagId As Guid) As Object
 
         Dim value As WatchTagValue = Nothing
@@ -286,13 +270,13 @@ Public Class WatchWriteService
 
     End Function
 
-    Private Function GetOrCreateQueue(plcId As Guid) As WriteQueueService
+    Private Function GetOrCreateQueue(plcId As Guid) As Queue(Of PendingWatchWrite)
 
-        Dim queue As WriteQueueService = Nothing
+        Dim queue As Queue(Of PendingWatchWrite) = Nothing
 
         If Not _writeQueues.TryGetValue(plcId, queue) Then
 
-            queue = New WriteQueueService()
+            queue = New Queue(Of PendingWatchWrite)()
             _writeQueues(plcId) = queue
 
         End If
@@ -340,13 +324,13 @@ Public Class WatchWriteService
     ' (PLCService.ProcessWriteQueue). Left queued (never dropped) if the
     ' PLC is disconnected at the moment of the tick; picked up again on a
     ' later tick once it reconnects.
-    Private Sub OnPlcPollTick(plcId As Guid)
+    Private Async Sub OnPlcPollTick(plcId As Guid)
 
         Try
 
-            Dim queue As WriteQueueService = Nothing
+            Dim queue As Queue(Of PendingWatchWrite) = Nothing
 
-            If Not _writeQueues.TryGetValue(plcId, queue) OrElse Not queue.HasItems Then
+            If Not _writeQueues.TryGetValue(plcId, queue) OrElse queue.Count = 0 Then
                 Return
             End If
 
@@ -356,30 +340,34 @@ Public Class WatchWriteService
                 Return
             End If
 
-            Dim request As WriteRequest = queue.Dequeue()
+            Dim pending As PendingWatchWrite = queue.Dequeue()
 
-            If request Is Nothing Then
+            If pending Is Nothing Then
                 Return
             End If
 
             Dim oldValue As Object = Nothing
-            _lastKnownOldValues.TryGetValue(request.Tag.Name, oldValue)
+            _lastKnownOldValues.TryGetValue(pending.Tag.Name, oldValue)
 
-            Try
+            ' Sprint 3.3A: the actual write now goes through WriteEngine
+            ' (same execution path/events/statistics every other writer
+            ' uses) instead of calling connection.PLCService.WriteTag
+            ' directly - WriteCompleted's own payload below is unchanged.
+            Dim result As WriteResult = Await _writeEngine.WriteAsync(connection.PLCService, pending.Tag, pending.Value)
 
-                connection.PLCService.WriteTag(request.Tag, request.Value)
+            If result.Success Then
 
-                LoggingService.Instance.LogInfo($"Write succeeded: {request.Tag.Name} = {request.Value}.", "WatchWriteService")
+                LoggingService.Instance.LogInfo($"Write succeeded: {pending.Tag.Name} = {pending.Value}.", "WatchWriteService")
 
-                RaiseEvent WriteCompleted(BuildWriteResult(True, request.Tag.Name, oldValue, request.Value, Nothing))
+                RaiseEvent WriteCompleted(BuildWriteResult(True, pending.Tag.Name, oldValue, pending.Value, Nothing))
 
-            Catch ex As Exception
+            Else
 
-                LoggingService.Instance.LogError($"Write failed: {request.Tag.Name} - {ex.Message}", "WatchWriteService")
+                LoggingService.Instance.LogError($"Write failed: {pending.Tag.Name} - {result.ErrorMessage}", "WatchWriteService")
 
-                RaiseEvent WriteCompleted(BuildWriteResult(False, request.Tag.Name, oldValue, request.Value, ex.Message))
+                RaiseEvent WriteCompleted(BuildWriteResult(False, pending.Tag.Name, oldValue, pending.Value, result.ErrorMessage))
 
-            End Try
+            End If
 
         Catch ex As Exception
 

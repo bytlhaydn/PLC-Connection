@@ -60,6 +60,20 @@ Public Class ConnectionHistoryPersistenceService
                 Return
             End If
 
+            ' PLC Monitor / PLC Manager Connection Sync fix: an externally
+            ' managed connection (PLCConnectionManager.RegisterExternalConnection)
+            ' is a visibility registration for a PLCService another page
+            ' already connected and already logged through its own adapter
+            ' (PLCServiceConnectionHistoryAdapter, for PLCMonitorControl's
+            ' _plcService) - not a second, real connection attempt. Skipping
+            ' the _lastKnown snapshot here too means the matching
+            ' Disconnected event below also correctly no-ops, so one
+            ' real-world connect/disconnect still produces exactly one
+            ' history row instead of two.
+            If connection.IsExternallyManaged Then
+                Return
+            End If
+
             SyncLock _lastKnownLock
                 _lastKnown(plcId) = New ConnectionSnapshot With {
                     .Configuration = connection.Configuration,

@@ -557,6 +557,10 @@
   <data name="MsgConfirmDisconnectBody" xml:space="preserve"><value>Disconnect from the PLC?</value></data>
   <data name="MsgPlcDisconnected" xml:space="preserve"><value>PLC connection has been disconnected.</value></data>
   <data name="MsgPlcNotConnected" xml:space="preserve"><value>PLC is not connected.</value></data>
+  <data name="MsgNoPlcSelected" xml:space="preserve"><value>No PLC selected.</value></data>
+  <data name="MsgNoTagSelected" xml:space="preserve"><value>No Tag selected.</value></data>
+  <data name="MsgTagHasNoRuntimeAddress" xml:space="preserve"><value>This tag has no runtime address.</value></data>
+  <data name="MsgDataTypeNotSupported" xml:space="preserve"><value>Datatype is not supported.</value></data>
   <data name="MsgEnterValue" xml:space="preserve"><value>Please enter a value.</value></data>
   <data name="MsgEnterSerialNumber" xml:space="preserve"><value>Please enter a serial number.</value></data>
   <data name="MsgEnterTypeCode" xml:space="preserve"><value>Please enter a type code.</value></data>
@@ -775,11 +779,24 @@
   <data name="SetCtlPlcEnumFailed" xml:space="preserve"><value>PLC enumeration failed.</value></data>
   <data name="TagMgrSelectTagToEdit" xml:space="preserve"><value>Please select a tag to edit.</value></data>
   <data name="TagMgrSelectTag" xml:space="preserve"><value>Please select a tag.</value></data>
+  <data name="TagMgrConfirmDeleteSingleFormat" xml:space="preserve"><value>Delete tag '{0}'? This cannot be undone.</value></data>
+  <data name="TagMgrConfirmDeleteMultipleFormat" xml:space="preserve"><value>Delete {0} selected tags? This cannot be undone.</value></data>
+  <data name="TagMgrBtnDeleteAll" xml:space="preserve"><value>  Delete All</value></data>
+  <data name="TagMgrConfirmDeleteAllFormat" xml:space="preserve"><value>Delete ALL {0} tags? This cannot be undone and is not limited by the current search/filter.</value></data>
+  <data name="TagMgrNoTagsToDelete" xml:space="preserve"><value>There are no tags to delete.</value></data>
   <data name="TagMgrImportTitle" xml:space="preserve"><value>Import Tags</value></data>
   <data name="TagMgrExportTitle" xml:space="preserve"><value>Export Tags</value></data>
   <data name="TagMgrExportedTagsFormat" xml:space="preserve"><value>Exported: {0} Tags</value></data>
   <data name="TagMgrAssignPlcTitle" xml:space="preserve"><value>Assign PLC</value></data>
   <data name="TagMgrPlcNoLongerExists" xml:space="preserve"><value>The selected PLC no longer exists.</value></data>
+  <data name="TagSymbolicNoAddressMessage" xml:space="preserve"><value>This tag was imported symbolically from TIA Portal and does not yet have a PLC address assigned.</value></data>
+  <data name="TagMgrAddressNotAssigned" xml:space="preserve"><value>Not Assigned</value></data>
+  <data name="TagMgrBtnAssignAddress" xml:space="preserve"><value>  Assign Address</value></data>
+  <data name="TagMgrColRuntimeStatus" xml:space="preserve"><value>Runtime Status</value></data>
+  <data name="TagMgrLblFilterRuntimeStatus" xml:space="preserve"><value>Runtime Status:</value></data>
+  <data name="TagMgrRuntimeStatusReady" xml:space="preserve"><value>Runtime Ready</value></data>
+  <data name="TagMgrRuntimeStatusSymbolic" xml:space="preserve"><value>Symbolic Only</value></data>
+  <data name="TagMgrSelectTagsToAssignAddress" xml:space="preserve"><value>Please select at least one Tag.</value></data>
   <data name="TagMgrValidateTagsTitle" xml:space="preserve"><value>Validate Tags</value></data>
   <data name="TagMgrRepositoryValidationComplete" xml:space="preserve"><value>Repository Validation Complete</value></data>
   <data name="TagMgrTotalTagsFormat" xml:space="preserve"><value>Total Tags: {0}</value></data>
@@ -801,6 +818,8 @@
   <data name="StatusConnected" xml:space="preserve"><value>🟢 Connected</value></data>
   <data name="StatusDisconnected" xml:space="preserve"><value>⚪ Disconnected</value></data>
   <data name="StatusConnecting" xml:space="preserve"><value>🟡 Connecting...</value></data>
+  <data name="StatusReconnecting" xml:space="preserve"><value>🟡 Connection lost - reconnecting...</value></data>
+  <data name="StatusReconnectFailed" xml:space="preserve"><value>🔴 Reconnect failed</value></data>
   <data name="StatusRunning" xml:space="preserve"><value>🟢 Running</value></data>
   <data name="StatusStopped" xml:space="preserve"><value>⚪ Stopped</value></data>
   <data name="StatusUnassigned" xml:space="preserve"><value>Unassigned</value></data>
@@ -1032,16 +1051,16 @@
   <data name="TagMgrBtnAssignPlc" xml:space="preserve"><value>Assign PLC</value></data>
   <data name="PlcMonGrpWrite" xml:space="preserve"><value>PLC Write</value></data>
   <data name="PlcMonLblWriteValue" xml:space="preserve"><value>New Value :</value></data>
-  <data name="PlcMonLblWriteVar" xml:space="preserve"><value>Variable :</value></data>
+  <data name="PlcMonLblWriteVar" xml:space="preserve"><value>Tag :</value></data>
   <data name="PlcMonBtnWrite" xml:space="preserve"><value>Write</value></data>
   <data name="PlcMonGrpRead" xml:space="preserve"><value>Plc Read </value></data>
   <data name="PlcMonBtnRead" xml:space="preserve"><value>Read</value></data>
+  <data name="PlcMonBtnReadTag" xml:space="preserve"><value>Read</value></data>
   <data name="PlcMonGrpConnection" xml:space="preserve"><value>Connection Settings</value></data>
   <data name="PlcMonBtnConnect" xml:space="preserve"><value>Connect</value></data>
-  <data name="PlcMonLblSlot" xml:space="preserve"><value>Slot</value></data>
   <data name="PlcMonBtnDisconnect" xml:space="preserve"><value>Disconnect</value></data>
-  <data name="PlcMonLblRack" xml:space="preserve"><value>Rack</value></data>
-  <data name="PlcMonLblIp" xml:space="preserve"><value>IP Address</value></data>
+  <data name="PlcMonLblPlcSelect" xml:space="preserve"><value>PLC</value></data>
+  <data name="PlcMonLblDataBlockSelect" xml:space="preserve"><value>Data Block</value></data>
   <data name="PlcDashFormTitle" xml:space="preserve"><value>PLC Status Dashboard</value></data>
   <data name="PlcDashColPlc" xml:space="preserve"><value>PLC</value></data>
   <data name="PlcDashColConnection" xml:space="preserve"><value>Connection</value></data>
@@ -1076,6 +1095,15 @@
   <data name="TagEdChkEnabled" xml:space="preserve"><value>Enabled</value></data>
   <data name="TagEdBtnSave" xml:space="preserve"><value>Save</value></data>
   <data name="TagEdBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AddrAsgnFormTitle" xml:space="preserve"><value>Assign Address</value></data>
+  <data name="AddrAsgnLblTagName" xml:space="preserve"><value>Tag Name :</value></data>
+  <data name="AddrAsgnLblDataType" xml:space="preserve"><value>Data Type :</value></data>
+  <data name="AddrAsgnLblGroup" xml:space="preserve"><value>Group :</value></data>
+  <data name="AddrAsgnLblDescription" xml:space="preserve"><value>Description :</value></data>
+  <data name="AddrAsgnLblCurrentAddress" xml:space="preserve"><value>Current Address :</value></data>
+  <data name="AddrAsgnBtnSave" xml:space="preserve"><value>Save</value></data>
+  <data name="AddrAsgnBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="AddrAsgnProgressFormat" xml:space="preserve"><value>Assign Address ({0} of {1})</value></data>
   <data name="WatchEdFormTitle" xml:space="preserve"><value>New Watch List</value></data>
   <data name="WatchEdLblName" xml:space="preserve"><value>Name :</value></data>
   <data name="WatchEdLblDescription" xml:space="preserve"><value>Description :</value></data>
@@ -1090,6 +1118,12 @@
   <data name="WatchPickLblInstructions" xml:space="preserve"><value>Select one or more Tags to add :</value></data>
   <data name="WatchPickBtnAdd" xml:space="preserve"><value>Add</value></data>
   <data name="WatchPickBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="TiaDbPickerFormTitle" xml:space="preserve"><value>Select Data Block</value></data>
+  <data name="TiaDbPickerLblInstructions" xml:space="preserve"><value>Select a Data Block to import :</value></data>
+  <data name="TiaDbPickerBtnImport" xml:space="preserve"><value>Import</value></data>
+  <data name="TiaDbPickerBtnCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="TiaDbPickerSelectOne" xml:space="preserve"><value>Please select a Data Block.</value></data>
+  <data name="TiaDbPickerNoDataBlocks" xml:space="preserve"><value>No Data Blocks were found in this project.</value></data>
   <data name="PlcBrowseFormTitle" xml:space="preserve"><value>PLC Browser</value></data>
   <data name="PlcBrowseColName" xml:space="preserve"><value>PLC Name</value></data>
   <data name="PlcBrowseColDevice" xml:space="preserve"><value>Device Name</value></data>

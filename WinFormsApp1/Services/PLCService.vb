@@ -511,6 +511,13 @@ Public Class PLCService
     ''' <summary>
     ''' Overload for reading a Tag model instance directly from TagRepository.
     ''' </summary>
+    ' Sprint 3.3: adds a REAL branch (previously absent - a Real-typed
+    ' repository Tag was silently read as a 16-bit Integer through the Else
+    ' branch below, garbage). Deliberately leaves BOOL and the Else
+    ' fallback exactly as they already were - BatchReadService/
+    ' RetryPolicyService also call this overload, and changing Else's
+    ' behavior for the types they may already rely on is out of this
+    ' sprint's scope.
     Public Function ReadTag(tag As Tag) As Object
 
         If tag Is Nothing Then Throw New ArgumentNullException(NameOf(tag))
@@ -518,10 +525,91 @@ Public Class PLCService
         Dim dataTypeStr = If(tag.DataType, "").Trim().ToUpperInvariant()
 
         If dataTypeStr = "BOOL" Then
+
             Return ReadBoolean(tag.Address)
+
+        ElseIf dataTypeStr = "REAL" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseDoubleWordAddress(tag.Address, db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized REAL address format: {tag.Address}")
+            End If
+
+            Return ReadReal(db, startByte)
+
         Else
+
             Return ReadInteger(tag.Address)
+
         End If
+
+    End Function
+
+    ' Sprint 3.3: read/write support for Real (32-bit IEEE754 float) tags -
+    ' reuses S7.Net's own VarType.Real decoding (the same DataItem-based
+    ' pattern ReadString/WriteString below already use for VarType.String),
+    ' so no float byte-conversion logic is written here.
+    Public Function ReadReal(db As Integer, startByte As Integer) As Single
+
+        EnsureConnected()
+
+        SyncLock _plcLock
+            Return CType(_plc.Read(DataType.DataBlock, db, startByte, VarType.Real, 1), Single)
+        End SyncLock
+
+    End Function
+
+    Public Sub WriteReal(db As Integer, startByte As Integer, value As Single)
+
+        EnsureConnected()
+
+        Dim data As New DataItem With {
+                .DataType = DataType.DataBlock,
+                .DB = db,
+                .StartByteAdr = startByte,
+                .VarType = VarType.Real,
+                .Count = 1,
+                .Value = value
+            }
+
+        SyncLock _plcLock
+            _plc.Write(data)
+        End SyncLock
+
+    End Sub
+
+    ' Parses the flat "DB{n}.DBD{offset}" address S7AddressBuilder produces
+    ' for Real/DInt tags (TiaOpenness.Contracts/Services/S7AddressBuilder.vb)
+    ' back into its db number and byte offset - the one place this shape is
+    ' parsed, so ReadTag(tag As Tag)/WriteTag(tag As Tag, value) never need
+    ' their own copy of this parsing.
+    Private Function TryParseDoubleWordAddress(address As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
+
+        db = 0
+        startByte = 0
+
+        If String.IsNullOrWhiteSpace(address) Then
+            Return False
+        End If
+
+        Dim parts() As String = address.Split("."c)
+
+        If parts.Length <> 2 Then
+            Return False
+        End If
+
+        If Not parts(0).StartsWith("DB", StringComparison.OrdinalIgnoreCase) Then
+            Return False
+        End If
+
+        If Not parts(1).StartsWith("DBD", StringComparison.OrdinalIgnoreCase) Then
+            Return False
+        End If
+
+        Return Integer.TryParse(parts(0).Substring(2), db) AndAlso
+               Integer.TryParse(parts(1).Substring(3), startByte)
 
     End Function
 
@@ -581,6 +669,8 @@ Public Class PLCService
     ''' <summary>
     ''' Overload for writing a Tag model instance directly from TagRepository.
     ''' </summary>
+    ' Sprint 3.3: same additive REAL branch as ReadTag(tag As Tag) above,
+    ' same reasoning for leaving BOOL/Else untouched.
     Public Sub WriteTag(tag As Tag, value As Object)
 
         If tag Is Nothing Then Throw New ArgumentNullException(NameOf(tag))
@@ -588,9 +678,24 @@ Public Class PLCService
         Dim dataTypeStr = If(tag.DataType, "").Trim().ToUpperInvariant()
 
         If dataTypeStr = "BOOL" Then
+
             WriteBoolean(tag.Address, Convert.ToBoolean(value))
+
+        ElseIf dataTypeStr = "REAL" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseDoubleWordAddress(tag.Address, db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized REAL address format: {tag.Address}")
+            End If
+
+            WriteReal(db, startByte, Convert.ToSingle(value))
+
         Else
+
             WriteInteger(tag.Address, Convert.ToInt16(value))
+
         End If
 
     End Sub

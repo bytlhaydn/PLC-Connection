@@ -49,6 +49,8 @@ Partial Class TagManagerControl
         cmbFilterDataType = New ComboBox()
         lblFilterStatus = New Label()
         cmbFilterStatus = New ComboBox()
+        lblFilterRuntimeStatus = New Label()
+        cmbFilterRuntimeStatus = New ComboBox()
         pnlContentWrapper = New Panel()
         pnlGridCard = New Panel()
         dgvTags = New DataGridView()
@@ -59,6 +61,7 @@ Partial Class TagManagerControl
         colTagDescription = New DataGridViewTextBoxColumn()
         colTagStatus = New DataGridViewTextBoxColumn()
         colTagAssignedPlc = New DataGridViewTextBoxColumn()
+        colTagRuntimeStatus = New DataGridViewTextBoxColumn()
         pnlButtons = New Panel()
         btnAddTag = New Button()
         btnEditTag = New Button()
@@ -68,6 +71,8 @@ Partial Class TagManagerControl
         btnImportTags = New Button()
         btnExportTags = New Button()
         btnAssignPlc = New Button()
+        btnAssignAddress = New Button()
+        btnDeleteAllTags = New Button()
         cmsImport = New ContextMenuStrip()
         tsmiImportCsv = New ToolStripMenuItem()
         tsmiImportTia = New ToolStripMenuItem()
@@ -235,6 +240,8 @@ Partial Class TagManagerControl
         pnlFilters.Controls.Add(cmbFilterDataType)
         pnlFilters.Controls.Add(lblFilterStatus)
         pnlFilters.Controls.Add(cmbFilterStatus)
+        pnlFilters.Controls.Add(lblFilterRuntimeStatus)
+        pnlFilters.Controls.Add(cmbFilterRuntimeStatus)
         pnlFilters.Dock = DockStyle.Top
         pnlFilters.Location = New Point(0, 218)
         pnlFilters.Name = "pnlFilters"
@@ -308,6 +315,28 @@ Partial Class TagManagerControl
         cmbFilterStatus.Size = New Size(160, 23)
         cmbFilterStatus.TabIndex = 5
         '
+        ' lblFilterRuntimeStatus
+        '
+        lblFilterRuntimeStatus.AutoSize = True
+        lblFilterRuntimeStatus.Font = New Font("Segoe UI", 9.0F)
+        lblFilterRuntimeStatus.ForeColor = Color.Gray
+        lblFilterRuntimeStatus.Location = New Point(765, 15)
+        lblFilterRuntimeStatus.Name = "lblFilterRuntimeStatus"
+        lblFilterRuntimeStatus.Size = New Size(97, 15)
+        lblFilterRuntimeStatus.TabIndex = 6
+        lblFilterRuntimeStatus.Tag = "TagMgrLblFilterRuntimeStatus"
+        lblFilterRuntimeStatus.Text = "Runtime Status:"
+        '
+        ' cmbFilterRuntimeStatus
+        '
+        cmbFilterRuntimeStatus.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbFilterRuntimeStatus.Font = New Font("Segoe UI", 9.0F)
+        cmbFilterRuntimeStatus.FormattingEnabled = True
+        cmbFilterRuntimeStatus.Location = New Point(865, 12)
+        cmbFilterRuntimeStatus.Name = "cmbFilterRuntimeStatus"
+        cmbFilterRuntimeStatus.Size = New Size(160, 23)
+        cmbFilterRuntimeStatus.TabIndex = 7
+        '
         ' pnlContentWrapper
         '
         pnlContentWrapper.BackColor = Color.FromArgb(214, 230, 250)
@@ -340,10 +369,10 @@ Partial Class TagManagerControl
         dgvTags.BackgroundColor = Color.White
         dgvTags.BorderStyle = BorderStyle.None
         dgvTags.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-        dgvTags.Columns.AddRange(New DataGridViewColumn() {colTagName, colTagAddress, colTagDataType, colTagGroup, colTagDescription, colTagStatus, colTagAssignedPlc})
+        dgvTags.Columns.AddRange(New DataGridViewColumn() {colTagName, colTagAddress, colTagDataType, colTagGroup, colTagDescription, colTagStatus, colTagAssignedPlc, colTagRuntimeStatus})
         dgvTags.Dock = DockStyle.Fill
         dgvTags.Location = New Point(1, 1)
-        dgvTags.MultiSelect = False
+        dgvTags.MultiSelect = True
         dgvTags.Name = "dgvTags"
         dgvTags.ReadOnly = True
         dgvTags.RowHeadersVisible = False
@@ -400,6 +429,13 @@ Partial Class TagManagerControl
         colTagAssignedPlc.ReadOnly = True
         colTagAssignedPlc.Tag = "TagMgrColAssignedPlc"
         '
+        ' colTagRuntimeStatus
+        '
+        colTagRuntimeStatus.HeaderText = "Runtime Status"
+        colTagRuntimeStatus.Name = "colTagRuntimeStatus"
+        colTagRuntimeStatus.ReadOnly = True
+        colTagRuntimeStatus.Tag = "TagMgrColRuntimeStatus"
+        '
         ' pnlButtons
         '
         pnlButtons.BackColor = Color.White
@@ -411,6 +447,8 @@ Partial Class TagManagerControl
         pnlButtons.Controls.Add(btnImportTags)
         pnlButtons.Controls.Add(btnExportTags)
         pnlButtons.Controls.Add(btnAssignPlc)
+        pnlButtons.Controls.Add(btnAssignAddress)
+        pnlButtons.Controls.Add(btnDeleteAllTags)
         pnlButtons.Dock = DockStyle.Bottom
         pnlButtons.Location = New Point(0, 840)
         pnlButtons.Name = "pnlButtons"
@@ -456,7 +494,7 @@ Partial Class TagManagerControl
         '
         btnDeleteTag.BackColor = Color.Firebrick
         btnDeleteTag.Cursor = Cursors.Hand
-        btnDeleteTag.Enabled = False
+        btnDeleteTag.Enabled = True
         btnDeleteTag.FlatStyle = FlatStyle.Flat
         btnDeleteTag.Font = New Font("Segoe UI", 9.0F)
         btnDeleteTag.ForeColor = Color.White
@@ -572,6 +610,40 @@ Partial Class TagManagerControl
         btnAssignPlc.TextImageRelation = TextImageRelation.ImageBeforeText
         btnAssignPlc.UseVisualStyleBackColor = False
         '
+        ' btnAssignAddress
+        '
+        btnAssignAddress.BackColor = Color.FromArgb(0, 150, 136)
+        btnAssignAddress.Cursor = Cursors.Hand
+        btnAssignAddress.Enabled = True
+        btnAssignAddress.FlatStyle = FlatStyle.Flat
+        btnAssignAddress.Font = New Font("Segoe UI", 9.0F)
+        btnAssignAddress.ForeColor = Color.White
+        btnAssignAddress.Location = New Point(990, 13)
+        btnAssignAddress.Name = "btnAssignAddress"
+        btnAssignAddress.Size = New Size(140, 34)
+        btnAssignAddress.TabIndex = 8
+        btnAssignAddress.Tag = "TagMgrBtnAssignAddress"
+        btnAssignAddress.Text = "  Assign Address"
+        btnAssignAddress.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnAssignAddress.UseVisualStyleBackColor = False
+        '
+        ' btnDeleteAllTags
+        '
+        btnDeleteAllTags.BackColor = Color.DarkRed
+        btnDeleteAllTags.Cursor = Cursors.Hand
+        btnDeleteAllTags.Enabled = True
+        btnDeleteAllTags.FlatStyle = FlatStyle.Flat
+        btnDeleteAllTags.Font = New Font("Segoe UI", 9.0F)
+        btnDeleteAllTags.ForeColor = Color.White
+        btnDeleteAllTags.Location = New Point(1140, 13)
+        btnDeleteAllTags.Name = "btnDeleteAllTags"
+        btnDeleteAllTags.Size = New Size(130, 34)
+        btnDeleteAllTags.TabIndex = 9
+        btnDeleteAllTags.Tag = "TagMgrBtnDeleteAll"
+        btnDeleteAllTags.Text = "  Delete All"
+        btnDeleteAllTags.TextImageRelation = TextImageRelation.ImageBeforeText
+        btnDeleteAllTags.UseVisualStyleBackColor = False
+        '
         ' TagManagerControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -617,6 +689,8 @@ Partial Class TagManagerControl
     Friend WithEvents cmbFilterDataType As ComboBox
     Friend WithEvents lblFilterStatus As Label
     Friend WithEvents cmbFilterStatus As ComboBox
+    Friend WithEvents lblFilterRuntimeStatus As Label
+    Friend WithEvents cmbFilterRuntimeStatus As ComboBox
     Friend WithEvents pnlContentWrapper As Panel
     Friend WithEvents pnlGridCard As Panel
     Friend WithEvents dgvTags As DataGridView
@@ -627,6 +701,7 @@ Partial Class TagManagerControl
     Friend WithEvents colTagDescription As DataGridViewTextBoxColumn
     Friend WithEvents colTagStatus As DataGridViewTextBoxColumn
     Friend WithEvents colTagAssignedPlc As DataGridViewTextBoxColumn
+    Friend WithEvents colTagRuntimeStatus As DataGridViewTextBoxColumn
     Friend WithEvents pnlButtons As Panel
     Friend WithEvents btnAddTag As Button
     Friend WithEvents btnEditTag As Button
@@ -636,6 +711,8 @@ Partial Class TagManagerControl
     Friend WithEvents btnImportTags As Button
     Friend WithEvents btnExportTags As Button
     Friend WithEvents btnAssignPlc As Button
+    Friend WithEvents btnAssignAddress As Button
+    Friend WithEvents btnDeleteAllTags As Button
     Friend WithEvents cmsImport As ContextMenuStrip
     Friend WithEvents tsmiImportCsv As ToolStripMenuItem
     Friend WithEvents tsmiImportTia As ToolStripMenuItem

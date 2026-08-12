@@ -980,11 +980,36 @@ Public Class SettingsControl
     ' any failure as a plain Exception; valid members are added directly
     ' to _tagRepository. Summary format matches CsvTagImporter's (Sprint
     ' 12.1) Imported/Skipped/Validation errors MessageBox.
+    '
+    ' Single-Data-Block Import Workflow: same TIADataBlockPickerForm step
+    ' TagManagerControl's own "Import from TIA Portal" now uses, so both
+    ' entry points agree on scoping the import to exactly one Data Block.
     Private Sub btnImportFromTia_Click(sender As Object, e As EventArgs) Handles btnImportFromTia.Click
 
         Try
 
-            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository)
+            Dim dataBlockNames As List(Of String) = _tiaProjectService.GetDataBlockNames()
+
+            If dataBlockNames.Count = 0 Then
+
+                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.TiaDbPickerNoDataBlocks))
+                Return
+
+            End If
+
+            Dim selectedDataBlockName As String
+
+            Using picker As New TIADataBlockPickerForm(dataBlockNames)
+
+                If picker.ShowDialog(Me) <> DialogResult.OK Then
+                    Return
+                End If
+
+                selectedDataBlockName = picker.SelectedDataBlockName
+
+            End Using
+
+            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository, selectedDataBlockName)
 
             MessageBox.Show(
                 LocalizationService.Instance.Translate(StringKeys.SetCtlImportComplete) & vbCrLf & vbCrLf &

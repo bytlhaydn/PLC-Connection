@@ -77,6 +77,63 @@ Public Class TagRepository
 
     End Sub
 
+    ' Delete Tag investigation: TagRepository never had a Remove method at
+    ' any point in this project's history (checked pre- and post-SQLite-
+    ' migration - neither existed), which is the actual root cause of
+    ' "Delete Tag doesn't work" - not a migration regression. Removes from
+    ' both the in-memory cache and the Tags table - no confirmation here,
+    ' same "no validation" contract every other mutator already documents;
+    ' TagManagerControl confirms with the user before calling this.
+    Public Sub Remove(id As Guid)
+
+        Dim existing As Tag = GetById(id)
+
+        If existing Is Nothing Then
+            Return
+        End If
+
+        _tags.Remove(existing)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+                    command.CommandText = "DELETE FROM Tags WHERE Id = $id;"
+                    command.Parameters.AddWithValue("$id", id.ToString())
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
+
+    End Sub
+
+    ' "Delete All" - clears every Tag, both the in-memory cache and the
+    ' Tags table. Same "no confirmation here" contract as Remove(); the
+    ' caller (TagManagerControl) is responsible for confirming first.
+    Public Sub RemoveAll()
+
+        _tags.Clear()
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+                    command.CommandText = "DELETE FROM Tags;"
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
+
+    End Sub
+
     ' Sprint 11.4: finds the existing tag by Id (reusing GetById rather
     ' than duplicating the lookup) and copies the editable fields onto it
     ' in place - the existing Tag object, and therefore its Id, is never
@@ -258,10 +315,18 @@ Public Class TagRepository
     ' parameter as "no filter" makes this equivalent to GetAll(), so
     ' TagManagerControl can always call this one method instead of
     ' branching between "filtered" and "entire repository".
+    ' Phase 2 - Manual Address Assignment: runtimeStatusFilter is Nothing
+    ' for "no filter" (matches every other parameter's convention), True
+    ' for "Runtime Ready" (a real Address has been assigned), False for
+    ' "Symbolic Only" (still Address = ""). Deliberately derived from
+    ' Address alone, not a separate stored flag - a tag becomes Runtime
+    ' Ready the instant AddressAssignmentForm persists a real Address,
+    ' with nothing else to keep in sync.
     Public Function GetFiltered(searchText As String,
                                  group As String,
                                  dataType As String,
-                                 enabledFilter As Boolean?) As IReadOnlyList(Of Tag)
+                                 enabledFilter As Boolean?,
+                                 Optional runtimeStatusFilter As Boolean? = Nothing) As IReadOnlyList(Of Tag)
 
         Dim results As New List(Of Tag)
 
@@ -271,6 +336,7 @@ Public Class TagRepository
             If Not MatchesGroup(tag, group) Then Continue For
             If Not MatchesDataType(tag, dataType) Then Continue For
             If Not MatchesStatus(tag, enabledFilter) Then Continue For
+            If Not MatchesRuntimeStatus(tag, runtimeStatusFilter) Then Continue For
 
             results.Add(tag)
 
@@ -300,6 +366,32 @@ Public Class TagRepository
         groups.Sort(StringComparer.OrdinalIgnoreCase)
 
         Return groups.AsReadOnly()
+
+    End Function
+
+    ' TIA Tag Import Redesign - Phase 1: distinct, sorted DataType values
+    ' currently in the repository - same shape as GetDistinctGroups(), used
+    ' to populate the Data Type filter ComboBox's item list so TIA-imported
+    ' Siemens type strings (e.g. "Int", "Array[1..22] of Byte") are
+    ' filterable even though they aren't in Tag Manager's old fixed list.
+    Public Function GetDistinctDataTypes() As IReadOnlyList(Of String)
+
+        Dim dataTypes As New List(Of String)
+
+        For Each tag As Tag In _tags
+
+            If Not String.IsNullOrWhiteSpace(tag.DataType) AndAlso
+               Not dataTypes.Contains(tag.DataType, StringComparer.OrdinalIgnoreCase) Then
+
+                dataTypes.Add(tag.DataType)
+
+            End If
+
+        Next
+
+        dataTypes.Sort(StringComparer.OrdinalIgnoreCase)
+
+        Return dataTypes.AsReadOnly()
 
     End Function
 
@@ -339,6 +431,13 @@ Public Class TagRepository
     Private Function MatchesStatus(tag As Tag, enabledFilter As Boolean?) As Boolean
 
         Return Not enabledFilter.HasValue OrElse tag.Enabled = enabledFilter.Value
+
+    End Function
+
+    Private Function MatchesRuntimeStatus(tag As Tag, runtimeStatusFilter As Boolean?) As Boolean
+
+        Return Not runtimeStatusFilter.HasValue OrElse
+               Not String.IsNullOrWhiteSpace(tag.Address) = runtimeStatusFilter.Value
 
     End Function
 

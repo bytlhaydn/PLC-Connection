@@ -35,6 +35,27 @@ Public Class Form1
     Private ReadOnly pollingService As New PollingService()
     Private ReadOnly writeQueueService As New WriteQueueService()
 
+    ' Sprint 3.3A - Unified Write Engine: the one centralized write
+    ' pipeline every writer in the app (PLC Monitor, Watch Write, Batch
+    ' Write, RetryPolicyService) now goes through. Stateless (no PLCService
+    ' of its own - every call passes the PLCService to write through), so
+    ' a plain field initializer is enough.
+    Private ReadOnly writeEngine As New WriteEngine()
+
+    ' Sprint 3.4 - Unified Read Engine: the one centralized read pipeline
+    ' PLCMonitorControl's single-tag Read, Bulk Read, and post-Write confirm
+    ' read now all go through. Stateless like writeEngine above - every call
+    ' passes the PLCService to read through, so a plain field initializer is
+    ' enough.
+    Private ReadOnly readEngine As New ReadEngine()
+
+    ' Sprint 3.5 - Live Polling Engine: the one polling loop for PLC
+    ' Monitor's grid/Current Value, reusing readEngine above for the actual
+    ' reads. Depends on readEngine having already been initialized, so this
+    ' field is declared after it (field initializers run in declaration
+    ' order).
+    Private ReadOnly pollingEngine As New PLCMonitorPollingService(readEngine)
+
     ' Tag Manager TIA Integration Task: now SQLite-backed (same repository
     ' pattern as AlarmRepository/ConnectionHistoryRepository/
     ' RuntimeStatisticsRepository), so it needs databaseManager - assigned
@@ -226,7 +247,7 @@ Public Class Form1
         ' 2. Base Monitoring Services
         watchMonitoringService = New WatchMonitoringService(plcConnectionManager, plcPollingManager, tagRepository, watchListRepository)
         watchRefreshService = New WatchRefreshService(watchMonitoringService, plcPollingManager, watchListRepository, tagRepository)
-        watchWriteService = New WatchWriteService(plcConnectionManager, plcPollingManager, tagRepository, watchMonitoringService)
+        watchWriteService = New WatchWriteService(plcConnectionManager, plcPollingManager, tagRepository, watchMonitoringService, writeEngine)
         watchModeService = New WatchModeService(watchMonitoringService, watchWriteService, plcConnectionManager, tiaProjectService)
 
         ' 3. Alarm Services
@@ -283,7 +304,7 @@ Public Class Form1
         performanceDashboardService = New PerformanceDashboardService(dashboardService, readStatisticsService, writeStatisticsService, alarmStatisticsService, connectionAnalyticsService, runtimeStatisticsService)
 
         dashboardPage = New DashboardControl(dashboardService, readStatisticsService, writeStatisticsService, alarmStatisticsService, connectionAnalyticsService, runtimeStatisticsService, performanceDashboardService)
-        plcMonitorPage = New PLCMonitorControl(plcService, writeQueueService, loggingService, settingsService, pollingService, communicationSettingsService, tagRepository, plcConfigurationRepository, readStatisticsService, writeStatisticsService)
+        plcMonitorPage = New PLCMonitorControl(plcService, loggingService, settingsService, pollingService, communicationSettingsService, tagRepository, plcConfigurationRepository, readStatisticsService, writeStatisticsService, plcConnectionManager, tagManagerPage, writeEngine, readEngine, pollingEngine)
         alarmHistoryPage = New AlarmHistoryControl(alarmHistoryService, alarmFilterService, alarmSearchService, alarmDetailsService, alarmAcknowledgementService, alarmExportService, tagRepository)
         alarmTimelinePage = New AlarmTimelineControl(alarmTimelineService, alarmDetailsService)
         alarmStatisticsPage = New AlarmStatisticsControl(alarmHistoryStatisticsService)
@@ -352,6 +373,15 @@ Public Class Form1
         AddHandler plcService.PingUpdated,
            AddressOf PlcService_PingUpdated
         AddHandler plcMonitorPage.ReadFailed, AddressOf PlcMonitorPage_ReadFailed
+
+        ' Sprint 3.3A - Unified Write Engine: the single subscription that
+        ' feeds Write Success %/Last Write (WriteStatisticsService, read by
+        ' the Dashboard and PLC Monitor's own status bar) for every writer
+        ' in the app - PLC Monitor, Watch Write, Batch Write, and
+        ' RetryPolicyService all raise the exact same WriteSucceeded/
+        ' WriteFailed regardless of which one performed the write.
+        AddHandler writeEngine.WriteSucceeded, AddressOf WriteEngine_WriteSucceeded
+        AddHandler writeEngine.WriteFailed, AddressOf WriteEngine_WriteFailed
 
         cmbLogLevel.Items.Clear()
 
@@ -685,6 +715,13 @@ Public Class Form1
         loggingService.LogInfo("Application Closed", "Application")
         DisconnectFromPLC(showMessage:=False, askConfirmation:=False)
 
+        ' TIA Openness Out-of-Process Host Task: TiaOpennessHost.exe is a
+        ' separate child process (only ever launched lazily, the first time
+        ' a TIA operation is requested) - Shutdown() is a no-op if it was
+        ' never started, and otherwise asks it to close its own
+        ' TiaPortal/Project and exit before this process does.
+        tiaProjectService.Shutdown()
+
     End Sub
 
     Private Sub ConnectToPLC()
@@ -880,6 +917,35 @@ Public Class Form1
                 loggingService.LogError($"Connection lost: {ex.Message}", "PLCService")
                 connectionLost = True
                 diagnosticsPage.PLCFault($"Connection lost: {ex.Message}")
+
+                ' Root-cause fix: waiting for the *next* poll cycle's
+                ' "plcService.IsConnected" check to notice the drop is not
+                ' reliable - per S7.Net's own documented behavior, IsConnected
+                ' only updates "after a message send fails," and a plain
+                ' timeout (as opposed to a connection reset) does not always
+                ' count as that for the underlying socket - exactly the
+                ' silent-failure case a physically unplugged Ethernet cable
+                ' produces. This read attempt just failed for certain (we are
+                ' in its Catch block), so that is used as the definitive
+                ' "start reconnecting now" signal instead, rather than
+                ' trusting IsConnected to have already flipped by the next
+                ' tick.
+                loggingService.LogWarning("Read failure confirmed - invoking AttemptAutomaticReconnect.", "PLCService")
+
+                Try
+
+                    AttemptAutomaticReconnect()
+
+                Catch reconnectEx As Exception
+
+                    ' Diagnostic safety net: a failure anywhere inside the
+                    ' reconnect/UI-sync sequence must never look like "nothing
+                    ' happened" - it is now always visible on the Logs page
+                    ' even if some later step (e.g. touching a page's UI)
+                    ' breaks.
+                    loggingService.LogException(reconnectEx, "AttemptAutomaticReconnect")
+
+                End Try
 
             End If
 
@@ -1374,16 +1440,45 @@ Public Class Form1
     ' rather than starting an overlapping attempt.
     ' -----------------------------------------------------------------
 
+    ' PLC Monitor / PLC Manager Connection Sync fix: matches ip/rack/slot
+    ' against the saved PLCConfigurations the same way PLCMonitorControl's
+    ' own ResolveCurrentPlcId() already does, so AttemptAutomaticReconnect
+    ' can tell plcConnectionManager about a reconnect of the shared
+    ' plcService without duplicating a second matching rule.
+    Private Function ResolveConfiguredPlcId(ipAddress As String, rack As Integer, slot As Integer) As Guid?
+
+        For Each config As PLCConfiguration In plcConfigurationRepository.GetAll()
+
+            If String.Equals(config.IPAddress, ipAddress, StringComparison.OrdinalIgnoreCase) AndAlso
+               config.Rack = rack AndAlso config.Slot = slot Then
+
+                Return config.Id
+
+            End If
+
+        Next
+
+        Return Nothing
+
+    End Function
+
     Private Sub AttemptAutomaticReconnect()
 
         Dim settings As PLCSettings = settingsService.Load()
 
-        If Not settings.ReconnectAutomatically Then
-            Return
-        End If
+        loggingService.LogInfo(
+            $"AttemptAutomaticReconnect entered. Ip={settings.IpAddress}, Rack={settings.Rack}, Slot={settings.Slot}.",
+            "PLCService")
 
+        ' By explicit user choice, a detected drop always shows "Bağlantı
+        ' koptu - tekrar bağlanılıyor..." and always retries, regardless of
+        ' Settings' "Reconnect Automatically" toggle - that setting no
+        ' longer gates this call. MaxReconnectAttempts/ReconnectDelaySeconds
+        ' below still come from Settings, so retry count/pacing stays
+        ' configurable even though whether to retry at all no longer is.
         loggingService.LogWarning("Attempting automatic reconnect...", "PLCService")
         diagnosticsPage.PLCReconnecting()
+        plcMonitorPage.ShowReconnecting()
 
         Dim cpu As CpuType = PLCService.ParseCpuType(settings.CpuType)
         Dim attempt As Integer = 0
@@ -1408,10 +1503,23 @@ Public Class Form1
 
         End While
 
+        Dim plcId As Guid? = ResolveConfiguredPlcId(settings.IpAddress, settings.Rack, settings.Slot)
+
         If connected Then
 
             loggingService.LogInfo("Connection restored.", "PLCService")
             connectionLost = False
+
+            ' PLC Monitor / PLC Manager Connection Sync fix: re-registers the
+            ' now-reconnected shared plcService with plcConnectionManager
+            ' (RegisterExternalConnection is safe to call again - it only
+            ' updates tracking, never opens a second connection) so
+            ' PLCManagerControl's grid reflects the recovery immediately,
+            ' exactly like a fresh manual connect from PLC Monitor already
+            ' does in PLCMonitorControl.ConnectToPLC.
+            If plcId.HasValue Then
+                plcConnectionManager.RegisterExternalConnection(plcId.Value, plcService)
+            End If
 
         Else
 
@@ -1421,12 +1529,41 @@ Public Class Form1
             loggingService.LogError(failureReason, "PLCService")
             diagnosticsPage.PLCFault(failureReason)
             diagnosticsPage.RecordCommunicationError(CommErrorType.ReconnectFailed, failureReason)
+            plcMonitorPage.ShowReconnectFailed()
+
+            ' Brings plcConnectionManager's tracked state back in sync with
+            ' reality now that recovery has definitively given up - the same
+            ' fix PLCRecoveryManager.RunRecovery's own failure branch already
+            ' applies for manager-owned connections.
+            If plcId.HasValue AndAlso plcConnectionManager.IsConnected(plcId.Value) Then
+                plcConnectionManager.Disconnect(plcId.Value)
+            End If
 
         End If
 
     End Sub
 
     Private Sub PlcService_Connected()
+
+        ' Root-cause fix: PLCService.Connected can now be raised from a
+        ' background thread (PLCMonitorControl.ConnectToPLC and
+        ' AttemptAutomaticReconnect both call plcService.Connect() inside
+        ' Task.Run) - this handler used to run entirely on whatever thread
+        ' raised the event. pollingService.Start() (System.Windows.Forms.
+        ' Timer.Enabled = True) creates its hidden timer window on the FIRST
+        ' thread that ever calls it; a ThreadPool thread has no message
+        ' pump, so a timer whose handle was created there never actually
+        ' ticks again for the rest of the app's lifetime - silently, with no
+        ' exception - which is exactly why polling (and therefore every
+        ' later drop-detection/reconnect check that depends on it) could
+        ' stop working the very first time a PLC was connected from
+        ' PLCMonitorControl instead of Form1's own (UI-thread, synchronous)
+        ' Connect button. Marshaling the whole handler to the UI thread
+        ' guarantees the timer is always started from there.
+        If InvokeRequired Then
+            Invoke(Sub() PlcService_Connected())
+            Return
+        End If
 
         loggingService.LogInfo("PLC connected.", "PLCService")
 
@@ -1436,9 +1573,22 @@ Public Class Form1
         diagnosticsPage.PLCConnected()
         diagnosticsPage.RecordConnectionSuccess(plcService.LastConnectReason)
 
+        ' PLC Monitor / PLC Manager Connection Sync fix: fires for every
+        ' successful connect of the shared plcService, regardless of which
+        ' page or mechanism triggered it (PLCMonitorControl's own Connect
+        ' button already sets this same visual state itself, so this is a
+        ' harmless refresh there; for AttemptAutomaticReconnect's reconnect
+        ' success, this is the only place that sets it).
+        plcMonitorPage.ShowConnected()
+
     End Sub
 
     Private Sub PlcService_Disconnected()
+
+        If InvokeRequired Then
+            Invoke(Sub() PlcService_Disconnected())
+            Return
+        End If
 
         loggingService.LogInfo("PLC disconnected.", "PLCService")
 
@@ -1459,6 +1609,24 @@ Public Class Form1
 
     End Sub
 
+    ' Sprint 3.3A - Unified Write Engine: WriteEngine.WriteSucceeded/
+    ' WriteFailed fire for every write in the app regardless of source
+    ' (PLC Monitor, Watch Write, Batch Write, RetryPolicyService) or
+    ' calling thread - RecordWriteSuccess/RecordWriteFailure already
+    ' self-marshal to the UI thread (InvokeRequired/Invoke guards inside
+    ' DiagnosticsControl), so no extra thread handling is needed here.
+    Private Sub WriteEngine_WriteSucceeded(plcService As PLCService, tag As Tag, value As Object, durationMs As Long)
+
+        diagnosticsPage.RecordWriteSuccess(durationMs)
+
+    End Sub
+
+    Private Sub WriteEngine_WriteFailed(plcService As PLCService, tag As Tag, value As Object, errorMessage As String)
+
+        diagnosticsPage.RecordWriteFailure()
+
+    End Sub
+
     Private Sub PlcService_ReadCompleted()
 
         diagnosticsPage.PLCReadCompleted()
@@ -1466,6 +1634,11 @@ Public Class Form1
     End Sub
 
     Private Sub PlcService_ErrorOccurred(message As String)
+
+        If InvokeRequired Then
+            Invoke(Sub() PlcService_ErrorOccurred(message))
+            Return
+        End If
 
         loggingService.LogError(message, "PLCService")
 

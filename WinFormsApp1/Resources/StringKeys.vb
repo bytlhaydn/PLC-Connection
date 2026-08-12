@@ -127,6 +127,10 @@ Public Module StringKeys
     Public Const MsgConfirmDisconnectBody As String = "MsgConfirmDisconnectBody"
     Public Const MsgPlcDisconnected As String = "MsgPlcDisconnected"
     Public Const MsgPlcNotConnected As String = "MsgPlcNotConnected"
+    Public Const MsgNoPlcSelected As String = "MsgNoPlcSelected"
+    Public Const MsgNoTagSelected As String = "MsgNoTagSelected"
+    Public Const MsgTagHasNoRuntimeAddress As String = "MsgTagHasNoRuntimeAddress"
+    Public Const MsgDataTypeNotSupported As String = "MsgDataTypeNotSupported"
     Public Const MsgEnterValue As String = "MsgEnterValue"
     Public Const MsgEnterSerialNumber As String = "MsgEnterSerialNumber"
     Public Const MsgEnterTypeCode As String = "MsgEnterTypeCode"
@@ -387,11 +391,35 @@ Public Module StringKeys
     ' Sprint 24.2B - TagManagerControl MessageBoxes
     Public Const TagMgrSelectTagToEdit As String = "TagMgrSelectTagToEdit"
     Public Const TagMgrSelectTag As String = "TagMgrSelectTag"
+
+    ' Delete Tag investigation: btnDeleteTag_Click confirmation messages -
+    ' feature never existed before, so no prior key to reuse.
+    Public Const TagMgrConfirmDeleteSingleFormat As String = "TagMgrConfirmDeleteSingleFormat"
+    Public Const TagMgrConfirmDeleteMultipleFormat As String = "TagMgrConfirmDeleteMultipleFormat"
+    Public Const TagMgrBtnDeleteAll As String = "TagMgrBtnDeleteAll"
+    Public Const TagMgrConfirmDeleteAllFormat As String = "TagMgrConfirmDeleteAllFormat"
+    Public Const TagMgrNoTagsToDelete As String = "TagMgrNoTagsToDelete"
     Public Const TagMgrImportTitle As String = "TagMgrImportTitle"
     Public Const TagMgrExportTitle As String = "TagMgrExportTitle"
     Public Const TagMgrExportedTagsFormat As String = "TagMgrExportedTagsFormat"
     Public Const TagMgrAssignPlcTitle As String = "TagMgrAssignPlcTitle"
     Public Const TagMgrPlcNoLongerExists As String = "TagMgrPlcNoLongerExists"
+
+    ' TIA Tag Import Redesign - Phase 1 review fix: shared message shown
+    ' anywhere a TIA-imported (Address = "") tag is blocked from a runtime
+    ' operation (PLC assignment, Watch List) - one key reused by every
+    ' blocking point rather than a near-duplicate per site.
+    Public Const TagSymbolicNoAddressMessage As String = "TagSymbolicNoAddressMessage"
+    Public Const TagMgrAddressNotAssigned As String = "TagMgrAddressNotAssigned"
+
+    ' Phase 2 - Manual Address Assignment & Runtime Activation
+    Public Const TagMgrBtnAssignAddress As String = "TagMgrBtnAssignAddress"
+    Public Const TagMgrColRuntimeStatus As String = "TagMgrColRuntimeStatus"
+    Public Const TagMgrLblFilterRuntimeStatus As String = "TagMgrLblFilterRuntimeStatus"
+    Public Const TagMgrRuntimeStatusReady As String = "TagMgrRuntimeStatusReady"
+    Public Const TagMgrRuntimeStatusSymbolic As String = "TagMgrRuntimeStatusSymbolic"
+    Public Const TagMgrSelectTagsToAssignAddress As String = "TagMgrSelectTagsToAssignAddress"
+
     Public Const TagMgrValidateTagsTitle As String = "TagMgrValidateTagsTitle"
     Public Const TagMgrRepositoryValidationComplete As String = "TagMgrRepositoryValidationComplete"
     Public Const TagMgrTotalTagsFormat As String = "TagMgrTotalTagsFormat"
@@ -418,6 +446,13 @@ Public Module StringKeys
     Public Const StatusRunning As String = "StatusRunning"
     Public Const StatusStopped As String = "StatusStopped"
     Public Const StatusUnassigned As String = "StatusUnassigned"
+
+    ' PLC Monitor / PLC Manager Connection Sync fix: shown on PLC Monitor's
+    ' connection indicator while Form1.AttemptAutomaticReconnect is retrying
+    ' the shared PLCService after an unexpected drop (e.g. an unplugged
+    ' Ethernet cable), and if every retry attempt is exhausted.
+    Public Const StatusReconnecting As String = "StatusReconnecting"
+    Public Const StatusReconnectFailed As String = "StatusReconnectFailed"
 
     ' Sprint 24.2B - PLCManagerControl MessageBoxes
     Public Const PlcMgrSelectPlc As String = "PlcMgrSelectPlc"
@@ -652,12 +687,12 @@ Public Module StringKeys
     Public Const PlcMonBtnWrite As String = "PlcMonBtnWrite"
     Public Const PlcMonGrpRead As String = "PlcMonGrpRead"
     Public Const PlcMonBtnRead As String = "PlcMonBtnRead"
+    Public Const PlcMonBtnReadTag As String = "PlcMonBtnReadTag"
     Public Const PlcMonGrpConnection As String = "PlcMonGrpConnection"
     Public Const PlcMonBtnConnect As String = "PlcMonBtnConnect"
-    Public Const PlcMonLblSlot As String = "PlcMonLblSlot"
     Public Const PlcMonBtnDisconnect As String = "PlcMonBtnDisconnect"
-    Public Const PlcMonLblRack As String = "PlcMonLblRack"
-    Public Const PlcMonLblIp As String = "PlcMonLblIp"
+    Public Const PlcMonLblPlcSelect As String = "PlcMonLblPlcSelect"
+    Public Const PlcMonLblDataBlockSelect As String = "PlcMonLblDataBlockSelect"
     Public Const PlcDashFormTitle As String = "PlcDashFormTitle"
     Public Const PlcDashColPlc As String = "PlcDashColPlc"
     Public Const PlcDashColConnection As String = "PlcDashColConnection"
@@ -692,6 +727,18 @@ Public Module StringKeys
     Public Const TagEdChkEnabled As String = "TagEdChkEnabled"
     Public Const TagEdBtnSave As String = "TagEdBtnSave"
     Public Const TagEdBtnCancel As String = "TagEdBtnCancel"
+
+    ' Phase 2 - Manual Address Assignment: AddressAssignmentForm
+    Public Const AddrAsgnFormTitle As String = "AddrAsgnFormTitle"
+    Public Const AddrAsgnLblTagName As String = "AddrAsgnLblTagName"
+    Public Const AddrAsgnLblDataType As String = "AddrAsgnLblDataType"
+    Public Const AddrAsgnLblGroup As String = "AddrAsgnLblGroup"
+    Public Const AddrAsgnLblDescription As String = "AddrAsgnLblDescription"
+    Public Const AddrAsgnLblCurrentAddress As String = "AddrAsgnLblCurrentAddress"
+    Public Const AddrAsgnBtnSave As String = "AddrAsgnBtnSave"
+    Public Const AddrAsgnBtnCancel As String = "AddrAsgnBtnCancel"
+    Public Const AddrAsgnProgressFormat As String = "AddrAsgnProgressFormat"
+
     Public Const WatchEdFormTitle As String = "WatchEdFormTitle"
     Public Const WatchEdLblName As String = "WatchEdLblName"
     Public Const WatchEdLblDescription As String = "WatchEdLblDescription"
@@ -706,6 +753,14 @@ Public Module StringKeys
     Public Const WatchPickLblInstructions As String = "WatchPickLblInstructions"
     Public Const WatchPickBtnAdd As String = "WatchPickBtnAdd"
     Public Const WatchPickBtnCancel As String = "WatchPickBtnCancel"
+
+    ' Single-Data-Block Import Workflow: TIADataBlockPickerForm
+    Public Const TiaDbPickerFormTitle As String = "TiaDbPickerFormTitle"
+    Public Const TiaDbPickerLblInstructions As String = "TiaDbPickerLblInstructions"
+    Public Const TiaDbPickerBtnImport As String = "TiaDbPickerBtnImport"
+    Public Const TiaDbPickerBtnCancel As String = "TiaDbPickerBtnCancel"
+    Public Const TiaDbPickerSelectOne As String = "TiaDbPickerSelectOne"
+    Public Const TiaDbPickerNoDataBlocks As String = "TiaDbPickerNoDataBlocks"
     Public Const PlcBrowseFormTitle As String = "PlcBrowseFormTitle"
     Public Const PlcBrowseColName As String = "PlcBrowseColName"
     Public Const PlcBrowseColDevice As String = "PlcBrowseColDevice"

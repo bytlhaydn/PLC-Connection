@@ -42,23 +42,39 @@ Public Class TagValidator
     ' editingId is Nothing for Add; for Edit it is the Id of the tag being
     ' edited, so that same tag is excluded when checking for duplicate
     ' Name/Address against the rest of the repository.
+    '
+    ' TIA Tag Import Redesign - Phase 1: requireAddress defaults to True so
+    ' every existing caller (TagEditorForm, CsvTagImporter,
+    ' RepositoryValidator, TIASynchronizationService) keeps requiring a
+    ' real PLC address exactly as before. TIAProjectService.
+    ' ImportDataBlockMembers is the only caller that passes False - TIA
+    ' Openness V18 never exposes a byte/bit offset (see TiaEngine.
+    ' ImportDataBlockMembersFromExport's remarks), so a TIA-imported tag
+    ' legitimately has no address yet; address validation for those tags is
+    ' deferred to whichever later step actually needs one (PLC assignment,
+    ' read, write, watch mode), none of which this task touches.
     Public Shared Function Validate(tag As Tag,
                                      repository As TagRepository,
-                                     editingId As Guid?) As ValidationResult
+                                     editingId As Guid?,
+                                     Optional requireAddress As Boolean = True) As ValidationResult
 
         If String.IsNullOrWhiteSpace(tag.Name) Then
             Return ValidationResult.Failure("Tag Name cannot be empty.")
         End If
 
-        If String.IsNullOrWhiteSpace(tag.Address) Then
-            Return ValidationResult.Failure("PLC Address cannot be empty.")
+        If requireAddress Then
+
+            If String.IsNullOrWhiteSpace(tag.Address) Then
+                Return ValidationResult.Failure("PLC Address cannot be empty.")
+            End If
+
         End If
 
         If String.IsNullOrWhiteSpace(tag.DataType) Then
             Return ValidationResult.Failure("Data Type must be selected.")
         End If
 
-        If Not AddressPattern.IsMatch(tag.Address.Trim()) Then
+        If requireAddress AndAlso Not AddressPattern.IsMatch(tag.Address.Trim()) Then
 
             Return ValidationResult.Failure(
                 $"'{tag.Address}' is not a valid PLC address." & vbCrLf &
@@ -66,21 +82,44 @@ Public Class TagValidator
 
         End If
 
-        ' Duplicate Name / Address - reuses the repository's existing
-        ' GetAll() rather than adding a new repository search method; a
-        ' single pass checks both conditions instead of two separate scans.
+        ' Duplicate (Group + Name) / Address - reuses the repository's
+        ' existing GetAll() rather than adding a new repository search
+        ' method; a single pass checks both conditions instead of two
+        ' separate scans.
+        '
+        ' Tag Name Fix: uniqueness is (Group + Name), not Name alone -
+        ' TIA-imported tag Names are now the exact symbolic member path as
+        ' it appears in TIA Portal (e.g. "HatNo"), never DB-qualified, so
+        ' the same member name legitimately repeats across different Data
+        ' Blocks (db310_pc_haberlesme1.HatNo and db301_pc_haberlesme.HatNo
+        ' are two different tags with the same Name but different Group).
+        ' Applies uniformly to every caller (CSV import, manual Add/Edit,
+        ' TIA import) rather than special-casing TIA tags, matching every
+        ' other rule in this method. Address uniqueness intentionally
+        ' stays global (not Group-scoped): a real S7 address identifies
+        ' one physical memory location regardless of which Group a tag is
+        ' filed under, so two tags in different Groups pointing at the
+        ' same Address are still a genuine conflict. An empty Address
+        ' (TIA-imported tags awaiting a real address) never counts as a
+        ' duplicate of another empty Address.
         For Each existing As Tag In repository.GetAll()
 
             If editingId.HasValue AndAlso existing.Id = editingId.Value Then
                 Continue For
             End If
 
-            If String.Equals(existing.Name, tag.Name, StringComparison.OrdinalIgnoreCase) Then
-                Return ValidationResult.Failure($"A tag named '{tag.Name}' already exists.")
+            If String.Equals(existing.Name, tag.Name, StringComparison.OrdinalIgnoreCase) AndAlso
+               String.Equals(If(existing.Group, ""), If(tag.Group, ""), StringComparison.OrdinalIgnoreCase) Then
+
+                Return ValidationResult.Failure($"A tag named '{tag.Name}' already exists in group '{tag.Group}'.")
+
             End If
 
-            If String.Equals(existing.Address, tag.Address, StringComparison.OrdinalIgnoreCase) Then
+            If Not String.IsNullOrWhiteSpace(tag.Address) AndAlso
+               String.Equals(existing.Address, tag.Address, StringComparison.OrdinalIgnoreCase) Then
+
                 Return ValidationResult.Failure($"PLC Address '{tag.Address}' is already used by tag '{existing.Name}'.")
+
             End If
 
         Next
