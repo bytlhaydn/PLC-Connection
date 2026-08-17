@@ -1,3 +1,4 @@
+Imports System.Linq
 Imports Microsoft.Data.Sqlite
 
 ' Single source of truth for all PLC Tag definitions used by the Tag
@@ -54,6 +55,28 @@ Public Class TagRepository
 
             If String.Equals(tag.Name, name, StringComparison.OrdinalIgnoreCase) Then
                 Return tag
+            End If
+
+        Next
+
+        Return Nothing
+
+    End Function
+
+    ' Sprint 5.1 - Automatic PLC Assignment: TagValidator's own duplicate
+    ' rule is (Group + Name), not Name alone (GetByName can return a false
+    ' match across two different Data Blocks that happen to share a leaf
+    ' field name, e.g. "HatNo") - this is the lookup TIA import's
+    ' "does this tag already exist" check actually needs.
+    Public Function GetByNameAndGroup(name As String, group As String) As Tag
+
+        For Each tag As Tag In _tags
+
+            If String.Equals(tag.Name, name, StringComparison.OrdinalIgnoreCase) AndAlso
+               String.Equals(tag.Group, group, StringComparison.OrdinalIgnoreCase) Then
+
+                Return tag
+
             End If
 
         Next
@@ -503,40 +526,95 @@ Public Class TagRepository
 
         _databaseManager.ExecuteInTransaction(
             Sub(connection As SqliteConnection, transaction As SqliteTransaction)
-
-                Using command As SqliteCommand = connection.CreateCommand()
-
-                    command.Transaction = transaction
-
-                    command.CommandText =
-                        "INSERT INTO Tags (Id, Name, Address, DataType, ""Group"", Description, Enabled, PLCId, PLCName)
-                         VALUES ($id, $name, $address, $dataType, $group, $description, $enabled, $plcId, $plcName)
-                         ON CONFLICT(Id) DO UPDATE SET
-                            Name = excluded.Name,
-                            Address = excluded.Address,
-                            DataType = excluded.DataType,
-                            ""Group"" = excluded.""Group"",
-                            Description = excluded.Description,
-                            Enabled = excluded.Enabled,
-                            PLCId = excluded.PLCId,
-                            PLCName = excluded.PLCName;"
-
-                    command.Parameters.AddWithValue("$id", tag.Id.ToString())
-                    command.Parameters.AddWithValue("$name", If(tag.Name Is Nothing, CObj(DBNull.Value), CObj(tag.Name)))
-                    command.Parameters.AddWithValue("$address", If(tag.Address Is Nothing, CObj(DBNull.Value), CObj(tag.Address)))
-                    command.Parameters.AddWithValue("$dataType", If(tag.DataType Is Nothing, CObj(DBNull.Value), CObj(tag.DataType)))
-                    command.Parameters.AddWithValue("$group", If(tag.Group Is Nothing, CObj(DBNull.Value), CObj(tag.Group)))
-                    command.Parameters.AddWithValue("$description", If(tag.Description Is Nothing, CObj(DBNull.Value), CObj(tag.Description)))
-                    command.Parameters.AddWithValue("$enabled", If(tag.Enabled, 1, 0))
-                    command.Parameters.AddWithValue("$plcId", If(tag.PLCId.HasValue, CObj(tag.PLCId.Value.ToString()), CObj(DBNull.Value)))
-                    command.Parameters.AddWithValue("$plcName", If(tag.PLCName Is Nothing, CObj(DBNull.Value), CObj(tag.PLCName)))
-
-                    command.ExecuteNonQuery()
-
-                End Using
-
+                SaveWithinTransaction(connection, transaction, tag)
             End Sub)
 
     End Sub
+
+    ' Sprint 5.1 - Automatic PLC Assignment: the actual upsert, factored out
+    ' of Save() so a caller that already holds an open connection/
+    ' transaction (CommitImportBatch below) can persist many Tags inside
+    ' ONE transaction instead of one each - the SQL itself is completely
+    ' unchanged from what Save() always ran.
+    Private Sub SaveWithinTransaction(connection As SqliteConnection, transaction As SqliteTransaction, tag As Tag)
+
+        Using command As SqliteCommand = connection.CreateCommand()
+
+            command.Transaction = transaction
+
+            command.CommandText =
+                "INSERT INTO Tags (Id, Name, Address, DataType, ""Group"", Description, Enabled, PLCId, PLCName)
+                 VALUES ($id, $name, $address, $dataType, $group, $description, $enabled, $plcId, $plcName)
+                 ON CONFLICT(Id) DO UPDATE SET
+                    Name = excluded.Name,
+                    Address = excluded.Address,
+                    DataType = excluded.DataType,
+                    ""Group"" = excluded.""Group"",
+                    Description = excluded.Description,
+                    Enabled = excluded.Enabled,
+                    PLCId = excluded.PLCId,
+                    PLCName = excluded.PLCName;"
+
+            command.Parameters.AddWithValue("$id", tag.Id.ToString())
+            command.Parameters.AddWithValue("$name", If(tag.Name Is Nothing, CObj(DBNull.Value), CObj(tag.Name)))
+            command.Parameters.AddWithValue("$address", If(tag.Address Is Nothing, CObj(DBNull.Value), CObj(tag.Address)))
+            command.Parameters.AddWithValue("$dataType", If(tag.DataType Is Nothing, CObj(DBNull.Value), CObj(tag.DataType)))
+            command.Parameters.AddWithValue("$group", If(tag.Group Is Nothing, CObj(DBNull.Value), CObj(tag.Group)))
+            command.Parameters.AddWithValue("$description", If(tag.Description Is Nothing, CObj(DBNull.Value), CObj(tag.Description)))
+            command.Parameters.AddWithValue("$enabled", If(tag.Enabled, 1, 0))
+            command.Parameters.AddWithValue("$plcId", If(tag.PLCId.HasValue, CObj(tag.PLCId.Value.ToString()), CObj(DBNull.Value)))
+            command.Parameters.AddWithValue("$plcName", If(tag.PLCName Is Nothing, CObj(DBNull.Value), CObj(tag.PLCName)))
+
+            command.ExecuteNonQuery()
+
+        End Using
+
+    End Sub
+
+    ' Sprint 5.1 - Automatic PLC Assignment: persists a full TIA-import
+    ' batch - brand-new Tags plus any already-existing Tags whose fields
+    ' were refreshed (e.g. a previously-unassigned Tag now being assigned)
+    ' - in exactly ONE transaction, so a failure partway through leaves
+    ' neither the Tags table nor the in-memory cache partially changed.
+    ' updatedExistingTags pairs each LIVE Tag object already in this
+    ' repository's cache with an UPDATED copy carrying the new values -
+    ' the live object is only mutated after the transaction actually
+    ' commits, so a rollback never leaves in-memory state ahead of what
+    ' was really persisted. Reuses SaveWithinTransaction - no new
+    ' persistence or assignment logic of its own.
+    Public Function CommitImportBatch(newTags As IEnumerable(Of Tag), updatedExistingTags As IEnumerable(Of (Live As Tag, Updated As Tag))) As Boolean
+
+        Dim newTagList As List(Of Tag) = newTags.ToList()
+        Dim updatedPairs As List(Of (Live As Tag, Updated As Tag)) = updatedExistingTags.ToList()
+
+        Dim committed As Boolean = _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                For Each tag As Tag In newTagList
+                    SaveWithinTransaction(connection, transaction, tag)
+                Next
+
+                For Each pair In updatedPairs
+                    SaveWithinTransaction(connection, transaction, pair.Updated)
+                Next
+
+            End Sub)
+
+        If committed Then
+
+            _tags.AddRange(newTagList)
+
+            For Each pair In updatedPairs
+                pair.Live.PLCId = pair.Updated.PLCId
+                pair.Live.PLCName = pair.Updated.PLCName
+                pair.Live.Address = pair.Updated.Address
+                pair.Live.DataType = pair.Updated.DataType
+            Next
+
+        End If
+
+        Return committed
+
+    End Function
 
 End Class

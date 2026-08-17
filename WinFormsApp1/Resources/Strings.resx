@@ -46,9 +46,6 @@
   <data name="NavAlarms" xml:space="preserve">
     <value>Alarms</value>
   </data>
-  <data name="NavLogs" xml:space="preserve">
-    <value>Logs</value>
-  </data>
   <data name="NavTagManager" xml:space="preserve">
     <value>Tag Manager</value>
   </data>
@@ -76,11 +73,17 @@
   <data name="NavAlarmReports" xml:space="preserve">
     <value>Alarm Reports</value>
   </data>
+  <data name="NavAlarmRules" xml:space="preserve">
+    <value>Alarm Rules</value>
+  </data>
   <data name="NavLogViewer" xml:space="preserve">
     <value>Log Viewer</value>
   </data>
   <data name="NavAppSettings" xml:space="preserve">
     <value>⚙  App Settings</value>
+  </data>
+  <data name="NavSnapshots" xml:space="preserve">
+    <value>Snapshots</value>
   </data>
   <data name="CatGeneral" xml:space="preserve">
     <value>General</value>
@@ -568,6 +571,7 @@
   <data name="MsgWriteSuccessful" xml:space="preserve"><value>Write successful.</value></data>
   <data name="MsgWriteErrorPrefix" xml:space="preserve"><value>Write Error : </value></data>
   <data name="MsgReadErrorPrefix" xml:space="preserve"><value>Read Error : </value></data>
+  <data name="MsgPlcRejectedAddressExplanation" xml:space="preserve"><value>The PLC received this request and rejected it - this is NOT a network or connection problem. This usually means the address or Data Block does not exist on this PLC, or the Data Block has "Optimized block access" enabled in TIA Portal (which disables absolute DBX/DBB/DBW/DBD addressing). Check the Data Block's properties in TIA Portal, then do a full download to the PLC.</value></data>
   <data name="MsgSettingsWindowTitle" xml:space="preserve"><value>Settings</value></data>
   <data name="MsgSettingsWindowOpenFailed" xml:space="preserve"><value>The Settings window could not be opened. See the log for details.</value></data>
   <data name="MsgSelectPlc" xml:space="preserve"><value>Please select a PLC.</value></data>
@@ -760,6 +764,12 @@
   <data name="SetCtlSkippedFormat" xml:space="preserve"><value>Skipped: {0}</value></data>
   <data name="SetCtlValidationErrorsFormat" xml:space="preserve"><value>Validation errors: {0}</value></data>
   <data name="SetCtlImportFailed" xml:space="preserve"><value>Import failed.</value></data>
+  <data name="SetCtlAddressesGeneratedFormat" xml:space="preserve"><value>{0} Addresses Generated</value></data>
+  <data name="SetCtlTagsAssignedToPlcFormat" xml:space="preserve"><value>{0} Tags Assigned to PLC: {1}</value></data>
+  <data name="SetCtlReadyForReadWrite" xml:space="preserve"><value>Ready for Read / Write.</value></data>
+  <data name="SetCtlWrongPlcFormat" xml:space="preserve"><value>Assigned to a different PLC (not reassigned): {0}</value></data>
+  <data name="SetCtlImportCancelledNoPlc" xml:space="preserve"><value>Import cancelled - no PLC was selected.</value></data>
+  <data name="SetCtlImportRolledBack" xml:space="preserve"><value>Import failed and was rolled back - no tags were changed.</value></data>
   <data name="SetCtlPreviewSyncTitle" xml:space="preserve"><value>Preview Synchronization</value></data>
   <data name="SetCtlSyncPreview" xml:space="preserve"><value>Synchronization Preview</value></data>
   <data name="SetCtlNewFormat" xml:space="preserve"><value>New: {0}</value></data>
@@ -1061,6 +1071,8 @@
   <data name="PlcMonBtnDisconnect" xml:space="preserve"><value>Disconnect</value></data>
   <data name="PlcMonLblPlcSelect" xml:space="preserve"><value>PLC</value></data>
   <data name="PlcMonLblDataBlockSelect" xml:space="preserve"><value>Data Block</value></data>
+  <data name="PlcMonAllDataBlocksOption" xml:space="preserve"><value>-- All Data Blocks --</value></data>
+  <data name="PlcMonReadAllTagsOption" xml:space="preserve"><value>-- Read All Tags --</value></data>
   <data name="PlcDashFormTitle" xml:space="preserve"><value>PLC Status Dashboard</value></data>
   <data name="PlcDashColPlc" xml:space="preserve"><value>PLC</value></data>
   <data name="PlcDashColConnection" xml:space="preserve"><value>Connection</value></data>
@@ -1240,4 +1252,68 @@
   <data name="PlcRptTitle" xml:space="preserve"><value>PLC Information Report Service</value></data>
   <data name="PlcRptMsgSuccess" xml:space="preserve"><value>PLC information report generated successfully: {0}</value></data>
   <data name="PlcRptMsgFailed" xml:space="preserve"><value>PLC information report generation failed: {0}</value></data>
+  <data name="SnapLblPlc" xml:space="preserve"><value>PLC:</value></data>
+  <data name="SnapLblName" xml:space="preserve"><value>Snapshot Name:</value></data>
+  <data name="SnapLblDescription" xml:space="preserve"><value>Description:</value></data>
+  <data name="SnapBtnCapture" xml:space="preserve"><value>Capture Snapshot</value></data>
+  <data name="SnapBtnRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="SnapBtnDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="SnapBtnCompare" xml:space="preserve"><value>Compare with Live</value></data>
+  <data name="SnapBtnRestore" xml:space="preserve"><value>Restore to PLC</value></data>
+  <data name="SnapColName" xml:space="preserve"><value>Name</value></data>
+  <data name="SnapColCreatedAt" xml:space="preserve"><value>Created</value></data>
+  <data name="SnapColPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="SnapColTagCount" xml:space="preserve"><value>Tags</value></data>
+  <data name="SnapGridEmptyMessage" xml:space="preserve"><value>No snapshots saved yet. Select a PLC and click Capture Snapshot.</value></data>
+  <data name="SnapCompareColTagName" xml:space="preserve"><value>Tag Name</value></data>
+  <data name="SnapCompareColAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="SnapCompareColDataType" xml:space="preserve"><value>Data Type</value></data>
+  <data name="SnapCompareColSnapshotValue" xml:space="preserve"><value>Snapshot Value</value></data>
+  <data name="SnapCompareColCurrentValue" xml:space="preserve"><value>Current Value</value></data>
+  <data name="SnapCompareColDifference" xml:space="preserve"><value>Difference</value></data>
+  <data name="SnapCompareEmptyMessage" xml:space="preserve"><value>Select a snapshot, then click Compare with Live.</value></data>
+  <data name="SnapSummaryFormat" xml:space="preserve"><value>{0} Match, {1} Different, {2} Failed</value></data>
+  <data name="SnapNoSnapshotSelected" xml:space="preserve"><value>Select a snapshot to compare or restore.</value></data>
+  <data name="SnapMsgNameRequired" xml:space="preserve"><value>Enter a snapshot name.</value></data>
+  <data name="SnapMsgNoPlcSelected" xml:space="preserve"><value>Select a PLC first.</value></data>
+  <data name="SnapMsgCaptureSuccessFormat" xml:space="preserve"><value>Snapshot '{0}' captured: {1}/{2} tags read successfully.</value></data>
+  <data name="SnapMsgCaptureFailedFormat" xml:space="preserve"><value>Snapshot capture failed: {0}</value></data>
+  <data name="SnapMsgConfirmRestoreFormat" xml:space="preserve"><value>This will WRITE {0} tag value(s) from snapshot '{1}' back to the live PLC. This cannot be undone. Continue?</value></data>
+  <data name="SnapMsgConfirmRestoreTitle" xml:space="preserve"><value>Confirm Restore to PLC</value></data>
+  <data name="SnapMsgRestoreResultFormat" xml:space="preserve"><value>Restore completed: {0}/{1} tags restored successfully.</value></data>
+  <data name="SnapMsgConfirmDeleteFormat" xml:space="preserve"><value>Delete snapshot '{0}'? This cannot be undone.</value></data>
+  <data name="SnapMsgConfirmDeleteTitle" xml:space="preserve"><value>Confirm Delete</value></data>
+  <data name="SnapMsgDeleted" xml:space="preserve"><value>Snapshot deleted.</value></data>
+  <data name="SnapMsgCompareFailedFormat" xml:space="preserve"><value>Comparison failed: {0}</value></data>
+  <data name="AlmRuleAddTitle" xml:space="preserve"><value>Add Alarm Rule</value></data>
+  <data name="AlmRuleEditTitle" xml:space="preserve"><value>Edit Alarm Rule</value></data>
+  <data name="AlmRuleLblDataBlock" xml:space="preserve"><value>Data Block:</value></data>
+  <data name="AlmRuleLblTag" xml:space="preserve"><value>Tag:</value></data>
+  <data name="AlmRuleLblOperator" xml:space="preserve"><value>Condition:</value></data>
+  <data name="AlmRuleLblThreshold" xml:space="preserve"><value>Value:</value></data>
+  <data name="AlmRuleLblSeverity" xml:space="preserve"><value>Severity:</value></data>
+  <data name="AlmRuleLblMessage" xml:space="preserve"><value>Message (optional):</value></data>
+  <data name="AlmRuleLblEnabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="AlmRuleBtnSave" xml:space="preserve"><value>Save</value></data>
+  <data name="AlmRuleBtnAdd" xml:space="preserve"><value>Add Rule</value></data>
+  <data name="AlmRuleBtnEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="AlmRuleBtnDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="AlmRuleBtnToggle" xml:space="preserve"><value>Disable</value></data>
+  <data name="AlmRuleBtnEnable" xml:space="preserve"><value>Enable</value></data>
+  <data name="AlmRuleColTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="AlmRuleColCondition" xml:space="preserve"><value>Condition</value></data>
+  <data name="AlmRuleColSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="AlmRuleColMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="AlmRuleOpEquals" xml:space="preserve"><value>= Equals</value></data>
+  <data name="AlmRuleOpNotEquals" xml:space="preserve"><value>≠ Not Equals</value></data>
+  <data name="AlmRuleOpGreaterThan" xml:space="preserve"><value>&gt; Greater Than</value></data>
+  <data name="AlmRuleOpGreaterThanOrEqual" xml:space="preserve"><value>≥ Greater Than or Equal</value></data>
+  <data name="AlmRuleOpLessThan" xml:space="preserve"><value>&lt; Less Than</value></data>
+  <data name="AlmRuleOpLessThanOrEqual" xml:space="preserve"><value>≤ Less Than or Equal</value></data>
+  <data name="AlmRuleMsgTagRequired" xml:space="preserve"><value>Select a PLC and a Tag.</value></data>
+  <data name="AlmRuleMsgOperatorRequired" xml:space="preserve"><value>Select a condition.</value></data>
+  <data name="AlmRuleMsgThresholdRequired" xml:space="preserve"><value>Enter a value to compare against.</value></data>
+  <data name="AlmRuleEmptyMessage" xml:space="preserve"><value>No alarm rules defined yet. Click Add Rule to create one.</value></data>
+  <data name="AlmRuleMsgConfirmDeleteFormat" xml:space="preserve"><value>Delete the alarm rule for '{0}'? This cannot be undone.</value></data>
+  <data name="AlmRuleMsgConfirmDeleteTitle" xml:space="preserve"><value>Confirm Delete</value></data>
 </root>

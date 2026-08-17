@@ -310,7 +310,7 @@ Partial Class TrendControl
         pnlNavToolbar.Location = New Point(0, 162)
         pnlNavToolbar.Name = "pnlNavToolbar"
         pnlNavToolbar.Padding = New Padding(0, 0, 0, 1)
-        pnlNavToolbar.Size = New Size(1611, 54)
+        pnlNavToolbar.Size = New Size(1611, 98)
         pnlNavToolbar.TabIndex = 4
         '
         ' btnZoomIn
@@ -459,7 +459,7 @@ Partial Class TrendControl
         dtpCustomStart.CustomFormat = "yyyy-MM-dd HH:mm:ss"
         dtpCustomStart.Font = New Font("Segoe UI", 8.0F)
         dtpCustomStart.Format = DateTimePickerFormat.Custom
-        dtpCustomStart.Location = New Point(1270, 13)
+        dtpCustomStart.Location = New Point(20, 57)
         dtpCustomStart.Name = "dtpCustomStart"
         dtpCustomStart.Size = New Size(150, 22)
         dtpCustomStart.TabIndex = 10
@@ -470,7 +470,7 @@ Partial Class TrendControl
         dtpCustomEnd.CustomFormat = "yyyy-MM-dd HH:mm:ss"
         dtpCustomEnd.Font = New Font("Segoe UI", 8.0F)
         dtpCustomEnd.Format = DateTimePickerFormat.Custom
-        dtpCustomEnd.Location = New Point(1430, 13)
+        dtpCustomEnd.Location = New Point(190, 57)
         dtpCustomEnd.Name = "dtpCustomEnd"
         dtpCustomEnd.Size = New Size(150, 22)
         dtpCustomEnd.TabIndex = 11
@@ -483,7 +483,7 @@ Partial Class TrendControl
         btnApplyCustomRange.FlatStyle = FlatStyle.Flat
         btnApplyCustomRange.Font = New Font("Segoe UI", 8.0F)
         btnApplyCustomRange.ForeColor = Color.White
-        btnApplyCustomRange.Location = New Point(1590, 12)
+        btnApplyCustomRange.Location = New Point(360, 55)
         btnApplyCustomRange.Name = "btnApplyCustomRange"
         btnApplyCustomRange.Size = New Size(60, 24)
         btnApplyCustomRange.TabIndex = 12
@@ -499,7 +499,7 @@ Partial Class TrendControl
         btnResetToLive.FlatStyle = FlatStyle.Flat
         btnResetToLive.Font = New Font("Segoe UI", 9.0F)
         btnResetToLive.ForeColor = Color.White
-        btnResetToLive.Location = New Point(1660, 10)
+        btnResetToLive.Location = New Point(440, 54)
         btnResetToLive.Name = "btnResetToLive"
         btnResetToLive.Size = New Size(110, 34)
         btnResetToLive.TabIndex = 13
@@ -514,7 +514,7 @@ Partial Class TrendControl
         btnExportCsv.FlatStyle = FlatStyle.Flat
         btnExportCsv.Font = New Font("Segoe UI", 9.0F)
         btnExportCsv.ForeColor = Color.White
-        btnExportCsv.Location = New Point(1780, 10)
+        btnExportCsv.Location = New Point(560, 54)
         btnExportCsv.Name = "btnExportCsv"
         btnExportCsv.Size = New Size(110, 34)
         btnExportCsv.TabIndex = 14
@@ -529,7 +529,7 @@ Partial Class TrendControl
         btnExportPng.FlatStyle = FlatStyle.Flat
         btnExportPng.Font = New Font("Segoe UI", 9.0F)
         btnExportPng.ForeColor = Color.White
-        btnExportPng.Location = New Point(1900, 10)
+        btnExportPng.Location = New Point(680, 54)
         btnExportPng.Name = "btnExportPng"
         btnExportPng.Size = New Size(110, 34)
         btnExportPng.TabIndex = 15

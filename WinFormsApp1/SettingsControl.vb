@@ -984,52 +984,17 @@ Public Class SettingsControl
     ' Single-Data-Block Import Workflow: same TIADataBlockPickerForm step
     ' TagManagerControl's own "Import from TIA Portal" now uses, so both
     ' entry points agree on scoping the import to exactly one Data Block.
+    ' Sprint 5.1 - Automatic PLC Assignment for Imported Tags: delegates to
+    ' TagManagerControl.ImportFromTia() - the exact same data block picker,
+    ' PLC picker, transactional import, and summary dialog
+    ' tsmiImportTia_Click already uses, reached here through the
+    ' _tagManagerPage reference this control already holds. Avoids a
+    ' second copy of the picker/assignment flow, and avoids giving
+    ' SettingsControl a PLCConfigurationRepository dependency it has never
+    ' needed before.
     Private Sub btnImportFromTia_Click(sender As Object, e As EventArgs) Handles btnImportFromTia.Click
 
-        Try
-
-            Dim dataBlockNames As List(Of String) = _tiaProjectService.GetDataBlockNames()
-
-            If dataBlockNames.Count = 0 Then
-
-                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.TiaDbPickerNoDataBlocks))
-                Return
-
-            End If
-
-            Dim selectedDataBlockName As String
-
-            Using picker As New TIADataBlockPickerForm(dataBlockNames)
-
-                If picker.ShowDialog(Me) <> DialogResult.OK Then
-                    Return
-                End If
-
-                selectedDataBlockName = picker.SelectedDataBlockName
-
-            End Using
-
-            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository, selectedDataBlockName)
-
-            MessageBox.Show(
-                LocalizationService.Instance.Translate(StringKeys.SetCtlImportComplete) & vbCrLf & vbCrLf &
-                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlImportedFormat), result.ImportedCount) & vbCrLf &
-                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlSkippedFormat), result.SkippedCount) & vbCrLf &
-                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlValidationErrorsFormat), result.Errors.Count),
-                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information)
-
-        Catch ex As Exception
-
-            MessageBox.Show(
-                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFailed) & vbCrLf & vbCrLf &
-                String.Format(LocalizationService.Instance.Translate(StringKeys.MsgReasonFormat), ex.Message),
-                LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Error)
-
-        End Try
+        _tagManagerPage.ImportFromTia()
 
     End Sub
 

@@ -31,6 +31,9 @@ Public Class WatchModeService
     Private ReadOnly _watchWriteService As WatchWriteService
     Private ReadOnly _connectionManager As PLCConnectionManager
     Private ReadOnly _tiaProjectService As TIAProjectService
+    Private ReadOnly _pollingManager As PLCPollingManager
+    Private ReadOnly _watchListRepository As WatchListRepository
+    Private ReadOnly _tagRepository As TagRepository
 
     Private ReadOnly _state As New WatchModeState()
     Private ReadOnly _forcedTagIds As New HashSet(Of Guid)
@@ -38,12 +41,18 @@ Public Class WatchModeService
     Public Sub New(watchMonitoringService As WatchMonitoringService,
                    watchWriteService As WatchWriteService,
                    connectionManager As PLCConnectionManager,
-                   tiaProjectService As TIAProjectService)
+                   tiaProjectService As TIAProjectService,
+                   pollingManager As PLCPollingManager,
+                   watchListRepository As WatchListRepository,
+                   tagRepository As TagRepository)
 
         _watchMonitoringService = watchMonitoringService
         _watchWriteService = watchWriteService
         _connectionManager = connectionManager
         _tiaProjectService = tiaProjectService
+        _pollingManager = pollingManager
+        _watchListRepository = watchListRepository
+        _tagRepository = tagRepository
 
     End Sub
 
@@ -55,6 +64,48 @@ Public Class WatchModeService
         End Get
     End Property
 
+    ' WatchMonitoringService only ever RIDES an already-running
+    ' PLCPollingManager session for a Tag's PLC (SyncSubscriptions skips a
+    ' PLC silently, with no error, if PLCPollingManager.GetPolling(plcId)
+    ' returns Nothing) - it never starts one itself, since Sprint 16.2
+    ' scoped that decision to whichever page/action already needed live
+    ' per-PLC polling (originally just PLCManagerControl's own "Start
+    ' Polling" button). Confirmed against a real repro: connecting a PLC
+    ' from PLC Monitor's own Connect button (a completely separate,
+    ' page-scoped PLCMonitorPollingService) never starts this, so entering
+    ' Monitor/Force Mode produced no values at all until the operator
+    ' separately visited PLC Manager and clicked Start Polling there - a
+    ' non-obvious cross-page dependency nothing in the Watch Table UI hints
+    ' at. This method removes that requirement: entering Monitor/Force Mode
+    ' now starts polling itself for every PLC the Watch List's own Tags
+    ' actually belong to. StartPolling() is already idempotent (a no-op,
+    ' not an error, if that PLC is already being polled - see its own
+    ' remarks), so this is always safe to call regardless of whether some
+    ' other page already started it first, and a PLC that isn't currently
+    ' connected is simply skipped (StartPolling returns False, logged, and
+    ' WatchMonitoringService's own existing "no session for this PLC"
+    ' handling already renders that PLC's Tags as whatever quality they
+    ' were last seeded at - no new failure mode introduced here).
+    Private Sub EnsurePollingStartedForWatchList(watchListId As Guid)
+
+        Dim plcIds As New HashSet(Of Guid)
+
+        For Each watchTag As WatchTag In _watchListRepository.GetTags(watchListId)
+
+            Dim tag As Tag = _tagRepository.GetById(watchTag.TagId)
+
+            If tag IsNot Nothing AndAlso tag.PLCId.HasValue Then
+                plcIds.Add(tag.PLCId.Value)
+            End If
+
+        Next
+
+        For Each plcId As Guid In plcIds
+            _pollingManager.StartPolling(plcId)
+        Next
+
+    End Sub
+
     ' Starts continuous monitoring for the given Watch List by reusing
     ' WatchMonitoringService.StartMonitoring() exactly as WatchTableControl
     ' itself already calls it - never a second monitoring session, never a
@@ -64,6 +115,7 @@ Public Class WatchModeService
 
         Try
 
+            EnsurePollingStartedForWatchList(watchListId)
             _watchMonitoringService.StartMonitoring(watchListId)
 
             _state.CurrentMode = WatchOperatingMode.Monitor
@@ -116,6 +168,7 @@ Public Class WatchModeService
 
         Try
 
+            EnsurePollingStartedForWatchList(watchListId)
             _watchMonitoringService.StartMonitoring(watchListId)
 
             _state.CurrentMode = WatchOperatingMode.Force

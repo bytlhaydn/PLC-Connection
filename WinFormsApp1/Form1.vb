@@ -9,6 +9,13 @@ Public Class Form1
     Private connectionStartTime As System.DateTime?
     Private connectionLost As Boolean = False
 
+    ' Fix for the Connected/Reconnecting flapping loop: mirrors
+    ' connectionLost's "only log the transition" pattern, but for a PLC
+    ' application-error response (S7ErrorResponseClassifier), which must
+    ' never set connectionLost/trigger AttemptAutomaticReconnect - see
+    ' ReadPLCData's Catch block.
+    Private plcApplicationErrorLogged As Boolean = False
+
     ' PollingService's own isPolling flag resets as soon as
     ' RaiseEvent PollRequested() returns, which for this Async Sub
     ' subscriber happens the instant Task.Run is dispatched - long before
@@ -25,8 +32,8 @@ Public Class Form1
     Private currentLogLevel As LogLevel? = Nothing
 
     ' Caps allLogs/lstLogs so they don't grow unbounded over a
-    ' long-running session. Sourced from PLCSettings.MaxLogEntries
-    ' (matches LogsControl's own cap); defaults to 1000 until settings load.
+    ' long-running session. Sourced from PLCSettings.MaxLogEntries;
+    ' defaults to 1000 until settings load.
     Private maxStoredLogs As Integer = 1000
 
     Private ReadOnly settingsService As New SettingsService()
@@ -156,13 +163,33 @@ Public Class Form1
     Private alarmTimelinePage As AlarmTimelineControl
     Private alarmStatisticsPage As AlarmStatisticsControl
     Private alarmReportPage As AlarmReportControl
-    Private logsPage As LogsControl
+    Private alarmRulePage As AlarmRuleControl
     Private logViewerPage As LogViewerControl
     Private tagManagerPage As TagManagerControl
     Private plcManagerPage As PLCManagerControl
     Private watchTablePage As WatchTableControl
     Private trendPage As TrendControl
     Private settingsPage As SettingsControl
+    Private snapshotPage As SnapshotControl
+
+    ' Sprint 27.3/27.4/27.5 built PlcSnapshotService/SnapshotRestoreService/
+    ' ValueComparisonService in full but never wired any page to them - only
+    ' the Snapshots page above uses these four.
+    Private batchReadService As BatchReadService
+    Private batchWriteService As BatchWriteService
+    Private plcSnapshotService As PlcSnapshotService
+    Private snapshotRestoreService As SnapshotRestoreService
+    Private valueComparisonService As ValueComparisonService
+
+    ' Data-driven, per-tag alarm rules (any Data Block, any PLC) - the
+    ' answer to "AlarmService only ever hardcodes 10 tag names and only
+    ' ever reads PLCTags.All, so a DB310 tag can never alarm." Repository
+    ' is a plain field alongside every other repository above;
+    ' AlarmRuleEvaluationService is the one always-on background evaluator
+    ' (Start()ed once, never tied to any page's visibility - see its own
+    ' remarks for why that must be true for alarms specifically).
+    Private alarmRuleRepository As AlarmRuleRepository
+    Private alarmRuleEvaluationService As AlarmRuleEvaluationService
 
     ' Collapsible nav sidebar: every nav Label gets a real IconService-drawn
     ' icon (a child PictureBox, since Label has no TextImageRelation) instead
@@ -190,6 +217,16 @@ Public Class Form1
     Private Shared ReadOnly NavDefaultColor As Color = Color.FromArgb(30, 41, 59)
     Private Shared ReadOnly NavHoverColor As Color = Color.FromArgb(51, 65, 85)
     Private Shared ReadOnly NavActiveColor As Color = Color.FromArgb(37, 99, 235)
+
+    ' Alarm submenu grouping: History/Timeline/Statistics/Reports are each
+    ' a genuinely distinct page (see this project's own comparison - Alarms
+    ' itself is only currently-active alarms; the other four are not
+    ' skins of one another), so nothing here removes a page, only the flat
+    ' five-rows-deep sidebar clutter of showing all of them at the same
+    ' level as every other top-level nav item.
+    Private ReadOnly _alarmSubNavLabels As New List(Of Label)
+    Private _alarmSubmenuExpanded As Boolean = False
+    Private _alarmChevron As Label
 
     Public Sub New()
         InitializeComponent()
@@ -222,6 +259,7 @@ Public Class Form1
         ' before databaseManager's own field initializer, per their
         ' declaration order).
         tagRepository = New TagRepository(databaseManager)
+        alarmRuleRepository = New AlarmRuleRepository(databaseManager)
 
         ' Investigation Task: instantiated alongside plcService so the
         ' legacy single-PLC pipeline (PLCMonitorControl / Form1's own
@@ -248,7 +286,7 @@ Public Class Form1
         watchMonitoringService = New WatchMonitoringService(plcConnectionManager, plcPollingManager, tagRepository, watchListRepository)
         watchRefreshService = New WatchRefreshService(watchMonitoringService, plcPollingManager, watchListRepository, tagRepository)
         watchWriteService = New WatchWriteService(plcConnectionManager, plcPollingManager, tagRepository, watchMonitoringService, writeEngine)
-        watchModeService = New WatchModeService(watchMonitoringService, watchWriteService, plcConnectionManager, tiaProjectService)
+        watchModeService = New WatchModeService(watchMonitoringService, watchWriteService, plcConnectionManager, tiaProjectService, plcPollingManager, watchListRepository, tagRepository)
 
         ' 3. Alarm Services
         alarmAcknowledgementService = New AlarmAcknowledgementService(plcService.alarmService, alarmHistoryService)
@@ -309,13 +347,22 @@ Public Class Form1
         alarmTimelinePage = New AlarmTimelineControl(alarmTimelineService, alarmDetailsService)
         alarmStatisticsPage = New AlarmStatisticsControl(alarmHistoryStatisticsService)
         alarmReportPage = New AlarmReportControl(alarmReportService, alarmExportService, alarmAcknowledgementService)
-        logsPage = New LogsControl(loggingService, settingsService)
+
+        alarmRuleEvaluationService = New AlarmRuleEvaluationService(alarmRuleRepository, tagRepository, plcConnectionManager, plcService.alarmService, readEngine)
+        alarmRulePage = New AlarmRuleControl(alarmRuleRepository, tagRepository, plcConfigurationRepository, plcService.alarmService)
 
         logViewerService = New LogViewerService(loggingService)
         logFilterService = New LogFilterService(logViewerService)
         logSearchService = New LogSearchService(logFilterService)
         logExportService = New LogExportService(logSearchService)
         logViewerPage = New LogViewerControl(logViewerService, logFilterService, logSearchService, logFileService, logExportService)
+
+        batchReadService = New BatchReadService(plcConnectionManager, tagRepository, runtimeStatisticsService)
+        batchWriteService = New BatchWriteService(plcConnectionManager, tagRepository, writeEngine, runtimeStatisticsService)
+        plcSnapshotService = New PlcSnapshotService(batchReadService, tagRepository)
+        snapshotRestoreService = New SnapshotRestoreService(batchWriteService, plcSnapshotService)
+        valueComparisonService = New ValueComparisonService(batchReadService, plcSnapshotService)
+        snapshotPage = New SnapshotControl(plcSnapshotService, snapshotRestoreService, valueComparisonService, plcConfigurationRepository)
 
         plcStatusService = New PLCStatusService(plcConfigurationRepository, plcConnectionManager, plcPollingManager, tagRepository)
         plcManagerPage = New PLCManagerControl(plcConfigurationRepository, plcConnectionManager, plcPollingManager, plcStatusService, plcRecoveryManager)
@@ -399,8 +446,28 @@ Public Class Form1
         UpdateConnectionUI(False)
 
         SetupResponsiveMenu()
+        SetupAlarmSubmenu()
 
         LoadPage(dashboardPage)
+
+        ' Unconditional, unlike pollingService.Start() (only ever started
+        ' once a PLC actually connects) - alarm rules can reference
+        ' several different PLCs, each connecting independently and on its
+        ' own schedule, so this starts evaluating immediately and simply
+        ' skips any rule whose PLC isn't connected yet (see
+        ' AlarmRuleEvaluationService.OnTimerTick's own per-rule connection
+        ' check) rather than waiting for one specific PLC's Connect.
+        alarmRuleEvaluationService.Start()
+
+        ' Root-cause fix, confirmed against a real report: TrendEngine was
+        ' fully built (Sprint 17.5) and wired to WatchMonitoringService, but
+        ' Start() was never called anywhere in the whole solution - its own
+        ' ProcessIncomingValue guards on _isRunning first, so every single
+        ' live value was silently dropped regardless of anything else being
+        ' correct (a Tag genuinely being watched, its PLC genuinely
+        ' polling). The Trend chart could never have shown a real point
+        ' until this ran, no matter what else was fixed upstream of it.
+        trendEngine.Start()
 
         AutoConnectIfConfigured(settings)
 
@@ -420,7 +487,6 @@ Public Class Form1
             (btnPLCMonitor, IconType.NavPlcMonitor, New EventHandler(AddressOf btnPLCMonitor_Click)),
             (btnDiagnostics, IconType.NavDiagnostics, New EventHandler(AddressOf btnDiagnostics_Click)),
             (btnAlarms, IconType.NavAlarms, New EventHandler(AddressOf btnAlarms_Click)),
-            (btnLogs, IconType.NavLogs, New EventHandler(AddressOf btnLogs_Click)),
             (btnTagManager, IconType.NavTagManager, New EventHandler(AddressOf btnTagManager_Click)),
             (btnWatchTable, IconType.NavWatchTable, New EventHandler(AddressOf btnWatchTable_Click)),
             (btnPlcManager, IconType.NavPlcManager, New EventHandler(AddressOf btnPlcManager_Click)),
@@ -430,7 +496,9 @@ Public Class Form1
             (btnAlarmTimeline, IconType.StatusInfo, New EventHandler(AddressOf btnAlarmTimeline_Click)),
             (btnAlarmStatistics, IconType.ReportChart, New EventHandler(AddressOf btnAlarmStatistics_Click)),
             (btnAlarmReports, IconType.ReportDocument, New EventHandler(AddressOf btnAlarmReports_Click)),
-            (btnLogViewer, IconType.ActionSearch, New EventHandler(AddressOf btnLogViewer_Click))
+            (btnAlarmRules, IconType.SettingsGear, New EventHandler(AddressOf btnAlarmRules_Click)),
+            (btnLogViewer, IconType.ActionSearch, New EventHandler(AddressOf btnLogViewer_Click)),
+            (btnSnapshots, IconType.ActionSave, New EventHandler(AddressOf btnSnapshots_Click))
         }
 
         Dim iconOptions As New IconOptions With {.Size = NavIconSize, .TintColor = Color.White}
@@ -490,7 +558,6 @@ Public Class Form1
         _pageToNavLabel(plcMonitorPage) = btnPLCMonitor
         _pageToNavLabel(diagnosticsPage) = btnDiagnostics
         _pageToNavLabel(alarmPage) = btnAlarms
-        _pageToNavLabel(logsPage) = btnLogs
         _pageToNavLabel(tagManagerPage) = btnTagManager
         _pageToNavLabel(watchTablePage) = btnWatchTable
         _pageToNavLabel(plcManagerPage) = btnPlcManager
@@ -500,7 +567,9 @@ Public Class Form1
         _pageToNavLabel(alarmTimelinePage) = btnAlarmTimeline
         _pageToNavLabel(alarmStatisticsPage) = btnAlarmStatistics
         _pageToNavLabel(alarmReportPage) = btnAlarmReports
+        _pageToNavLabel(alarmRulePage) = btnAlarmRules
         _pageToNavLabel(logViewerPage) = btnLogViewer
+        _pageToNavLabel(snapshotPage) = btnSnapshots
 
         Dim toggle As New Label() With {
             .Text = "☰",
@@ -516,6 +585,89 @@ Public Class Form1
         AddHandler toggle.Click, AddressOf BtnMenuToggle_Click
         pnlMenu.Controls.Add(toggle)
         _menuToggleButton = toggle
+
+    End Sub
+
+    ' Collapsed by default; the chevron toggles it independently of
+    ' navigation (clicking the chevron never loads a page, matching every
+    ' other disclosure-triangle in this app's own UI conventions - Windows
+    ' Explorer/VS Code style, not a new pattern invented here). Clicking
+    ' "Alarms" itself (its text/background, not the chevron) always expands
+    ' - see btnAlarms_Click - since navigating there and hiding its own
+    ' children in that same click would be confusing; it never collapses on
+    ' a second click, only the chevron does that.
+    '
+    ' Only the sub-items' TEXT indents (Padding.Left, bumped past the 48px
+    ' SetupResponsiveMenu already gave every nav Label for icon space) -
+    ' their icons stay at the exact same X every other nav icon uses.
+    ' BtnMenuToggle_Click's icon-only mode re-centers/restores every icon
+    ' to that same shared X and never reads Padding, so this indent can
+    ' never be reset by toggling the sidebar's collapsed/expanded mode.
+    Private Sub SetupAlarmSubmenu()
+
+        _alarmSubNavLabels.AddRange({btnAlarmHistory, btnAlarmTimeline, btnAlarmStatistics, btnAlarmReports, btnAlarmRules})
+
+        For Each subLabel As Label In _alarmSubNavLabels
+
+            subLabel.Padding = New Padding(subLabel.Padding.Left + 20, subLabel.Padding.Top, subLabel.Padding.Right, subLabel.Padding.Bottom)
+            subLabel.Visible = False
+
+        Next
+
+        _alarmChevron = New Label() With {
+            .Text = "›",
+            .AutoSize = False,
+            .Dock = DockStyle.Right,
+            .Width = 28,
+            .BackColor = Color.Transparent,
+            .ForeColor = Color.White,
+            .Font = New Font("Segoe UI", 11.0F),
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Cursor = Cursors.Hand,
+            .Name = "btnAlarmSubmenuToggle"
+        }
+
+        AddHandler _alarmChevron.Click, AddressOf AlarmChevron_Click
+
+        ' Same "a child control swallows the parent's own hover feedback"
+        ' fix SetupResponsiveMenu already applies to every nav icon
+        ' (AddHandler icon.MouseEnter/MouseLeave there) - without this,
+        ' hovering exactly over the small chevron area would not show
+        ' btnAlarms' own hover highlight.
+        AddHandler _alarmChevron.MouseEnter,
+            Sub(s, ev)
+                If Not ReferenceEquals(btnAlarms, _activeNavLabel) Then
+                    btnAlarms.BackColor = NavHoverColor
+                End If
+            End Sub
+
+        AddHandler _alarmChevron.MouseLeave,
+            Sub(s, ev)
+                If Not ReferenceEquals(btnAlarms, _activeNavLabel) Then
+                    btnAlarms.BackColor = NavDefaultColor
+                End If
+            End Sub
+
+        btnAlarms.Controls.Add(_alarmChevron)
+        _alarmChevron.BringToFront()
+
+    End Sub
+
+    Private Sub AlarmChevron_Click(sender As Object, e As EventArgs)
+
+        SetAlarmSubmenuExpanded(Not _alarmSubmenuExpanded)
+
+    End Sub
+
+    Private Sub SetAlarmSubmenuExpanded(expanded As Boolean)
+
+        _alarmSubmenuExpanded = expanded
+
+        For Each subLabel As Label In _alarmSubNavLabels
+            subLabel.Visible = expanded
+        Next
+
+        _alarmChevron.Text = If(expanded, "⌄", "›")
 
     End Sub
 
@@ -901,7 +1053,35 @@ Public Class Form1
 
             End If
 
+            plcApplicationErrorLogged = False
+
         Catch ex As Exception
+
+            ' Flapping-loop fix: an S7.Net exception this specific
+            ' ("Received N bytes... expected M bytes" wrapping a complete,
+            ' well-formed S7COMM error acknowledgement, Protocol ID 0x32 /
+            ' ROSCTR 0x02) means the PLC actually replied - the socket is
+            ' provably fine, only the requested item was rejected (e.g.
+            ' "Object does not exist" for a DB/address that doesn't exist
+            ' on this PLC/project). Treating that as "connection lost" and
+            ' calling AttemptAutomaticReconnect cannot fix a rejected
+            ' address - it only tears down and instantly re-establishes a
+            ' perfectly healthy connection, which is exactly the
+            ' Connected -> Reconnecting -> Connected flapping this branch
+            ' exists to stop. connectionLost/AttemptAutomaticReconnect are
+            ' deliberately never touched here.
+            If S7ErrorResponseClassifier.IsApplicationErrorResponse(ex.Message) Then
+
+                If Not plcApplicationErrorLogged Then
+                    loggingService.LogError($"PLC rejected a read request (connection unaffected): {ex.Message}", "PLCService")
+                    plcApplicationErrorLogged = True
+                End If
+
+                If connectionLost Then
+                    loggingService.LogInfo("Connection restored.", "PLCService")
+                    connectionLost = False
+                    diagnosticsPage.PLCCommunicationRestored()
+                End If
 
             ' Only log the transition into a failed state, not every
             ' failed cycle while the connection stays down. No MessageBox
@@ -912,8 +1092,9 @@ Public Class Form1
             ' whole app look hung whenever the PLC connection dropped. The
             ' Connection Lost/Restored log entries already communicate
             ' this via the Logs page and the health indicator.
-            If Not connectionLost Then
+            ElseIf Not connectionLost Then
 
+                plcApplicationErrorLogged = False
                 loggingService.LogError($"Connection lost: {ex.Message}", "PLCService")
                 connectionLost = True
                 diagnosticsPage.PLCFault($"Connection lost: {ex.Message}")
@@ -1939,12 +2120,7 @@ Public Class Form1
     Private Sub btnAlarms_Click(sender As Object, e As EventArgs) Handles btnAlarms.Click
 
         LoadPage(alarmPage)
-
-    End Sub
-
-    Private Sub btnLogs_Click(sender As Object, e As EventArgs) Handles btnLogs.Click
-
-        LoadPage(logsPage)
+        SetAlarmSubmenuExpanded(True)
 
     End Sub
 
@@ -1996,9 +2172,22 @@ Public Class Form1
 
     End Sub
 
+    Private Sub btnAlarmRules_Click(sender As Object, e As EventArgs) Handles btnAlarmRules.Click
+
+        LoadPage(alarmRulePage)
+        SetAlarmSubmenuExpanded(True)
+
+    End Sub
+
     Private Sub btnLogViewer_Click(sender As Object, e As EventArgs) Handles btnLogViewer.Click
 
         LoadPage(logViewerPage)
+
+    End Sub
+
+    Private Sub btnSnapshots_Click(sender As Object, e As EventArgs) Handles btnSnapshots.Click
+
+        LoadPage(snapshotPage)
 
     End Sub
 

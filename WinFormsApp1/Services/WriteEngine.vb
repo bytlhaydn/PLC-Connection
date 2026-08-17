@@ -130,17 +130,63 @@ Public Class WriteEngine
 
     ' The set of Tag.DataType values this engine's text-validating
     ' WriteAsync overload (and PLCMonitorControl's own pre-flight check,
-    ' which calls this directly) treats as supported. String has no length
-    ' field anywhere on the repository Tag model to attempt a correct S7
-    ' string write with; Byte/DInt/a raw unmapped TIA type name are simply
-    ' not implemented yet.
+    ' which calls this directly) treats as supported. Kept in sync with
+    ' PLCService.WriteTag(tag As Tag, value)'s own dispatch - every branch
+    ' added there (Byte/Word/DWord/DInt/Time/String[n]/scalar-array,
+    ' alongside ReadEngine's matching Read-side extension) gets a matching
+    ' case in TryValidateWriteValue below. LReal excluded: PlcAddressFormatter
+    ' never produces an address string for it, so there is nothing to write
+    ' to. STRING arrays excluded for the same reason PLCService.WriteArrayTag
+    ' does not implement them - see its own remarks.
     Public Function IsSupportedDataType(dataType As String) As Boolean
 
         Dim normalized As String = If(dataType, "").Trim().ToUpperInvariant()
 
-        Return normalized = "BOOL" OrElse normalized = "INT" OrElse normalized = "REAL"
+        If normalized = "BOOL" OrElse normalized = "INT" OrElse normalized = "REAL" OrElse
+           normalized = "BYTE" OrElse normalized = "WORD" OrElse normalized = "DWORD" OrElse
+           normalized = "DINT" OrElse normalized = "TIME" Then
+            Return True
+        End If
+
+        If StringDeclaredLengthPattern.IsMatch(normalized) Then
+            Return True
+        End If
+
+        Dim arrayMatch As System.Text.RegularExpressions.Match = ArrayDeclarationPattern.Match(normalized)
+
+        If arrayMatch.Success Then
+
+            Dim elementType As String = arrayMatch.Groups(3).Value.Trim()
+
+            Return elementType = "BOOL" OrElse elementType = "INT" OrElse elementType = "REAL" OrElse
+                   elementType = "BYTE" OrElse elementType = "WORD" OrElse elementType = "DWORD" OrElse
+                   elementType = "DINT" OrElse elementType = "TIME"
+
+        End If
+
+        Return False
 
     End Function
+
+    ' Matches the "String[13]"-shaped Datatype text TIA Export XML/
+    ' TagRepository use for STRING members - same pattern this project
+    ' already established in PrimitiveTypeResolver/ReadEngine/PLCService,
+    ' duplicated here rather than shared across classes (this project's
+    ' existing convention for this exact regex - see those classes' own
+    ' comments on why: no new cross-class coupling for a five-line pattern).
+    Private Shared ReadOnly StringDeclaredLengthPattern As New System.Text.RegularExpressions.Regex(
+        "^STRING\[(\d+)\]$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase Or System.Text.RegularExpressions.RegexOptions.CultureInvariant Or System.Text.RegularExpressions.RegexOptions.Compiled)
+
+    ' Same "Array[lower..upper] of ElementType" shape PLCService's own
+    ' ArrayTypeDeclaration/ReadEngine's ArrayDeclarationPattern parse -
+    ' duplicated here per this project's established convention. Bounds are
+    ' captured (not just the element type, unlike ReadEngine's copy) since
+    ' TryValidateWriteValue below needs the element count to check a
+    ' comma-separated value list is the right length.
+    Private Shared ReadOnly ArrayDeclarationPattern As New System.Text.RegularExpressions.Regex(
+        "^\s*ARRAY\s*\[\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*\]\s*OF\s+(.+?)\s*$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase Or System.Text.RegularExpressions.RegexOptions.CultureInvariant Or System.Text.RegularExpressions.RegexOptions.Compiled)
 
     Public Function TryValidateWriteValue(dataType As String, text As String, ByRef value As Object, ByRef errorMessage As String) As Boolean
 
@@ -182,6 +228,237 @@ Public Class WriteEngine
                 End If
 
                 value = parsedReal
+                Return True
+
+            Case "BYTE"
+
+                Dim parsedByte As Byte
+
+                If Not Byte.TryParse(text, parsedByte) Then
+                    errorMessage = "Invalid Byte value (0-255)."
+                    Return False
+                End If
+
+                value = parsedByte
+                Return True
+
+            Case "WORD"
+
+                Dim parsedWord As UShort
+
+                If Not UShort.TryParse(text, parsedWord) Then
+                    errorMessage = "Invalid Word value (0-65535)."
+                    Return False
+                End If
+
+                value = parsedWord
+                Return True
+
+            Case "DWORD"
+
+                Dim parsedDWord As UInteger
+
+                If Not UInteger.TryParse(text, parsedDWord) Then
+                    errorMessage = "Invalid DWord value (0-4294967295)."
+                    Return False
+                End If
+
+                value = parsedDWord
+                Return True
+
+            Case "DINT"
+
+                Dim parsedDInt As Integer
+
+                If Not Integer.TryParse(text, parsedDInt) Then
+                    errorMessage = "Invalid DInt value."
+                    Return False
+                End If
+
+                value = parsedDInt
+                Return True
+
+            Case "TIME"
+
+                ' Matches how a Time value is displayed on Read (raw
+                ' milliseconds, see PLCMonitorControl.FormatTagValue) -
+                ' entering the same number back is the round-trip a user
+                ' expects, not a T#... duration literal this project has
+                ' never parsed anywhere.
+                Dim parsedTimeMs As Integer
+
+                If Not Integer.TryParse(text, parsedTimeMs) Then
+                    errorMessage = "Invalid Time value (enter milliseconds as a whole number)."
+                    Return False
+                End If
+
+                value = parsedTimeMs
+                Return True
+
+            Case Else
+
+                Dim stringMatch As System.Text.RegularExpressions.Match = StringDeclaredLengthPattern.Match(normalized)
+
+                If stringMatch.Success Then
+
+                    Dim declaredLength As Integer = Integer.Parse(stringMatch.Groups(1).Value)
+
+                    If text.Length > declaredLength Then
+                        errorMessage = $"Value exceeds this String's declared length ({declaredLength})."
+                        Return False
+                    End If
+
+                    value = text
+                    Return True
+
+                End If
+
+                Dim arrayMatch As System.Text.RegularExpressions.Match = ArrayDeclarationPattern.Match(normalized)
+
+                If arrayMatch.Success Then
+                    Return TryValidateArrayWriteValue(arrayMatch, text, value, errorMessage)
+                End If
+
+                errorMessage = "Datatype is not supported."
+                Return False
+
+        End Select
+
+    End Function
+
+    ' Array input is a comma-separated value list, one token per element in
+    ' declaration order (e.g. "1,0,1,1,0" for Array[1..5] of Bool) - the
+    ' text-box equivalent of what PLCService.WriteArrayTag expects as an
+    ' already-typed array. Token count must match the array's own declared
+    ' element count exactly; a partial list would otherwise silently leave
+    ' the array's remaining PLC-side elements unspecified/unwritten with no
+    ' indication which ones.
+    Private Function TryValidateArrayWriteValue(arrayMatch As System.Text.RegularExpressions.Match, text As String, ByRef value As Object, ByRef errorMessage As String) As Boolean
+
+        Dim lowerBound As Integer
+        Dim upperBound As Integer
+
+        If Not Integer.TryParse(arrayMatch.Groups(1).Value, lowerBound) OrElse
+           Not Integer.TryParse(arrayMatch.Groups(2).Value, upperBound) OrElse
+           upperBound < lowerBound Then
+            errorMessage = "Datatype is not supported."
+            Return False
+        End If
+
+        Dim elementCount As Integer = upperBound - lowerBound + 1
+        Dim elementType As String = arrayMatch.Groups(3).Value.Trim()
+
+        Dim tokens() As String = If(text, "").Split(","c)
+
+        If tokens.Length <> elementCount Then
+            errorMessage = $"Expected {elementCount} comma-separated values, got {tokens.Length}."
+            Return False
+        End If
+
+        For i As Integer = 0 To tokens.Length - 1
+            tokens(i) = tokens(i).Trim()
+        Next
+
+        Select Case elementType
+
+            Case "BOOL"
+
+                Dim boolValues(elementCount - 1) As Boolean
+
+                For i As Integer = 0 To elementCount - 1
+                    Dim parsedBool As Boolean? = ParseBooleanValue(tokens(i))
+                    If Not parsedBool.HasValue Then
+                        errorMessage = $"Value #{i + 1} ('{tokens(i)}') is not ON/OFF, TRUE/FALSE, YES/NO or 1/0."
+                        Return False
+                    End If
+                    boolValues(i) = parsedBool.Value
+                Next
+
+                value = boolValues
+                Return True
+
+            Case "BYTE"
+
+                Dim byteValues(elementCount - 1) As Byte
+
+                For i As Integer = 0 To elementCount - 1
+                    If Not Byte.TryParse(tokens(i), byteValues(i)) Then
+                        errorMessage = $"Value #{i + 1} ('{tokens(i)}') is not a valid Byte (0-255)."
+                        Return False
+                    End If
+                Next
+
+                value = byteValues
+                Return True
+
+            Case "WORD"
+
+                Dim wordValues(elementCount - 1) As UShort
+
+                For i As Integer = 0 To elementCount - 1
+                    If Not UShort.TryParse(tokens(i), wordValues(i)) Then
+                        errorMessage = $"Value #{i + 1} ('{tokens(i)}') is not a valid Word (0-65535)."
+                        Return False
+                    End If
+                Next
+
+                value = wordValues
+                Return True
+
+            Case "INT"
+
+                Dim intValues(elementCount - 1) As Short
+
+                For i As Integer = 0 To elementCount - 1
+                    If Not Short.TryParse(tokens(i), intValues(i)) Then
+                        errorMessage = $"Value #{i + 1} ('{tokens(i)}') is not a valid Int."
+                        Return False
+                    End If
+                Next
+
+                value = intValues
+                Return True
+
+            Case "DWORD"
+
+                Dim dwordValues(elementCount - 1) As UInteger
+
+                For i As Integer = 0 To elementCount - 1
+                    If Not UInteger.TryParse(tokens(i), dwordValues(i)) Then
+                        errorMessage = $"Value #{i + 1} ('{tokens(i)}') is not a valid DWord (0-4294967295)."
+                        Return False
+                    End If
+                Next
+
+                value = dwordValues
+                Return True
+
+            Case "DINT", "TIME"
+
+                Dim dintValues(elementCount - 1) As Integer
+
+                For i As Integer = 0 To elementCount - 1
+                    If Not Integer.TryParse(tokens(i), dintValues(i)) Then
+                        errorMessage = $"Value #{i + 1} ('{tokens(i)}') is not a valid whole number."
+                        Return False
+                    End If
+                Next
+
+                value = dintValues
+                Return True
+
+            Case "REAL"
+
+                Dim realValues(elementCount - 1) As Single
+
+                For i As Integer = 0 To elementCount - 1
+                    If Not Single.TryParse(tokens(i), realValues(i)) Then
+                        errorMessage = $"Value #{i + 1} ('{tokens(i)}') is not a valid Real."
+                        Return False
+                    End If
+                Next
+
+                value = realValues
                 Return True
 
             Case Else

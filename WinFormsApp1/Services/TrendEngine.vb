@@ -124,6 +124,29 @@ Public Class TrendEngine
 
     End Sub
 
+    ' Root-cause fix, confirmed against a real report: adding a Tag to the
+    ' Trend chart (TrendControl.CreateSeries) never told
+    ' WatchMonitoringService to actually read that Tag - only a Watch List
+    ' put into Monitor/Force Mode did that. A Tag could have live polling
+    ' running for its PLC (even started manually from PLC Manager) and
+    ' still never produce a single TrendPoint, because WatchMonitoringService
+    ' had no idea this Tag existed. TrendControl calls this the moment a
+    ' Series is created/removed - the one place WatchMonitoringService is
+    ' still never referenced directly from TrendControl, matching this
+    ' file's own established TrendControl -> TrendEngine -> WatchMonitoringService
+    ' layering.
+    Public Sub WatchTag(tagId As Guid)
+
+        _watchMonitoringService.AddExternalTag(tagId)
+
+    End Sub
+
+    Public Sub UnwatchTag(tagId As Guid)
+
+        _watchMonitoringService.RemoveExternalTag(tagId)
+
+    End Sub
+
     ' The one method that ever turns a live value into a TrendPoint - bound
     ' directly to WatchMonitoringService.ValueUpdated's own signature, so no
     ' adapter/lambda sits between the two. Every skip path below only

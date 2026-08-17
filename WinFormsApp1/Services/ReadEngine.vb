@@ -22,8 +22,25 @@ Imports System.Diagnostics
 ' 3.5 and later, per this sprint's explicit scope.
 Public Class ReadEngine
 
+    ' A single brief, bounded retry for a transient failure - NOT a
+    ' reconnect (never calls PLCService.Connect()/Disconnect(); reconnection
+    ' stays exactly where this project already decided it belongs, Form1's
+    ' own AttemptAutomaticReconnect, the one owner of the shared PLCService's
+    ' connection lifecycle - see PLCRecoveryManager's own remarks on why a
+    ' second, racing reconnect path must never exist). This exists because a
+    ' bulk read walks hundreds/thousands of tags strictly sequentially
+    ' (ReadManyAsync below), so a single dropped packet or momentary latency
+    ' spike partway through used to permanently fail every tag from that
+    ' point on for the rest of that one pass, with no chance to recover
+    ' before the next full read/poll cycle even though the connection itself
+    ' was still healthy moments later.
+    Private Const MaxAttemptsPerRead As Integer = 2
+    Private Const RetryDelayMs As Integer = 200
+
     ' The single canonical "a read happened" notification, regardless of
     ' single-tag or bulk caller - mirrors WriteEngine.WriteSucceeded/Failed.
+    ' Raised only once per ReadAsync call (after the last attempt), not once
+    ' per retry.
     Public Event ReadSucceeded(plcService As PLCService, tag As Tag, value As Object, durationMs As Long)
     Public Event ReadFailed(plcService As PLCService, tag As Tag, errorMessage As String)
 
@@ -41,25 +58,68 @@ Public Class ReadEngine
 
         Dim stopwatch As Stopwatch = Stopwatch.StartNew()
 
-        Try
+        For attempt As Integer = 1 To MaxAttemptsPerRead
 
-            Dim value As Object = Await Task.Run(Function() plcService.ReadTag(tag))
+            Dim shouldRetry As Boolean = False
 
-            stopwatch.Stop()
+            Try
 
-            RaiseEvent ReadSucceeded(plcService, tag, value, stopwatch.ElapsedMilliseconds)
+                Dim value As Object = Await Task.Run(Function() plcService.ReadTag(tag))
 
-            Return ReadResult.Ok(tag, value)
+                stopwatch.Stop()
 
-        Catch ex As Exception
+                RaiseEvent ReadSucceeded(plcService, tag, value, stopwatch.ElapsedMilliseconds)
 
-            stopwatch.Stop()
+                Return ReadResult.Ok(tag, value)
 
-            RaiseEvent ReadFailed(plcService, tag, ex.Message)
+            Catch ex As Exception
 
-            Return ReadResult.Failure(tag, ex.Message)
+                ' A clean PLC-application-level rejection ("Object does not
+                ' exist", "Address out of range", etc. - see
+                ' S7ErrorResponseClassifier's own remarks) is a complete,
+                ' well-formed reply: retrying sends the exact same rejected
+                ' request again and cannot ever succeed, so it is never
+                ' retried. Likewise, once plcService.IsConnected has already
+                ' flipped False, every remaining tag in this same bulk pass
+                ' would otherwise pay this retry's delay for a guaranteed
+                ' failure (EnsureConnected() throws before any network round
+                ' trip even happens) - hundreds of tags x this delay would
+                ' make an already-broken pass take dramatically longer to
+                ' finish, so retrying is skipped there too and every
+                ' remaining tag fails fast instead, exactly as before this
+                ' change. Only a failure that is neither of those - the
+                ' genuinely transient case (one dropped packet, a momentary
+                ' latency spike) while the socket itself still reports
+                ' connected - gets the one extra attempt.
+                Dim isLastAttempt As Boolean = (attempt = MaxAttemptsPerRead)
 
-        End Try
+                shouldRetry =
+                    Not isLastAttempt AndAlso
+                    Not S7ErrorResponseClassifier.IsApplicationErrorResponse(ex.Message) AndAlso
+                    plcService.IsConnected
+
+                If Not shouldRetry Then
+
+                    stopwatch.Stop()
+
+                    RaiseEvent ReadFailed(plcService, tag, ex.Message)
+
+                    Return ReadResult.Failure(tag, ex.Message)
+
+                End If
+
+            End Try
+
+            ' Await cannot appear inside a Catch block (BC36943) - the delay
+            ' runs here instead, reached only when the Catch above decided
+            ' shouldRetry and returned nothing.
+            Await Task.Delay(RetryDelayMs)
+
+        Next
+
+        ' Unreachable: the loop above always returns on its last iteration
+        ' (isLastAttempt forces isRetryable False, which always returns).
+        Throw New InvalidOperationException("ReadAsync retry loop exited without returning.")
 
     End Function
 
@@ -125,15 +185,61 @@ Public Class ReadEngine
     End Function
 
     ' The set of Tag.DataType values PLCService.ReadTag(tag As Tag) actually
-    ' handles correctly today (BOOL and REAL explicitly, INT via its Integer
-    ' fallback branch) - kept identical to WriteEngine.IsSupportedDataType so
-    ' a tag that can be written can also be cleanly read, and vice versa.
+    ' handles correctly. Wider than WriteEngine.IsSupportedDataType by
+    ' design now: PLCService.ReadTag gained explicit BYTE/WORD/DWORD/DINT/
+    ' TIME/STRING[n]/scalar-array dispatch (every PrimitiveTypeResolver
+    ' primitive except LREAL, which PlcAddressFormatter never produces an
+    ' address string for at all), but WriteTag/WriteEngine were not
+    ' extended to match - reading these types is safe and requested;
+    ' writing them is a separate, unrequested change this class does not
+    ' make on its own.
     Public Function IsSupportedDataType(dataType As String) As Boolean
 
         Dim normalized As String = If(dataType, "").Trim().ToUpperInvariant()
 
-        Return normalized = "BOOL" OrElse normalized = "INT" OrElse normalized = "REAL"
+        If normalized = "BOOL" OrElse normalized = "INT" OrElse normalized = "REAL" OrElse
+           normalized = "BYTE" OrElse normalized = "WORD" OrElse normalized = "DWORD" OrElse
+           normalized = "DINT" OrElse normalized = "TIME" Then
+            Return True
+        End If
+
+        If StringDeclaredLengthPattern.IsMatch(normalized) Then
+            Return True
+        End If
+
+        ' Scalar arrays (e.g. "Array[1..22] of Byte") - PLCService.ReadTag's
+        ' ReadArrayTag supports every element type above except STRING[n]
+        ' (a STRING array's per-element addressing is a separate, not-yet-
+        ' implemented case - see ReadArrayTag's own remarks), so a STRING
+        ' array must still report unsupported here rather than claim a read
+        ' that would throw.
+        Dim arrayMatch As System.Text.RegularExpressions.Match = ArrayDeclarationPattern.Match(normalized)
+
+        If arrayMatch.Success Then
+
+            Dim elementType As String = arrayMatch.Groups(1).Value.Trim()
+
+            Return elementType = "BOOL" OrElse elementType = "INT" OrElse elementType = "REAL" OrElse
+                   elementType = "BYTE" OrElse elementType = "WORD" OrElse elementType = "DWORD" OrElse
+                   elementType = "DINT" OrElse elementType = "TIME"
+
+        End If
+
+        Return False
 
     End Function
+
+    Private Shared ReadOnly StringDeclaredLengthPattern As New System.Text.RegularExpressions.Regex(
+        "^STRING\[(\d+)\]$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase Or System.Text.RegularExpressions.RegexOptions.CultureInvariant Or System.Text.RegularExpressions.RegexOptions.Compiled)
+
+    ' Same "Array[lower..upper] of ElementType" shape PLCService's own
+    ' (address-generation-internal) ArrayTypeDeclaration parses - duplicated
+    ' here per this project's established convention for small self-
+    ' contained regexes, not shared across classes. Only Group 1 (the
+    ' element type) is needed here; bounds/count are PLCService's concern.
+    Private Shared ReadOnly ArrayDeclarationPattern As New System.Text.RegularExpressions.Regex(
+        "^\s*ARRAY\s*\[\s*-?\d+\s*\.\.\s*-?\d+\s*\]\s*OF\s+(.+?)\s*$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase Or System.Text.RegularExpressions.RegexOptions.CultureInvariant Or System.Text.RegularExpressions.RegexOptions.Compiled)
 
 End Class

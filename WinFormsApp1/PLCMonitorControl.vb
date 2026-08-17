@@ -834,11 +834,21 @@ Public Class PLCMonitorControl
 
         Dim selectedDataBlock As String = ResolveSelectedDataBlock()
 
-        Dim results As New List(Of Tag)
-
         If selectedDataBlock Is Nothing Then
-            Return results
+            Return New List(Of Tag)
         End If
+
+        ' "-- All Data Blocks --" - every Runtime Ready tag for the current
+        ' PLC, across every Data Block, reusing this exact same pipeline
+        ' (grid population, Read/Refresh via ReadEngine.ReadManyAsync, the
+        ' Write combo) rather than a separate "Read All" code path. Its
+        ' translated text is compared directly since it is never a real
+        ' Tag.Group value (Data Block names never contain "--").
+        If String.Equals(selectedDataBlock, LocalizationService.Instance.Translate(StringKeys.PlcMonAllDataBlocksOption), StringComparison.Ordinal) Then
+            Return New List(Of Tag)(runtimeReadyTags)
+        End If
+
+        Dim results As New List(Of Tag)
 
         For Each tag As Tag In runtimeReadyTags
 
@@ -886,6 +896,15 @@ Public Class PLCMonitorControl
         For Each group As String In distinctGroups
             cmbDataBlock.Items.Add(group)
         Next
+
+        ' "-- All Data Blocks --" - always the last entry, never the
+        ' default (reading every Runtime Ready tag for the PLC is
+        ' explicitly opt-in, not something every PLC-change/refresh cycle
+        ' should do unprompted for a PLC with hundreds of tags). Only
+        ' offered when there is at least one real Data Block to read from.
+        If distinctGroups.Count > 0 Then
+            cmbDataBlock.Items.Add(LocalizationService.Instance.Translate(StringKeys.PlcMonAllDataBlocksOption))
+        End If
 
         If cmbDataBlock.Items.Count > 0 Then
             cmbDataBlock.SelectedIndex = 0
@@ -998,11 +1017,18 @@ Public Class PLCMonitorControl
         ' decides whether that means start, keep running, restart, or stop -
         ' this page no longer computes that itself.
         '
-        ' _currentReadTags.ToList() hands the polling engine its own
-        ' snapshot copy rather than the live list - this method clears and
-        ' repopulates that same List(Of Tag) instance in place, and a Data
-        ' Block switch on the UI thread could otherwise run in between two
-        ' awaited steps of an in-flight ReadManyAsync's For Each over it.
+        ' _currentReadTags.Clear()+AddRange() above mutates that List(Of
+        ' Tag) instance in place rather than replacing it - every consumer
+        ' of _currentReadTags therefore needs its own ToList() snapshot,
+        ' taken synchronously (never held across an Await), or it can
+        ' observe this method's Clear()/AddRange() mid-mutation. The lambda
+        ' below satisfies that (PollingService invokes it and takes its
+        ' snapshot at each cycle's start, never across an await of its
+        ' own); ReadDynamicTagValuesAsync's ReadManyAsync call is the other
+        ' consumer and takes its own ToList() snapshot for the same reason
+        ' (see its own comment - this exact gap used to surface as a
+        ' "Collection was modified; enumeration operation may not execute."
+        ' Read Error).
         _pollingEngine.NotifyRuntimeTagsChanged(ActivePlcService, Function() _currentReadTags.ToList())
 
     End Sub
@@ -1095,6 +1121,18 @@ Public Class PLCMonitorControl
         _writeTags.Clear()
         _writeTags.AddRange(tags)
 
+        ' "-- Read All Tags --" - always the first item, so it's the one
+        ' seen without scrolling. Selecting it and clicking the existing
+        ' Read button (btnReadTag_Click) reads every Runtime Ready tag for
+        ' the current PLC (all Data Blocks, not just whichever one the
+        ' grid's own cmbDataBlock happens to be filtered to) instead of a
+        ' single tag - reuses ReadEngine.ReadManyAsync, never a second read
+        ' path. Its translated text is compared directly since it is never
+        ' a real Tag.Name value.
+        If tags.Count > 0 Then
+            cmbWriteVariable.Items.Add(LocalizationService.Instance.Translate(StringKeys.PlcMonReadAllTagsOption))
+        End If
+
         For Each tag As Tag In tags
             cmbWriteVariable.Items.Add(tag.Name)
         Next
@@ -1136,10 +1174,6 @@ Public Class PLCMonitorControl
 
     End Sub
 
-    ' Sprint 3.3A: the "which datatypes are supported" question moved to
-    ' WriteEngine.IsSupportedDataType - the same allow-list Sprint 3.3
-    ' defined here is now shared with every other writer instead of kept as
-    ' a private copy.
     ' Sprint 3.3: the one place every precondition from the ERROR HANDLING
     ' section is checked, in the same order the READ/WRITE FLOW diagrams
     ' resolve them (PLC -> Tag -> Address -> connection -> datatype) -
@@ -1149,7 +1183,14 @@ Public Class PLCMonitorControl
     ' _writeTags list - no repository query here) and returns that same
     ' object for the caller to act on; every other check operates on
     ' fields already sitting on it.
-    Private Function ValidateCommunicationPreconditions(ByRef errorMessage As String) As Tag
+    '
+    ' The "which datatypes are supported" question is deliberately NOT
+    ' shared anymore: ReadEngine.IsSupportedDataType now covers more types
+    ' than WriteEngine.IsSupportedDataType (Byte/Word/DWord/DInt/Time/
+    ' String[n] can be read but not yet written), so each caller passes its
+    ' own engine's gate rather than this shared function assuming they are
+    ' identical.
+    Private Function ValidateCommunicationPreconditions(isSupportedDataType As Func(Of String, Boolean), ByRef errorMessage As String) As Tag
 
         If Not ResolveCurrentPlcId().HasValue Then
             errorMessage = LocalizationService.Instance.Translate(StringKeys.MsgNoPlcSelected)
@@ -1173,13 +1214,34 @@ Public Class PLCMonitorControl
             Return Nothing
         End If
 
-        If Not _writeEngine.IsSupportedDataType(tag.DataType) Then
+        If Not isSupportedDataType(tag.DataType) Then
             errorMessage = LocalizationService.Instance.Translate(StringKeys.MsgDataTypeNotSupported)
             Return Nothing
         End If
 
         errorMessage = Nothing
         Return tag
+
+    End Function
+
+    ' Shared by every read-error dialog in this control (single-tag Read,
+    ' Bulk Read, post-Write confirm read): a raw S7.Net message like
+    ' "Received 12 bytes... expected 20 bytes" is the PLC's own, complete,
+    ' well-formed rejection of the request (S7ErrorResponseClassifier
+    ' confirms this from the byte pattern itself - Protocol ID 0x32 /
+    ' ROSCTR 0x02) - not a network/connection problem, so showing an
+    ' explanation instead of raw protocol bytes points the user at the
+    ' actual place to look (the Data Block's properties in TIA Portal)
+    ' rather than a connection they'd otherwise reasonably suspect first.
+    Private Shared Function BuildReadErrorMessage(rawErrorMessage As String) As String
+
+        Dim message As String = LocalizationService.Instance.Translate(StringKeys.MsgReadErrorPrefix) & rawErrorMessage
+
+        If S7ErrorResponseClassifier.IsApplicationErrorResponse(rawErrorMessage) Then
+            message &= vbCrLf & vbCrLf & LocalizationService.Instance.Translate(StringKeys.MsgPlcRejectedAddressExplanation)
+        End If
+
+        Return message
 
     End Function
 
@@ -1194,8 +1256,26 @@ Public Class PLCMonitorControl
 
         lblValidationFeedback.Text = ""
 
+        ' "-- Read All Tags --" - the sentinel BuildWriteComboBox always
+        ' places first. Checked before ValidateCommunicationPreconditions
+        ' (which requires resolving one real Tag and would just report "No
+        ' Tag Selected" for this sentinel text) since selecting it is a
+        ' deliberate, valid choice, not a missing selection.
+        If String.Equals(cmbWriteVariable.Text, LocalizationService.Instance.Translate(StringKeys.PlcMonReadAllTagsOption), StringComparison.Ordinal) Then
+
+            If Not ActivePlcService.IsConnected Then
+                lblValidationFeedback.Text = LocalizationService.Instance.Translate(StringKeys.MsgPlcNotConnected)
+                Return
+            End If
+
+            ShowAllTagsFromWritePanel()
+
+            Return
+
+        End If
+
         Dim errorMessage As String = Nothing
-        Dim targetTag As Tag = ValidateCommunicationPreconditions(errorMessage)
+        Dim targetTag As Tag = ValidateCommunicationPreconditions(AddressOf _readEngine.IsSupportedDataType, errorMessage)
 
         If targetTag Is Nothing Then
             lblValidationFeedback.Text = errorMessage
@@ -1216,7 +1296,7 @@ Public Class PLCMonitorControl
             If Not result.Success Then
 
                 _loggingService.LogError($"Tag read failed: {targetTag.Name} - {result.ErrorMessage}", "PLCService")
-                MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgReadErrorPrefix) & result.ErrorMessage)
+                MessageBox.Show(BuildReadErrorMessage(result.ErrorMessage))
 
             Else
 
@@ -1229,7 +1309,7 @@ Public Class PLCMonitorControl
         Catch ex As Exception
 
             _loggingService.LogError($"Tag read failed: {targetTag.Name} - {ex.Message}", "PLCService")
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgReadErrorPrefix) & ex.Message)
+            MessageBox.Show(BuildReadErrorMessage(ex.Message))
 
         Finally
 
@@ -1237,6 +1317,37 @@ Public Class PLCMonitorControl
             btnReadTag.Enabled = ActivePlcService.IsConnected
 
         End Try
+
+    End Sub
+
+    ' "-- Read All Tags --" (Write Value panel's own quick-access
+    ' counterpart to the grid's "-- Tüm Data Blokları --").
+    '
+    ' Root-cause fix: this used to issue its own sequential
+    ' ReadEngine.ReadManyAsync pass over all 1368+ tags - exactly the same
+    ' mistake btnConnect_Click's own post-connect read used to make (see
+    ' ExecuteReadTaskAsync's own remarks). PLCMonitorPollingService is
+    ' already continuously reading every Runtime Ready tag in the
+    ' background (every PollInterval ms, for as long as this page is
+    ' docked) - a second, independent full pass here competed with that
+    ' live cycle for PLCService's own _plcLock on every single tag, which
+    ' is exactly what left the "Reading all tags..." overlay stuck on
+    ' screen for minutes (confirmed against a real repro: Live Polling
+    ' already "Running" with 100% Read Success in the status bar, yet this
+    ' button's own pass never finished).
+    '
+    ' There is nothing to re-read: whatever the live poller already has
+    ' cached is at most one PollInterval stale, so this now simply repaints
+    ' the grid from that same cache immediately - genuinely instant (the
+    ' "anında" the user actually asked for), and generates zero additional
+    ' PLC traffic. lblCurrentValueValue is deliberately left untouched -
+    ' it's a single-Tag readout (mirrors cmbWriteVariable_SelectedIndexChanged),
+    ' and "-- Read All Tags --" is never a single Tag, so there is nothing
+    ' correct to show there for this action.
+    Private Sub ShowAllTagsFromWritePanel()
+
+        UpdateGridValues()
+        RefreshStatusBarValues()
 
     End Sub
 
@@ -1290,7 +1401,7 @@ Public Class PLCMonitorControl
 
             End If
 
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgReadErrorPrefix) & ex.Message)
+            MessageBox.Show(BuildReadErrorMessage(ex.Message))
 
             RaiseEvent ReadFailed(ex)
 
@@ -1318,11 +1429,31 @@ Public Class PLCMonitorControl
     ' still required by ExecuteAlarmTask) via Task.Run itself, and
     ' ReadDynamicTagValuesAsync below properly awaits ReadEngine.ReadManyAsync
     ' instead of blocking on it.
-    Private Async Function ExecuteReadTaskAsync(service As PLCService) As Task
+    '
+    ' includeDynamicTags defaults to True for btnRead_Click's manual Bulk
+    ' Read, where the user explicitly asked for a fresh read of every
+    ' repository tag right now. ReadPLCDataAsync (the connect flow's only
+    ' caller) passes False: PLCMonitorPollingService already starts its own
+    ' live polling loop the moment RegisterExternalConnection fires (see
+    ' RefreshFilteredTagBindings' NotifyRuntimeTagsChanged call), and that
+    ' loop's first Tick reads the exact same dynamic tags within one poll
+    ' interval on its own. Without this flag, connect ran a second,
+    ' completely uncoordinated ReadManyAsync over the same _plcService at
+    ' the same time - PLCMonitorPollingService's _cycleInProgress guard only
+    ' prevents its OWN cycles from overlapping each other, not this
+    ' separate caller, so the two competed for PLCService's _plcLock on
+    ' every single tag for the entire pass. For a large Data Block (DB310's
+    ' own 1368 tags, confirmed against this project's real fixture) that
+    ' doubled the time to finish a full pass, which is what kept the
+    ' "Connecting to PLC..." busy overlay up for minutes after the PLC had
+    ' already connected and polling was already running successfully.
+    Private Async Function ExecuteReadTaskAsync(service As PLCService, Optional includeDynamicTags As Boolean = True) As Task
 
         Await Task.Run(Sub() service.ReadAllTags(PLCTags.All))
 
-        Await ReadDynamicTagValuesAsync(service)
+        If includeDynamicTags Then
+            Await ReadDynamicTagValuesAsync(service)
+        End If
 
     End Function
 
@@ -1341,9 +1472,21 @@ Public Class PLCMonitorControl
     ' blocks whichever thread called this while doing so. Safe to call
     ' directly from the UI thread now; no longer requires an outer
     ' background thread the way the old comment here described.
+    '
+    ' _currentReadTags.ToList() below is deliberate, not incidental:
+    ' ReadManyAsync's own For Each spans one Await per tag - across
+    ' hundreds/thousands of tags that is many re-entries onto the UI
+    ' message loop, during any of which RefreshFilteredTagBindings (PLC
+    ' change, Data Block change, a Tag Manager mutation, an automatic
+    ' reconnect) can run and Clear()+AddRange() the very same _currentReadTags
+    ' instance on the UI thread. Passing the live list directly here let
+    ' that in-flight enumeration collide with that mutation - the exact,
+    ' reproduced "Collection was modified; enumeration operation may not
+    ' execute." Read Error. A ToList() snapshot taken once, synchronously,
+    ' before the loop starts is immune to any later mutation of the field.
     Private Async Function ReadDynamicTagValuesAsync(service As PLCService) As Task
 
-        Dim results As List(Of ReadResult) = Await _readEngine.ReadManyAsync(service, _currentReadTags)
+        Dim results As List(Of ReadResult) = Await _readEngine.ReadManyAsync(service, _currentReadTags.ToList())
 
         For Each result As ReadResult In results
             _pollingEngine.RecordValue(result.Tag.Id, If(result.Success, result.Value, Nothing))
@@ -1359,6 +1502,33 @@ Public Class PLCMonitorControl
 
         If String.Equals(tag.DataType, "Bool", StringComparison.OrdinalIgnoreCase) Then
             Return If(Convert.ToBoolean(value), "ON", "OFF")
+        End If
+
+        ' TIME's raw value is a millisecond count (see PrimitiveTypeResolver's
+        ' own TIME Case for the documented source) - shown with a unit so it
+        ' does not read as an unexplained bare integer.
+        If String.Equals(tag.DataType, "Time", StringComparison.OrdinalIgnoreCase) Then
+            Return value.ToString() & " ms"
+        End If
+
+        ' A scalar array (e.g. "Array[1..22] of Byte") comes back from
+        ' PLCService.ReadTag as a real array/BitArray, not a scalar - see
+        ' PLCService.ReadArrayTag's own remarks for which CLR type each
+        ' element type produces. String is explicitly excluded even though
+        ' it is itself IEnumerable(Of Char) - a STRING[n] tag's value must
+        ' never be exploded into one row per character.
+        Dim enumerableValue As System.Collections.IEnumerable = TryCast(value, System.Collections.IEnumerable)
+
+        If enumerableValue IsNot Nothing AndAlso Not TypeOf value Is String Then
+
+            Dim items As New List(Of String)
+
+            For Each item As Object In enumerableValue
+                items.Add(If(TypeOf item Is Boolean, If(CBool(item), "1", "0"), item.ToString()))
+            Next
+
+            Return String.Join(",", items)
+
         End If
 
         Return value.ToString()
@@ -1388,18 +1558,23 @@ Public Class PLCMonitorControl
 
     End Sub
 
-    ' Sprint 3.5B: ReadPLCData -> ReadPLCDataAsync, awaited by both callers
-    ' (ConnectToPLC's first post-connect read, and btnRead_Click's manual
-    ' Bulk Read). ExecuteAlarmTask is left as a plain synchronous call
-    ' (unchanged, per this sprint's scope - Alarm system not modified): it
-    ' is CPU-only (evaluates values ExecuteReadTaskAsync already read into
-    ' PLCTags.All, no PLC I/O of its own), so it was never the blocking
-    ' operation and doesn't need offloading.
+    ' Sprint 3.5B: ReadPLCData -> ReadPLCDataAsync, the connect flow's own
+    ' post-connect read (btnRead_Click's manual Bulk Read calls
+    ' ExecuteReadTaskAsync directly, not through here). ExecuteAlarmTask is
+    ' left as a plain synchronous call (unchanged, per this sprint's scope -
+    ' Alarm system not modified): it is CPU-only (evaluates values
+    ' ExecuteReadTaskAsync already read into PLCTags.All, no PLC I/O of its
+    ' own), so it was never the blocking operation and doesn't need
+    ' offloading.
+    '
+    ' includeDynamicTags:=False - see ExecuteReadTaskAsync's own comment for
+    ' why connect deliberately skips the dynamic-tag read here and leaves it
+    ' to PLCMonitorPollingService's own first cycle.
     Private Async Function ReadPLCDataAsync() As Task
 
         Try
 
-            Await ExecuteReadTaskAsync(ActivePlcService)
+            Await ExecuteReadTaskAsync(ActivePlcService, includeDynamicTags:=False)
 
             ExecuteAlarmTask()
 
@@ -1421,7 +1596,7 @@ Public Class PLCMonitorControl
 
             End If
 
-            MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.MsgReadErrorPrefix) & ex.Message)
+            MessageBox.Show(BuildReadErrorMessage(ex.Message))
 
             RaiseEvent ReadFailed(ex)
 
@@ -1452,7 +1627,7 @@ Public Class PLCMonitorControl
         lblValidationFeedback.Text = ""
 
         Dim errorMessage As String = Nothing
-        Dim targetTag As Tag = ValidateCommunicationPreconditions(errorMessage)
+        Dim targetTag As Tag = ValidateCommunicationPreconditions(AddressOf _writeEngine.IsSupportedDataType, errorMessage)
 
         If targetTag Is Nothing Then
             lblValidationFeedback.Text = errorMessage

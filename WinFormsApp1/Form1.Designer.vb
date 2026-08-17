@@ -92,7 +92,6 @@ Partial Class Form1
         pnlMenu = New Panel()
         btnSettings = New Label()
         btnTagManager = New Label()
-        btnLogs = New Label()
         btnAlarms = New Label()
         btnDiagnostics = New Label()
         btnPLCMonitor = New Label()
@@ -733,6 +732,8 @@ Partial Class Form1
         colHistoryNewValue.HeaderText = "New Value"
         colHistoryNewValue.Name = "colHistoryNewValue"
         btnLogViewer = New Label()
+        btnSnapshots = New Label()
+        btnAlarmRules = New Label()
         btnAlarmReports = New Label()
         btnAlarmStatistics = New Label()
         btnAlarmTimeline = New Label()
@@ -742,7 +743,6 @@ Partial Class Form1
         btnPlcManager = New Label()
         btnWatchTable = New Label()
         btnTagManager = New Label()
-        btnLogs = New Label()
         btnAlarms = New Label()
         btnDiagnostics = New Label()
         btnPLCMonitor = New Label()
@@ -755,16 +755,17 @@ Partial Class Form1
         '
         pnlMenu.BackColor = Color.FromArgb(30, 41, 59)
         pnlMenu.Controls.Add(btnSettings)
+        pnlMenu.Controls.Add(btnSnapshots)
         pnlMenu.Controls.Add(btnLogViewer)
-        pnlMenu.Controls.Add(btnAlarmReports)
-        pnlMenu.Controls.Add(btnAlarmStatistics)
-        pnlMenu.Controls.Add(btnAlarmTimeline)
-        pnlMenu.Controls.Add(btnAlarmHistory)
         pnlMenu.Controls.Add(btnTrend)
         pnlMenu.Controls.Add(btnPlcManager)
         pnlMenu.Controls.Add(btnWatchTable)
         pnlMenu.Controls.Add(btnTagManager)
-        pnlMenu.Controls.Add(btnLogs)
+        pnlMenu.Controls.Add(btnAlarmRules)
+        pnlMenu.Controls.Add(btnAlarmReports)
+        pnlMenu.Controls.Add(btnAlarmStatistics)
+        pnlMenu.Controls.Add(btnAlarmTimeline)
+        pnlMenu.Controls.Add(btnAlarmHistory)
         pnlMenu.Controls.Add(btnAlarms)
         pnlMenu.Controls.Add(btnDiagnostics)
         pnlMenu.Controls.Add(btnPLCMonitor)
@@ -802,7 +803,23 @@ Partial Class Form1
         btnLogViewer.TabIndex = 15
         btnLogViewer.Tag = "NavLogViewer"
         btnLogViewer.Text = "Log Viewer"
-        ' 
+        '
+        ' btnSnapshots
+        '
+        btnSnapshots.BackColor = Color.FromArgb(30, 41, 59)
+        btnSnapshots.Cursor = Cursors.Hand
+        btnSnapshots.Dock = DockStyle.Top
+        btnSnapshots.FlatStyle = FlatStyle.Flat
+        btnSnapshots.Font = New Font("Segoe UI", 10.0F)
+        btnSnapshots.ForeColor = Color.White
+        btnSnapshots.Location = New Point(0, 790)
+        btnSnapshots.Name = "btnSnapshots"
+        btnSnapshots.Padding = New Padding(20, 10, 0, 0)
+        btnSnapshots.Size = New Size(240, 50)
+        btnSnapshots.TabIndex = 16
+        btnSnapshots.Tag = "NavSnapshots"
+        btnSnapshots.Text = "Snapshots"
+        '
         ' btnAlarmReports
         ' 
         btnAlarmReports.BackColor = Color.FromArgb(30, 41, 59)
@@ -818,7 +835,23 @@ Partial Class Form1
         btnAlarmReports.TabIndex = 14
         btnAlarmReports.Tag = "NavAlarmReports"
         btnAlarmReports.Text = "Alarm Reports"
-        ' 
+        '
+        ' btnAlarmRules
+        '
+        btnAlarmRules.BackColor = Color.FromArgb(30, 41, 59)
+        btnAlarmRules.Cursor = Cursors.Hand
+        btnAlarmRules.Dock = DockStyle.Top
+        btnAlarmRules.FlatStyle = FlatStyle.Flat
+        btnAlarmRules.Font = New Font("Segoe UI", 10.0F)
+        btnAlarmRules.ForeColor = Color.White
+        btnAlarmRules.Location = New Point(0, 740)
+        btnAlarmRules.Name = "btnAlarmRules"
+        btnAlarmRules.Padding = New Padding(20, 10, 0, 0)
+        btnAlarmRules.Size = New Size(240, 50)
+        btnAlarmRules.TabIndex = 17
+        btnAlarmRules.Tag = "NavAlarmRules"
+        btnAlarmRules.Text = "Alarm Rules"
+        '
         ' btnAlarmStatistics
         ' 
         btnAlarmStatistics.BackColor = Color.FromArgb(30, 41, 59)
@@ -946,23 +979,7 @@ Partial Class Form1
         btnTagManager.TabIndex = 6
         btnTagManager.Tag = "NavTagManager"
         btnTagManager.Text = "Tag Manager"
-        ' 
-        ' btnLogs
-        ' 
-        btnLogs.BackColor = Color.FromArgb(30, 41, 59)
-        btnLogs.Cursor = Cursors.Hand
-        btnLogs.Dock = DockStyle.Top
-        btnLogs.FlatStyle = FlatStyle.Flat
-        btnLogs.Font = New Font("Segoe UI", 10.0F)
-        btnLogs.ForeColor = Color.White
-        btnLogs.Location = New Point(0, 240)
-        btnLogs.Name = "btnLogs"
-        btnLogs.Padding = New Padding(20, 10, 0, 0)
-        btnLogs.Size = New Size(240, 50)
-        btnLogs.TabIndex = 5
-        btnLogs.Tag = "NavLogs"
-        btnLogs.Text = "Logs"
-        ' 
+        '
         ' btnAlarms
         ' 
         btnAlarms.BackColor = Color.FromArgb(30, 41, 59)
@@ -1164,10 +1181,11 @@ Partial Class Form1
     Friend WithEvents btnAlarmTimeline As Label
     Friend WithEvents btnAlarmStatistics As Label
     Friend WithEvents btnAlarmReports As Label
+    Friend WithEvents btnAlarmRules As Label
     Friend WithEvents btnLogViewer As Label
+    Friend WithEvents btnSnapshots As Label
     Friend WithEvents btnPlcManager As Label
     Friend WithEvents btnTagManager As Label
     Friend WithEvents btnWatchTable As Label
-    Friend WithEvents btnLogs As Label
     Friend WithEvents btnAlarms As Label
 End Class

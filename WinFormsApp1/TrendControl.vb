@@ -436,8 +436,6 @@ Public Class TrendControl
 
         End If
 
-        Dim seriesCountBeforeAdd As Integer = _trendService.GetSeries().Count
-
         Dim series As TrendSeries = _trendService.CreateSeries(selectedTag.Id)
 
         If series Is Nothing Then
@@ -447,13 +445,20 @@ Public Class TrendControl
 
         End If
 
-        ' Placeholder data only, purely to verify the chart renders - never
-        ' a real PLC value, never sourced from PollingService. Offset by
-        ' how many Series already existed so simultaneous lines are
-        ' visually distinguishable rather than perfectly overlapping.
-        For Each point As TrendPoint In GenerateSamplePoints(seriesCountBeforeAdd)
-            _trendService.AddPoint(series.TagId, point)
-        Next
+        ' A newly added Series starts genuinely empty - it used to be seeded
+        ' with GenerateSamplePoints() (hardcoded fake values, confirmed
+        ' never sourced from a PLC - "purely to verify the chart renders"
+        ' from this feature's original Sprint 17.1 scaffolding), which was
+        ' never removed once TrendEngine started feeding real live points
+        ' in Sprint 17.5. That left every freshly added Tag showing a
+        ' fabricated ~45-second history indistinguishable on screen from
+        ' real data - confirmed against a real report of implausible
+        ' "swinging" values for a Tag whose actual PLC behavior did not
+        ' match. The chart now waits for TrendEngine's own first real
+        ' TrendPointAdded event, exactly like every subsequent point
+        ' already did. WatchTag is what actually makes that event ever
+        ' fire for this Tag - see TrendEngine.WatchTag's own remarks.
+        _trendEngine.WatchTag(selectedTag.Id)
 
         AddSeriesToChart(series)
 
@@ -487,6 +492,7 @@ Public Class TrendControl
         End If
 
         _trendService.RemoveSeries(selectedSeries.TagId)
+        _trendEngine.UnwatchTag(selectedSeries.TagId)
         RemoveSeriesFromChart(selectedSeries.TagId)
 
         PopulateAvailableTags()
@@ -511,7 +517,20 @@ Public Class TrendControl
 
         End If
 
+        ' Captured before RemoveAllSeries() empties the list - every one of
+        ' these Tags needs UnwatchTag too, or WatchMonitoringService would
+        ' keep reading them forever with nothing left to show them.
+        Dim tagIdsToUnwatch As New List(Of Guid)
+
+        For Each series As TrendSeries In _trendService.GetSeries()
+            tagIdsToUnwatch.Add(series.TagId)
+        Next
+
         _trendService.RemoveAllSeries()
+
+        For Each tagId As Guid In tagIdsToUnwatch
+            _trendEngine.UnwatchTag(tagId)
+        Next
 
         Try
             chtTrend.Series.Clear()
@@ -1157,6 +1176,10 @@ Public Class TrendControl
 
         Try
 
+            ' Hovering anywhere on the line shows the exact value at that
+            ' point - the Chart control's built-in hit-testing resolves
+            ' #VAL/#VALX to the nearest DataPoint automatically, so this
+            ' needs no MouseMove handler.
             Dim chartSeries As New Series(series.TagId.ToString()) With {
                 .ChartType = SeriesChartType.Line,
                 .XValueType = ChartValueType.DateTime,
@@ -1164,7 +1187,8 @@ Public Class TrendControl
                 .Color = ResolveDisplayColor(series),
                 .MarkerStyle = If(_displaySettings.ShowPoints, MarkerStyle.Circle, MarkerStyle.None),
                 .MarkerSize = 6,
-                .Enabled = series.Visible
+                .Enabled = series.Visible,
+                .ToolTip = series.TagName & ": #VAL{0.##}" & vbCrLf & "#VALX{HH:mm:ss}"
             }
 
             For Each point As TrendPoint In _trendService.GetPoints(series.TagId)
@@ -1290,29 +1314,5 @@ Public Class TrendControl
         End Try
 
     End Sub
-
-    ' Fixed, deterministic sample points - only to verify the chart renders
-    ' a line. Never reads a real PLC value and never touches PollingService.
-    ' seriesIndex offsets the pattern vertically so several simultaneous
-    ' Series are visually distinguishable instead of overlapping exactly.
-    Private Function GenerateSamplePoints(seriesIndex As Integer) As List(Of TrendPoint)
-
-        Dim points As New List(Of TrendPoint)
-        Dim now As DateTime = DateTime.Now
-        Dim sampleValues As Double() = {10, 14, 9, 18, 22, 17, 25, 20, 28, 24}
-        Dim offset As Double = seriesIndex * 6
-
-        For i As Integer = 0 To sampleValues.Length - 1
-
-            points.Add(New TrendPoint With {
-                .Timestamp = now.AddSeconds(-(sampleValues.Length - 1 - i) * 5),
-                .Value = sampleValues(i) + offset
-            })
-
-        Next
-
-        Return points
-
-    End Function
 
 End Class

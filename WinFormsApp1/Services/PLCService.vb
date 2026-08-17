@@ -522,6 +522,17 @@ Public Class PLCService
 
         If tag Is Nothing Then Throw New ArgumentNullException(NameOf(tag))
 
+        ' Scalar arrays (e.g. "Array[1..22] of Byte") - Sprint 4.4B's own
+        ' address generation (FlatTagLayoutInput.ArrayDataTypeParser) already
+        ' produces a real base address for these as a single repository Tag;
+        ' this is the read-side counterpart, checked first since the plain
+        ' scalar branches below can never match this DataType text anyway.
+        Dim arrayDeclaration As ArrayTypeDeclaration = ArrayTypeDeclaration.TryParse(tag.DataType)
+
+        If arrayDeclaration IsNot Nothing Then
+            Return ReadArrayTag(tag.Address, arrayDeclaration)
+        End If
+
         Dim dataTypeStr = If(tag.DataType, "").Trim().ToUpperInvariant()
 
         If dataTypeStr = "BOOL" Then
@@ -539,6 +550,66 @@ Public Class PLCService
 
             Return ReadReal(db, startByte)
 
+        ElseIf dataTypeStr = "BYTE" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBB", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized BYTE address format: {tag.Address}")
+            End If
+
+            Return ReadByte(db, startByte)
+
+        ElseIf dataTypeStr = "WORD" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBW", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized WORD address format: {tag.Address}")
+            End If
+
+            Return ReadWord(db, startByte)
+
+        ElseIf dataTypeStr = "DWORD" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBD", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized DWORD address format: {tag.Address}")
+            End If
+
+            Return ReadDWord(db, startByte)
+
+        ElseIf dataTypeStr = "DINT" OrElse dataTypeStr = "TIME" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBD", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized {dataTypeStr} address format: {tag.Address}")
+            End If
+
+            Return ReadDInt(db, startByte)
+
+        ElseIf StringDeclaredLengthPattern.IsMatch(dataTypeStr) Then
+
+            Dim declaredLength As Integer = Integer.Parse(StringDeclaredLengthPattern.Match(dataTypeStr).Groups(1).Value)
+            Dim db As Integer
+            Dim startByte As Integer
+
+            ' PlcAddressFormatter formats DBString identically to DBB - a
+            ' STRING has no distinct address mnemonic in the S7 protocol,
+            ' only a plain starting byte plus a side-channel declared
+            ' length (see that class's own remarks).
+            If Not TryParseFixedWidthAddress(tag.Address, "DBB", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized STRING address format: {tag.Address}")
+            End If
+
+            Return ReadString(db, startByte, declaredLength)
+
         Else
 
             Return ReadInteger(tag.Address)
@@ -546,6 +617,194 @@ Public Class PLCService
         End If
 
     End Function
+
+    ' Dispatches a scalar-array Tag's base address + element type to the
+    ' matching typed array read. Returns whatever S7.Net's own Read(...)
+    ' hands back for that VarType at Count>1 - confirmed against the
+    ' installed S7netplus 0.20.0 assembly's own array-shaped helpers
+    ' (S7.Net.Types.Word/DWord/Int/DInt/Real.ToArray(Byte()) returning
+    ' UShort()/UInteger()/Short()/Integer()/Single(), S7.Net.Types.Bit.
+    ' ToBitArray(Byte(), Int32) returning a BitArray sized to an exact bit
+    ' count) rather than guessed - a raw VarType.Byte read at Count>1 is
+    ' already just the raw Byte() response. PLCMonitorControl.FormatTagValue
+    ' turns any of these into a comma-joined display string.
+    Private Function ReadArrayTag(address As String, declaration As ArrayTypeDeclaration) As Object
+
+        Dim elementTypeUpper As String = declaration.ElementType.Trim().ToUpperInvariant()
+        Dim db As Integer
+        Dim startByte As Integer
+
+        Select Case elementTypeUpper
+
+            Case "BOOL"
+
+                Dim bitOffset As Integer
+
+                If Not TryParseBitAddress(address, db, startByte, bitOffset) Then
+                    Throw New NotSupportedException($"Unrecognized BOOL array address format: {address}")
+                End If
+
+                Return ReadArrayValues(db, startByte, VarType.Bit, declaration.ElementCount, CByte(bitOffset))
+
+            Case "BYTE"
+
+                If Not TryParseFixedWidthAddress(address, "DBB", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized BYTE array address format: {address}")
+                End If
+
+                Return ReadArrayValues(db, startByte, VarType.Byte, declaration.ElementCount)
+
+            Case "WORD"
+
+                If Not TryParseFixedWidthAddress(address, "DBW", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized WORD array address format: {address}")
+                End If
+
+                Return ReadArrayValues(db, startByte, VarType.Word, declaration.ElementCount)
+
+            Case "INT"
+
+                If Not TryParseFixedWidthAddress(address, "DBW", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized INT array address format: {address}")
+                End If
+
+                Return ReadArrayValues(db, startByte, VarType.Int, declaration.ElementCount)
+
+            Case "DWORD"
+
+                If Not TryParseFixedWidthAddress(address, "DBD", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized DWORD array address format: {address}")
+                End If
+
+                Return ReadArrayValues(db, startByte, VarType.DWord, declaration.ElementCount)
+
+            Case "DINT", "TIME"
+
+                If Not TryParseFixedWidthAddress(address, "DBD", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized {elementTypeUpper} array address format: {address}")
+                End If
+
+                Return ReadArrayValues(db, startByte, VarType.DInt, declaration.ElementCount)
+
+            Case "REAL"
+
+                If Not TryParseFixedWidthAddress(address, "DBD", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized REAL array address format: {address}")
+                End If
+
+                Return ReadArrayValues(db, startByte, VarType.Real, declaration.ElementCount)
+
+            Case Else
+
+                ' STRING arrays (e.g. "Array[1..5] of String[13]") and any
+                ' STRUCT/UDT element type deliberately not implemented here -
+                ' each STRING element has its own declared-length address
+                ' arithmetic this class has never needed before, and this
+                ' project's own address-generation tests (Sprint 4.4B) treat
+                ' it as a distinct case from a plain scalar array. Not
+                ' guessed at; add explicitly if a real STRING array tag
+                ' needs reading.
+                Throw New NotSupportedException($"Array element type '{declaration.ElementType}' is not supported.")
+
+        End Select
+
+    End Function
+
+    Private Function ReadArrayValues(db As Integer, startByte As Integer, varType As VarType, count As Integer, Optional bitAdr As Byte = 0) As Object
+
+        EnsureConnected()
+
+        SyncLock _plcLock
+            Return _plc.Read(DataType.DataBlock, db, startByte, varType, count, bitAdr)
+        End SyncLock
+
+    End Function
+
+    ' Parses the "DB{n}.DBX{byte}.{bit}" shape PlcAddressFormatter produces
+    ' for a Bool array's base address (its first element's own bit position -
+    ' see FlatTagLayoutInput's remarks on how the array's base address is
+    ' associated back to its one repository Tag). TryParseFixedWidthAddress
+    ' above cannot parse this: it assumes exactly two dot-separated parts,
+    ' and a bit address has three ("DB310", "DBX2708", "2").
+    Private Function TryParseBitAddress(address As String, ByRef db As Integer, ByRef startByte As Integer, ByRef bitOffset As Integer) As Boolean
+
+        db = 0
+        startByte = 0
+        bitOffset = 0
+
+        If String.IsNullOrWhiteSpace(address) Then
+            Return False
+        End If
+
+        Dim parts() As String = address.Split("."c)
+
+        If parts.Length <> 3 Then
+            Return False
+        End If
+
+        If Not parts(0).StartsWith("DB", StringComparison.OrdinalIgnoreCase) Then
+            Return False
+        End If
+
+        If Not parts(1).StartsWith("DBX", StringComparison.OrdinalIgnoreCase) Then
+            Return False
+        End If
+
+        Return Integer.TryParse(parts(0).Substring(2), db) AndAlso
+               Integer.TryParse(parts(1).Substring(3), startByte) AndAlso
+               Integer.TryParse(parts(2), bitOffset)
+
+    End Function
+
+    ' Recognizes Siemens' "Array[lower..upper] of ElementType" declared-type
+    ' text - the exact same pattern/reasoning as FlatTagLayoutInput's own
+    ' (private, address-generation-side) ArrayDataTypeParser, duplicated
+    ' here per this project's established convention for small self-
+    ' contained regexes (see StringDeclaredLengthPattern's own comment)
+    ' rather than exposing that address-generation-internal class to the
+    ' runtime read/write layer.
+    Private Class ArrayTypeDeclaration
+
+        Private Shared ReadOnly Pattern As New Text.RegularExpressions.Regex(
+            "^\s*ARRAY\s*\[\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*\]\s*OF\s+(.+?)\s*$",
+            Text.RegularExpressions.RegexOptions.IgnoreCase Or Text.RegularExpressions.RegexOptions.CultureInvariant Or Text.RegularExpressions.RegexOptions.Compiled)
+
+        Public ReadOnly Property ElementCount As Integer
+        Public ReadOnly Property ElementType As String
+
+        Public Sub New(elementCount As Integer, elementType As String)
+            Me.ElementCount = elementCount
+            Me.ElementType = elementType
+        End Sub
+
+        Public Shared Function TryParse(dataTypeText As String) As ArrayTypeDeclaration
+
+            If String.IsNullOrWhiteSpace(dataTypeText) Then Return Nothing
+
+            Dim match As Text.RegularExpressions.Match = Pattern.Match(dataTypeText)
+            If Not match.Success Then Return Nothing
+
+            Dim lowerBound As Integer
+            Dim upperBound As Integer
+
+            If Not Integer.TryParse(match.Groups(1).Value, Globalization.NumberStyles.Integer, Globalization.CultureInfo.InvariantCulture, lowerBound) Then Return Nothing
+            If Not Integer.TryParse(match.Groups(2).Value, Globalization.NumberStyles.Integer, Globalization.CultureInfo.InvariantCulture, upperBound) Then Return Nothing
+            If upperBound < lowerBound Then Return Nothing
+
+            Return New ArrayTypeDeclaration(upperBound - lowerBound + 1, match.Groups(3).Value)
+
+        End Function
+
+    End Class
+
+    ' Matches the "String[13]"-shaped Datatype text TIA Export XML/
+    ' TagRepository use for STRING members - same pattern/culture-invariant
+    ' reasoning as PrimitiveTypeResolver's own StringLengthPattern (a
+    ' Turkish-locale 'I' is not the uppercase of 'i', so a non-culture-
+    ' invariant "STRING" would silently fail to match "String[13]" here).
+    Private Shared ReadOnly StringDeclaredLengthPattern As New Text.RegularExpressions.Regex(
+        "^STRING\[(\d+)\]$",
+        Text.RegularExpressions.RegexOptions.IgnoreCase Or Text.RegularExpressions.RegexOptions.CultureInvariant Or Text.RegularExpressions.RegexOptions.Compiled)
 
     ' Sprint 3.3: read/write support for Real (32-bit IEEE754 float) tags -
     ' reuses S7.Net's own VarType.Real decoding (the same DataItem-based
@@ -557,6 +816,58 @@ Public Class PLCService
 
         SyncLock _plcLock
             Return CType(_plc.Read(DataType.DataBlock, db, startByte, VarType.Real, 1), Single)
+        End SyncLock
+
+    End Function
+
+    ' Byte/Word/DWord/DInt read support, added alongside TIME so ReadTag(tag
+    ' As Tag) can dispatch every primitive PrimitiveTypeResolver recognizes
+    ' (except LREAL, which PlcAddressFormatter never produces an address
+    ' string for - see its own remarks). Return types match S7.Net's own
+    ' VarType decoding exactly (confirmed against the installed S7netplus
+    ' 0.20.0 package's S7.Net.Types.Word/DWord/Int/DInt.FromByteArray return
+    ' types, not guessed): Byte->Byte, Word->UShort, DWord->UInteger,
+    ' DInt->Integer.
+    Public Function ReadByte(db As Integer, startByte As Integer) As Byte
+
+        EnsureConnected()
+
+        SyncLock _plcLock
+            Return CType(_plc.Read(DataType.DataBlock, db, startByte, VarType.Byte, 1), Byte)
+        End SyncLock
+
+    End Function
+
+    Public Function ReadWord(db As Integer, startByte As Integer) As UShort
+
+        EnsureConnected()
+
+        SyncLock _plcLock
+            Return CType(_plc.Read(DataType.DataBlock, db, startByte, VarType.Word, 1), UShort)
+        End SyncLock
+
+    End Function
+
+    Public Function ReadDWord(db As Integer, startByte As Integer) As UInteger
+
+        EnsureConnected()
+
+        SyncLock _plcLock
+            Return CType(_plc.Read(DataType.DataBlock, db, startByte, VarType.DWord, 1), UInteger)
+        End SyncLock
+
+    End Function
+
+    ' Also used for TIME: Siemens documents TIME's storage as byte-for-byte
+    ' identical to DInt (32-bit, milliseconds) - see PrimitiveTypeResolver's
+    ' own TIME Case for the source - so reading it as a DInt and reporting
+    ' the raw millisecond count is correct, not an approximation.
+    Public Function ReadDInt(db As Integer, startByte As Integer) As Integer
+
+        EnsureConnected()
+
+        SyncLock _plcLock
+            Return CType(_plc.Read(DataType.DataBlock, db, startByte, VarType.DInt, 1), Integer)
         End SyncLock
 
     End Function
@@ -580,12 +891,100 @@ Public Class PLCService
 
     End Sub
 
-    ' Parses the flat "DB{n}.DBD{offset}" address S7AddressBuilder produces
-    ' for Real/DInt tags (TiaOpenness.Contracts/Services/S7AddressBuilder.vb)
-    ' back into its db number and byte offset - the one place this shape is
-    ' parsed, so ReadTag(tag As Tag)/WriteTag(tag As Tag, value) never need
-    ' their own copy of this parsing.
-    Private Function TryParseDoubleWordAddress(address As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
+    ' Byte/Word/DWord/DInt write support, the write-side counterpart of
+    ' ReadByte/ReadWord/ReadDWord/ReadDInt above. DataItem.Value's expected
+    ' CLR type per VarType is confirmed against the installed S7netplus
+    ' 0.20.0 package's own S7.Net.Types.Word/DWord/Int/DInt/Byte.
+    ' ToByteArray parameter types, not guessed: Byte->Byte, Word->UShort,
+    ' DWord->UInteger, DInt->Integer - exactly what ReadByte/ReadWord/
+    ' ReadDWord/ReadDInt already return, so a value just read back can be
+    ' written unchanged.
+    Public Sub WriteByte(db As Integer, startByte As Integer, value As Byte)
+
+        EnsureConnected()
+
+        Dim data As New DataItem With {
+                .DataType = DataType.DataBlock,
+                .DB = db,
+                .StartByteAdr = startByte,
+                .VarType = VarType.Byte,
+                .Count = 1,
+                .Value = value
+            }
+
+        SyncLock _plcLock
+            _plc.Write(data)
+        End SyncLock
+
+    End Sub
+
+    Public Sub WriteWord(db As Integer, startByte As Integer, value As UShort)
+
+        EnsureConnected()
+
+        Dim data As New DataItem With {
+                .DataType = DataType.DataBlock,
+                .DB = db,
+                .StartByteAdr = startByte,
+                .VarType = VarType.Word,
+                .Count = 1,
+                .Value = value
+            }
+
+        SyncLock _plcLock
+            _plc.Write(data)
+        End SyncLock
+
+    End Sub
+
+    Public Sub WriteDWord(db As Integer, startByte As Integer, value As UInteger)
+
+        EnsureConnected()
+
+        Dim data As New DataItem With {
+                .DataType = DataType.DataBlock,
+                .DB = db,
+                .StartByteAdr = startByte,
+                .VarType = VarType.DWord,
+                .Count = 1,
+                .Value = value
+            }
+
+        SyncLock _plcLock
+            _plc.Write(data)
+        End SyncLock
+
+    End Sub
+
+    ' Also used for TIME - same DInt-equivalent storage rationale as
+    ' ReadDInt above.
+    Public Sub WriteDInt(db As Integer, startByte As Integer, value As Integer)
+
+        EnsureConnected()
+
+        Dim data As New DataItem With {
+                .DataType = DataType.DataBlock,
+                .DB = db,
+                .StartByteAdr = startByte,
+                .VarType = VarType.DInt,
+                .Count = 1,
+                .Value = value
+            }
+
+        SyncLock _plcLock
+            _plc.Write(data)
+        End SyncLock
+
+    End Sub
+
+    ' Parses the flat "DB{n}.DBx{offset}" address S7AddressBuilder/
+    ' PlcAddressFormatter produce (TiaOpenness.Contracts/Services/
+    ' S7AddressBuilder.vb) back into its db number and byte offset, for
+    ' whichever fixed-width suffix (DBB/DBW/DBD) the caller's type actually
+    ' uses on the wire - the one place this shape is parsed, so ReadTag(tag
+    ' As Tag)/WriteTag(tag As Tag, value) never need their own copy of this
+    ' parsing.
+    Private Function TryParseFixedWidthAddress(address As String, suffix As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
 
         db = 0
         startByte = 0
@@ -604,13 +1003,19 @@ Public Class PLCService
             Return False
         End If
 
-        If Not parts(1).StartsWith("DBD", StringComparison.OrdinalIgnoreCase) Then
+        If Not parts(1).StartsWith(suffix, StringComparison.OrdinalIgnoreCase) Then
             Return False
         End If
 
         Return Integer.TryParse(parts(0).Substring(2), db) AndAlso
-               Integer.TryParse(parts(1).Substring(3), startByte)
+               Integer.TryParse(parts(1).Substring(suffix.Length), startByte)
 
+    End Function
+
+    ' REAL's own pre-existing name, kept so its call sites below did not
+    ' need to change - now just the DBD case of TryParseFixedWidthAddress.
+    Private Function TryParseDoubleWordAddress(address As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
+        Return TryParseFixedWidthAddress(address, "DBD", db, startByte)
     End Function
 
 
@@ -669,11 +1074,23 @@ Public Class PLCService
     ''' <summary>
     ''' Overload for writing a Tag model instance directly from TagRepository.
     ''' </summary>
-    ' Sprint 3.3: same additive REAL branch as ReadTag(tag As Tag) above,
-    ' same reasoning for leaving BOOL/Else untouched.
+    ' Sprint 3.3: additive REAL branch. Byte/Word/DWord/DInt/Time/String[n]
+    ' branches added alongside ReadTag(tag As Tag)'s own - same dispatch
+    ' shape, same TryParseFixedWidthAddress/StringDeclaredLengthPattern
+    ' reused from there rather than duplicated. Scalar-array branch (Array[
+    ' lower..upper] of ElementType) added alongside ReadArrayTag's own - see
+    ' WriteArrayTag's remarks for why Bool arrays are written one bit at a
+    ' time while every other element type is a single batched write.
     Public Sub WriteTag(tag As Tag, value As Object)
 
         If tag Is Nothing Then Throw New ArgumentNullException(NameOf(tag))
+
+        Dim arrayDeclaration As ArrayTypeDeclaration = ArrayTypeDeclaration.TryParse(tag.DataType)
+
+        If arrayDeclaration IsNot Nothing Then
+            WriteArrayTag(tag.Address, arrayDeclaration, value)
+            Return
+        End If
 
         Dim dataTypeStr = If(tag.DataType, "").Trim().ToUpperInvariant()
 
@@ -692,11 +1109,201 @@ Public Class PLCService
 
             WriteReal(db, startByte, Convert.ToSingle(value))
 
+        ElseIf dataTypeStr = "BYTE" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBB", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized BYTE address format: {tag.Address}")
+            End If
+
+            WriteByte(db, startByte, Convert.ToByte(value))
+
+        ElseIf dataTypeStr = "WORD" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBW", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized WORD address format: {tag.Address}")
+            End If
+
+            WriteWord(db, startByte, Convert.ToUInt16(value))
+
+        ElseIf dataTypeStr = "DWORD" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBD", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized DWORD address format: {tag.Address}")
+            End If
+
+            WriteDWord(db, startByte, Convert.ToUInt32(value))
+
+        ElseIf dataTypeStr = "DINT" OrElse dataTypeStr = "TIME" Then
+
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBD", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized {dataTypeStr} address format: {tag.Address}")
+            End If
+
+            WriteDInt(db, startByte, Convert.ToInt32(value))
+
+        ElseIf StringDeclaredLengthPattern.IsMatch(dataTypeStr) Then
+
+            Dim declaredLength As Integer = Integer.Parse(StringDeclaredLengthPattern.Match(dataTypeStr).Groups(1).Value)
+            Dim db As Integer
+            Dim startByte As Integer
+
+            If Not TryParseFixedWidthAddress(tag.Address, "DBB", db, startByte) Then
+                Throw New NotSupportedException($"Unrecognized STRING address format: {tag.Address}")
+            End If
+
+            WriteString(db, startByte, declaredLength, Convert.ToString(value))
+
         Else
 
             WriteInteger(tag.Address, Convert.ToInt16(value))
 
         End If
+
+    End Sub
+
+    ' Dispatches a scalar-array Tag's base address + element type to the
+    ' matching typed array write. BOOL arrays are written one bit at a time
+    ' (via the same string-address WriteBoolean this class already uses for
+    ' a scalar Bool) because S7.Net's own Bit helper (S7.Net.Types.Bit) has
+    ' no array/batch-write counterpart to its read-side ToBitArray - only
+    ' single-bit write paths exist internally (WriteBitAsync/
+    ' WriteBitWithASingleRequestAsync, confirmed present in the installed
+    ' S7netplus 0.20.0 assembly's own method names) - writing N consecutive
+    ' bits as one PLC request is not something this library does. Every
+    ' other element type IS written as one batched request, the same
+    ' DataItem pattern WriteReal/WriteByte/etc. already use for a single
+    ' value, just with Count>1 and an array Value.
+    Private Sub WriteArrayTag(address As String, declaration As ArrayTypeDeclaration, value As Object)
+
+        Dim elementTypeUpper As String = declaration.ElementType.Trim().ToUpperInvariant()
+        Dim db As Integer
+        Dim startByte As Integer
+
+        Select Case elementTypeUpper
+
+            Case "BOOL"
+
+                Dim bitOffset As Integer
+
+                If Not TryParseBitAddress(address, db, startByte, bitOffset) Then
+                    Throw New NotSupportedException($"Unrecognized BOOL array address format: {address}")
+                End If
+
+                Dim boolValues As Boolean() = DirectCast(value, Boolean())
+
+                If boolValues.Length <> declaration.ElementCount Then
+                    Throw New ArgumentException($"Expected {declaration.ElementCount} values, got {boolValues.Length}.")
+                End If
+
+                ' Absolute bit position (byte*8 + bit) so element i simply
+                ' advances by i bits from the array's own first-element bit,
+                ' correctly rolling into the next byte whenever an element
+                ' would otherwise land on bit 8 - matching how TIA lays 30+
+                ' consecutive bits across as many bytes as it takes.
+                Dim baseBitPosition As Integer = startByte * 8 + bitOffset
+
+                For i As Integer = 0 To boolValues.Length - 1
+
+                    Dim absoluteBitPosition As Integer = baseBitPosition + i
+                    Dim elementByte As Integer = absoluteBitPosition \ 8
+                    Dim elementBit As Integer = absoluteBitPosition Mod 8
+
+                    WriteBoolean($"DB{db}.DBX{elementByte}.{elementBit}", boolValues(i))
+
+                Next
+
+            Case "BYTE"
+
+                If Not TryParseFixedWidthAddress(address, "DBB", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized BYTE array address format: {address}")
+                End If
+
+                WriteArrayValues(db, startByte, VarType.Byte, declaration.ElementCount, DirectCast(value, Byte()))
+
+            Case "WORD"
+
+                If Not TryParseFixedWidthAddress(address, "DBW", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized WORD array address format: {address}")
+                End If
+
+                WriteArrayValues(db, startByte, VarType.Word, declaration.ElementCount, DirectCast(value, UShort()))
+
+            Case "INT"
+
+                If Not TryParseFixedWidthAddress(address, "DBW", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized INT array address format: {address}")
+                End If
+
+                WriteArrayValues(db, startByte, VarType.Int, declaration.ElementCount, DirectCast(value, Short()))
+
+            Case "DWORD"
+
+                If Not TryParseFixedWidthAddress(address, "DBD", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized DWORD array address format: {address}")
+                End If
+
+                WriteArrayValues(db, startByte, VarType.DWord, declaration.ElementCount, DirectCast(value, UInteger()))
+
+            Case "DINT", "TIME"
+
+                If Not TryParseFixedWidthAddress(address, "DBD", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized {elementTypeUpper} array address format: {address}")
+                End If
+
+                WriteArrayValues(db, startByte, VarType.DInt, declaration.ElementCount, DirectCast(value, Integer()))
+
+            Case "REAL"
+
+                If Not TryParseFixedWidthAddress(address, "DBD", db, startByte) Then
+                    Throw New NotSupportedException($"Unrecognized REAL array address format: {address}")
+                End If
+
+                WriteArrayValues(db, startByte, VarType.Real, declaration.ElementCount, DirectCast(value, Single()))
+
+            Case Else
+
+                ' Same not-yet-implemented case as ReadArrayTag - see its
+                ' own remarks (STRING array elements need per-element
+                ' declared-length address arithmetic this class has never
+                ' needed before).
+                Throw New NotSupportedException($"Array element type '{declaration.ElementType}' is not supported.")
+
+        End Select
+
+    End Sub
+
+    Private Sub WriteArrayValues(db As Integer, startByte As Integer, varType As VarType, count As Integer, values As Array)
+
+        If values.Length <> count Then
+            Throw New ArgumentException($"Expected {count} values, got {values.Length}.")
+        End If
+
+        EnsureConnected()
+
+        Dim data As New DataItem With {
+                .DataType = DataType.DataBlock,
+                .DB = db,
+                .StartByteAdr = startByte,
+                .VarType = varType,
+                .Count = count,
+                .Value = values
+            }
+
+        SyncLock _plcLock
+            _plc.Write(data)
+        End SyncLock
 
     End Sub
 

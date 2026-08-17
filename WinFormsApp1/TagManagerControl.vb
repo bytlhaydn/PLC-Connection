@@ -718,6 +718,18 @@ Public Class TagManagerControl
     ' Data Block the user picks is imported.
     Private Sub tsmiImportTia_Click(sender As Object, e As EventArgs) Handles tsmiImportTia.Click
 
+        ImportFromTia()
+
+    End Sub
+
+    ' Sprint 5.1 - Automatic PLC Assignment for Imported Tags: extracted to
+    ' Public so SettingsControl's own "Import from TIA" button can call the
+    ' exact same flow (data block picker, PLC picker, import, summary)
+    ' instead of duplicating it - SettingsControl has no
+    ' PLCConfigurationRepository of its own, but already holds a reference
+    ' to this control (_tagManagerPage), which does.
+    Public Sub ImportFromTia()
+
         Try
 
             If Not _tiaProjectService.HasOpenProject Then
@@ -757,7 +769,39 @@ Public Class TagManagerControl
 
             End Using
 
-            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository, selectedDataBlockName)
+            ' Sprint 5.1 - Automatic PLC Assignment for Imported Tags: every
+            ' imported tag must automatically belong to a PLC, so the
+            ' target PLC is chosen once, up front, via the exact same
+            ' picker manual "Assign PLC" already uses (btnAssignPlc_Click
+            ' below) - no new UI, no separate assignment mechanism.
+            Dim targetPlcId As Guid
+            Dim targetPlcName As String
+
+            Using plcDialog As New AssignPLCForm(_plcConfigurationRepository, Nothing)
+
+                If plcDialog.ShowDialog(Me) <> DialogResult.OK OrElse plcDialog.RemovalRequested OrElse Not plcDialog.SelectedPlcId.HasValue Then
+                    MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.SetCtlImportCancelledNoPlc))
+                    Return
+                End If
+
+                targetPlcId = plcDialog.SelectedPlcId.Value
+                targetPlcName = plcDialog.SelectedPlcName
+
+            End Using
+
+            Dim result As ImportResult = _tiaProjectService.ImportDataBlockMembers(_tagRepository, selectedDataBlockName, targetPlcId, targetPlcName)
+
+            If Not result.Committed Then
+
+                MessageBox.Show(
+                    LocalizationService.Instance.Translate(StringKeys.SetCtlImportRolledBack),
+                    LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error)
+
+                Return
+
+            End If
 
             ' Group filter's item list is only ever populated once, at
             ' construction (SetupFilterComboBoxes) - a TIA import very
@@ -775,11 +819,30 @@ Public Class TagManagerControl
 
             RaiseEvent TagsChanged()
 
+            ' Sprint 5.1: reports address generation and PLC assignment
+            ' alongside the existing Imported/Skipped/Errors summary -
+            ' WrongPlc only appears when it's actually non-zero, since it
+            ' represents tags the sprint explicitly requires be reported
+            ' rather than silently reassigned.
+            Dim summaryLines As New List(Of String) From {
+                LocalizationService.Instance.Translate(StringKeys.SetCtlImportComplete),
+                String.Empty,
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlImportedFormat), result.ImportedCount),
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlAddressesGeneratedFormat), result.AddressesGeneratedCount),
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlTagsAssignedToPlcFormat), result.AssignedCount, result.AssignedPlcName),
+                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlSkippedFormat), result.SkippedCount)
+            }
+
+            If result.WrongPlcCount > 0 Then
+                summaryLines.Add(String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlWrongPlcFormat), result.WrongPlcCount))
+            End If
+
+            summaryLines.Add(String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlValidationErrorsFormat), result.Errors.Count))
+            summaryLines.Add(String.Empty)
+            summaryLines.Add(LocalizationService.Instance.Translate(StringKeys.SetCtlReadyForReadWrite))
+
             MessageBox.Show(
-                LocalizationService.Instance.Translate(StringKeys.SetCtlImportComplete) & vbCrLf & vbCrLf &
-                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlImportedFormat), result.ImportedCount) & vbCrLf &
-                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlSkippedFormat), result.SkippedCount) & vbCrLf &
-                String.Format(LocalizationService.Instance.Translate(StringKeys.SetCtlValidationErrorsFormat), result.Errors.Count),
+                String.Join(vbCrLf, summaryLines),
                 LocalizationService.Instance.Translate(StringKeys.SetCtlImportFromTiaTitle),
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information)

@@ -37,19 +37,33 @@ Public Class WatchHighlightService
 
             Dim previousCurrent As Object = existing.CurrentValue
 
-            existing.PreviousValue = previousCurrent
             existing.CurrentValue = newValue
 
             If Object.Equals(previousCurrent, newValue) Then
 
                 ' No change this tick - fade out a highlight left over from
                 ' an earlier change instead of leaving it lit forever.
+                ' PreviousValue is deliberately left untouched here: this
+                ' branch runs on every redundant call for an unchanged
+                ' value (a WatchAutoRefreshService UI tick re-rendering the
+                ' same cached value, or a real poll tick that just confirms
+                ' the value hasn't moved) - overwriting PreviousValue with
+                ' the same value here was the actual bug (confirmed against
+                ' a real repro: value truly changed 45 -> 31, but the next
+                ' redundant call before the user looked at the screen
+                ' clobbered PreviousValue to 31 too, so both cells showed
+                ' 31 instead of Previous=45/Current=31).
                 If existing.HasChanged Then
                     ResetHighlight(tagId)
                 End If
 
             Else
 
+                ' Only a genuine transition updates PreviousValue - it
+                ' stays frozen at the last real previous value across any
+                ' number of subsequent no-change calls, exactly like
+                ' LastChangedTime already does.
+                existing.PreviousValue = previousCurrent
                 existing.HasChanged = True
                 existing.LastChangedTime = DateTime.Now
 

@@ -37,6 +37,24 @@ Public Class WatchMonitoringService
     ' StartMonitoring() rebuild.
     Private ReadOnly _monitoredTagIds As New HashSet(Of Guid)
 
+    ' Tags requested by a consumer that has no Watch List of its own -
+    ' currently only TrendEngine (via AddExternalTag/RemoveExternalTag),
+    ' added so a Tag can appear on the Trend chart without also needing to
+    ' exist in some Watch List that's been put into Monitor/Force Mode.
+    ' Root-cause fix, confirmed against a real report: a Tag added to
+    ' Trend, with polling already started from PLC Manager, still never
+    ' produced a single point - PLCPollingManager.StartPolling() only
+    ' starts the per-PLC Timer/PollingService; it has no idea
+    ' WatchMonitoringService exists. WatchMonitoringService itself only
+    ' ever subscribes to a PollingService's PollRequested event, and only
+    ' ever reads a Tag's value on that tick, for whatever is in
+    ' _monitoredTagIds - which before this fix was populated exclusively
+    ' from a Watch List (LoadMonitoredTags, called only from
+    ' StartMonitoring/RefreshWatchList). Trend never touched any of that,
+    ' so a Trend-only Tag was structurally invisible to this whole
+    ' pipeline no matter how many other things were "on."
+    Private ReadOnly _externalTagIds As New HashSet(Of Guid)
+
     ' Which PLC's PollingService instance we're currently attached to, and
     ' the exact delegate instance used to attach it (needed to detach the
     ' right one later, since two separately-created lambdas are never
@@ -137,6 +155,42 @@ Public Class WatchMonitoringService
 
     End Sub
 
+    ' Registers one Tag for monitoring independent of any Watch List - see
+    ' _externalTagIds' own remarks. Idempotent (a HashSet.Add on an
+    ' already-present Id is a harmless no-op); safe to call every time a Tag
+    ' is added to the Trend chart regardless of whether it's already being
+    ' watched some other way.
+    Public Sub AddExternalTag(tagId As Guid)
+
+        _externalTagIds.Add(tagId)
+
+        If Not _values.ContainsKey(tagId) Then
+
+            _values(tagId) = New WatchTagValue With {
+                .TagId = tagId,
+                .CurrentValue = "---",
+                .Quality = "Unknown",
+                .Timestamp = Nothing
+            }
+
+        End If
+
+        SyncSubscriptions()
+
+    End Sub
+
+    ' Unregisters one Tag - e.g. removed from the Trend chart. Cached value
+    ' is left in _values (same "never blank an already-seen value" rule
+    ' StopMonitoring already follows) in case something else still
+    ' references it; only the live subscription bookkeeping is affected.
+    Public Sub RemoveExternalTag(tagId As Guid)
+
+        _externalTagIds.Remove(tagId)
+
+        SyncSubscriptions()
+
+    End Sub
+
     ' A snapshot of every cached value known so far - never performs a PLC
     ' read itself, only returns whatever the last polling tick(s) produced.
     Public Function GetCurrentValues() As IReadOnlyDictionary(Of Guid, WatchTagValue)
@@ -173,10 +227,15 @@ Public Class WatchMonitoringService
 
     End Sub
 
-    ' Attaches to every PLC's polling session that a currently-monitored
-    ' Tag belongs to (skipping PLCs with no running session - their Tags
-    ' simply stay at whatever quality they were already seeded/cached at),
-    ' and detaches from any PLC no longer relevant to this Watch List.
+    ' Attaches to every PLC's polling session that a currently-monitored or
+    ' externally-registered (see _externalTagIds) Tag belongs to, and
+    ' detaches from any PLC no longer relevant to either. Also ensures
+    ' polling is actually running for each of those PLCs first
+    ' (StartPolling is idempotent - a no-op, not an error, if that PLC is
+    ' already being polled by anything, PLC Manager included; see its own
+    ' remarks) - root-cause fix for the exact same "Start Polling was
+    ' already clicked, and it's still not enough" gap this method's own
+    ' pre-fix version had for both consumers.
     Private Sub SyncSubscriptions()
 
         Dim neededPlcIds As New HashSet(Of Guid)
@@ -191,7 +250,19 @@ Public Class WatchMonitoringService
 
         Next
 
+        For Each tagId As Guid In _externalTagIds
+
+            Dim tag As Tag = _tagRepository.GetById(tagId)
+
+            If tag IsNot Nothing AndAlso tag.PLCId.HasValue Then
+                neededPlcIds.Add(tag.PLCId.Value)
+            End If
+
+        Next
+
         For Each plcId As Guid In neededPlcIds
+
+            _pollingManager.StartPolling(plcId)
 
             Dim session As PLCPollingSession = _pollingManager.GetPolling(plcId)
 
@@ -249,6 +320,26 @@ Public Class WatchMonitoringService
 
     End Sub
 
+    ' A fresh snapshot list (never a live reference either HashSet could
+    ' mutate mid-iteration) of every Tag this service currently has a
+    ' reason to read - the Watch List's own membership plus any
+    ' externally-registered Tag (Trend).
+    Private Function CombinedTagIds() As List(Of Guid)
+
+        Dim combined As New List(Of Guid)(_monitoredTagIds)
+
+        For Each tagId As Guid In _externalTagIds
+
+            If Not _monitoredTagIds.Contains(tagId) Then
+                combined.Add(tagId)
+            End If
+
+        Next
+
+        Return combined
+
+    End Function
+
     ' Fires once per PLC per already-running poll cycle - never a new
     ' timer, never a new thread (PollingService's own Timer.Tick already
     ' runs this on the UI thread, so no Invoke is needed to touch the grid
@@ -260,7 +351,7 @@ Public Class WatchMonitoringService
             Dim connection As PLCConnection = _connectionManager.GetConnection(plcId)
             Dim connected As Boolean = connection IsNot Nothing AndAlso connection.IsConnected
 
-            For Each tagId As Guid In New List(Of Guid)(_monitoredTagIds)
+            For Each tagId As Guid In CombinedTagIds()
 
                 Dim tag As Tag = _tagRepository.GetById(tagId)
 
@@ -316,7 +407,7 @@ Public Class WatchMonitoringService
         ' Logged only when the value or quality actually changed - mirrors
         ' PLCService.TagChanged only firing on an actual change, so
         ' monitoring several Tags every poll interval never floods
-        ' LoggingService/LogsControl with an identical line every tick.
+        ' LoggingService with an identical line every tick.
         If previous Is Nothing OrElse
            Not Equals(previous.CurrentValue, result.CurrentValue) OrElse
            previous.Quality <> result.Quality Then

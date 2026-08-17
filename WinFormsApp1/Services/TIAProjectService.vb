@@ -1,6 +1,7 @@
 Imports System.Diagnostics
 Imports System.IO
 Imports System.IO.Pipes
+Imports System.Linq
 Imports System.Text.Json
 
 ' TIA Openness Out-of-Process Host Task: TIAProjectService is now an IPC
@@ -194,18 +195,33 @@ Public Class TIAProjectService
     ' TiaOpennessHost returns the plain candidate list (see
     ' TiaEngine.ImportDataBlockMembers's own remarks for why it can only
     ' get this far), and this method applies exactly the same
-    ' TagValidator.Validate + repository.Add sequence the original,
-    ' in-process CollectImportableTags used to apply inline, on the exact
-    ' same repository every other Tag-adding path in this application
+    ' TagValidator.Validate sequence the original, in-process
+    ' CollectImportableTags used to apply inline, on the exact same
+    ' repository every other Tag-adding path in this application
     ' (TagEditorForm, CsvTagImporter) already uses the same way.
     '
     ' Single-Data-Block Import Workflow: dbName (one of GetDataBlockNames's
     ' results, chosen via a picker dialog) scopes the import to exactly
     ' that one Data Block - TiaOpennessHost no longer loops every Data
     ' Block in the project.
-    Public Function ImportDataBlockMembers(repository As TagRepository, dbName As String) As ImportResult
+    '
+    ' Sprint 5.1 - Automatic PLC Assignment for Imported Tags: plcId/
+    ' plcName identify the PLC every imported tag must automatically
+    ' belong to - the caller (TagManagerControl/SettingsControl) resolves
+    ' these via the same AssignPLCForm picker manual assignment already
+    ' uses, exactly like TagRepository.AssignToPLC's own plcId/plcName
+    ' parameters (this method never takes a PLCConfigurationRepository
+    ' dependency either). Every candidate is classified against the
+    ' repository's existing tags (matched by Group+Name, TagValidator's
+    ' own duplicate key) into exactly one of: brand-new (assigned to the
+    ' selected PLC), already correctly assigned (left untouched), assigned
+    ' to a different PLC (never reassigned, reported), or existing-but-
+    ' unassigned (assigned now). The whole batch commits through
+    ' TagRepository.CommitImportBatch in ONE transaction - see that
+    ' method's own remarks for why a failure there leaves nothing changed.
+    Public Function ImportDataBlockMembers(repository As TagRepository, dbName As String, plcId As Guid, plcName As String) As ImportResult
 
-        LoggingService.Instance.LogInfo($"TIA Data Block member import requested for '{dbName}'.", "TIAProjectService")
+        LoggingService.Instance.LogInfo($"TIA Data Block member import requested for '{dbName}' (target PLC '{plcName}').", "TIAProjectService")
 
         Dim response As TiaIpcResponse = SendRequest(New TiaIpcRequest With {.Operation = TiaIpcOperations.ImportDataBlockMembers, .DataBlockName = dbName})
 
@@ -218,16 +234,23 @@ Public Class TIAProjectService
 
         Dim candidateReport As TIAImportCandidateReport = JsonSerializer.Deserialize(Of TIAImportCandidateReport)(response.ResultJson)
 
-        Dim result As New ImportResult()
+        Dim result As New ImportResult With {.AssignedPlcName = plcName}
 
         For Each skipMessage As String In candidateReport.SkippedEntries
             result.SkippedCount += 1
             result.Errors.Add(skipMessage)
         Next
 
+        ' Sprint 4.4 - Repository Integration & Automatic Address
+        ' Generation: build every candidate's Tag first, in declaration
+        ' order, Address left blank - this is the "Tag Tree Builder" input
+        ' (see TagAddressGenerationService's remarks for why a flat
+        ' sequence, in this order, is sufficient). PLC assignment happens
+        ' later, per-candidate, once each one's existing/new status is known.
+        Dim tags As New List(Of Tag)
         For Each candidate As TIAImportCandidateInfo In candidateReport.Candidates
 
-            Dim tag As New Tag With {
+            tags.Add(New Tag With {
                 .Name = candidate.TagName,
                 .Address = String.Empty,
                 .DataType = candidate.DataType,
@@ -236,32 +259,82 @@ Public Class TIAProjectService
                 .Enabled = True,
                 .PLCId = Nothing,
                 .PLCName = Nothing
-            }
-
-            ' TIA Tag Import Redesign - Phase 1: requireAddress:=False -
-            ' TIA Openness V18 never exposes a byte/bit offset (see
-            ' TiaEngine.ImportDataBlockMembersFromExport's remarks), so
-            ' candidate.Address is always empty by design here, not a
-            ' validation failure to work around. editingId:=Nothing because
-            ' every imported member is always a new tag, never an edit.
-            Dim validation As ValidationResult = TagValidator.Validate(tag, repository, editingId:=Nothing, requireAddress:=False)
-
-            If validation.IsValid Then
-
-                repository.Add(tag)
-                result.ImportedCount += 1
-
-            Else
-
-                result.SkippedCount += 1
-                result.Errors.Add($"{candidate.Group}.{candidate.TagName}: {validation.ErrorMessage}")
-
-            End If
+            })
 
         Next
 
+        ' Sprint 4.4A: FlatTagLayoutInput is the one place that knows this
+        ' project's TIA import currently produces a flat, already-ordered
+        ' Tag sequence rather than a hierarchy - TagAddressGenerationService
+        ' itself only depends on the IMemoryLayoutInput abstraction.
+        ' MemoryLayoutCalculator.Calculate is invoked exactly once for this
+        ' whole Data Block (inside GenerateAddresses), never once per tag.
+        Dim addressGenerator As New TagAddressGenerationService()
+        Dim addressResults As IReadOnlyList(Of TagAddressGenerationResult) = addressGenerator.GenerateAddresses(New FlatTagLayoutInput(tags), candidateReport.DBNumber)
+
+        ' Sprint 5.1: TagImportAssignmentPlanner does all the classification
+        ' (new / already-assigned / wrong-PLC / duplicate-within-batch) -
+        ' it never touches the repository itself, so nothing is added or
+        ' updated until the single CommitImportBatch call below.
+        Dim plan As TagImportAssignmentPlan = TagImportAssignmentPlanner.Plan(addressResults, repository, plcId, plcName)
+
+        result.ImportedCount += plan.ImportedCount
+        result.AddressesGeneratedCount += plan.AddressesGeneratedCount
+        result.AssignedCount += plan.AssignedCount
+        result.AlreadyAssignedToSelectedPlcCount += plan.AlreadyAssignedToSelectedPlcCount
+        result.WrongPlcCount += plan.WrongPlcCount
+        result.SkippedCount += plan.SkippedCount
+        result.Errors.AddRange(plan.Errors)
+
+        ' ---- Sprint 5.1: the whole batch commits in exactly one transaction ----
+        Dim committed As Boolean = True
+
+        If plan.NewTags.Count > 0 OrElse plan.UpdatedExisting.Count > 0 Then
+            committed = repository.CommitImportBatch(plan.NewTags, plan.UpdatedExisting)
+        End If
+
+        If Not committed Then
+
+            LoggingService.Instance.LogError("TIA Data Block member import failed to commit - the whole batch was rolled back, no tags were added, updated, or assigned.", "TIAProjectService")
+
+            Return New ImportResult With {
+                .Committed = False,
+                .AssignedPlcName = plcName,
+                .Errors = New List(Of String) From {"Import failed to commit - the database transaction was rolled back. No tags were added, updated, or assigned."}
+            }
+
+        End If
+
+        ' ---- Sprint 5.1: independent post-commit verification, re-reading
+        ' the repository itself rather than trusting the loop's own
+        ' bookkeeping - confirms every candidate's (Group, Name) key now
+        ' resolves to exactly one Tag, correctly assigned. ----
+        Dim distinctKeys As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Dim verifiedUnassigned As Integer = 0
+        Dim verifiedDuplicates As Integer = 0
+
+        For Each tag As Tag In tags
+
+            Dim key As String = $"{tag.Group}::{tag.Name}"
+            If Not distinctKeys.Add(key) Then Continue For
+
+            Dim matches As List(Of Tag) = repository.GetAll().
+                Where(Function(t) String.Equals(t.Name, tag.Name, StringComparison.OrdinalIgnoreCase) AndAlso
+                                  String.Equals(t.Group, tag.Group, StringComparison.OrdinalIgnoreCase)).
+                ToList()
+
+            If matches.Count > 1 Then verifiedDuplicates += 1
+
+            Dim match As Tag = matches.FirstOrDefault()
+            If match IsNot Nothing AndAlso Not match.PLCId.HasValue Then verifiedUnassigned += 1
+
+        Next
+
+        result.UnassignedCount = verifiedUnassigned
+        result.DuplicateAssignmentCount = verifiedDuplicates
+
         LoggingService.Instance.LogInfo(
-            $"TIA Data Block member import completed (Imported: {result.ImportedCount}, Skipped: {result.SkippedCount}).",
+            $"TIA Data Block member import completed (Imported: {result.ImportedCount}, Assigned: {result.AssignedCount}, Unassigned: {result.UnassignedCount}, WrongPlc: {result.WrongPlcCount}, Duplicates: {result.DuplicateAssignmentCount}).",
             "TIAProjectService")
 
         Return result

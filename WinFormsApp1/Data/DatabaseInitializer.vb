@@ -37,6 +37,7 @@ Public Class DatabaseInitializer
             CreateTagWriteHistoryTable(connection)
             CreateApplicationSettingsTable(connection)
             CreateTagsTable(connection)
+            CreateAlarmRulesTable(connection)
 
         End Using
 
@@ -197,6 +198,30 @@ Public Class DatabaseInitializer
                 Enabled INTEGER NOT NULL,
                 PLCId TEXT,
                 PLCName TEXT
+            );")
+
+    End Sub
+
+    ' Columns mirror Models\AlarmRule.vb. One row per rule, upserted by Id
+    ' (same shape as the Tags table above) - AlarmRuleRepository owns every
+    ' read/write against this table.
+    Private Sub CreateAlarmRulesTable(connection As SqliteConnection)
+
+        ExecuteDdl(connection,
+            "CREATE TABLE IF NOT EXISTS AlarmRules (
+                Id TEXT PRIMARY KEY,
+                TagId TEXT NOT NULL,
+                TagName TEXT NOT NULL,
+                ""Group"" TEXT,
+                PLCId TEXT,
+                PLCName TEXT,
+                DataType TEXT,
+                Operator TEXT NOT NULL,
+                ThresholdValue TEXT,
+                Severity TEXT NOT NULL,
+                Message TEXT,
+                Enabled INTEGER NOT NULL,
+                CreatedAt TEXT NOT NULL
             );")
 
     End Sub

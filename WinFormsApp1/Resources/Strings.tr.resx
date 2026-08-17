@@ -46,9 +46,6 @@
   <data name="NavAlarms" xml:space="preserve">
     <value>Alarmlar</value>
   </data>
-  <data name="NavLogs" xml:space="preserve">
-    <value>Kayıtlar</value>
-  </data>
   <data name="NavTagManager" xml:space="preserve">
     <value>Etiket Yöneticisi</value>
   </data>
@@ -76,11 +73,17 @@
   <data name="NavAlarmReports" xml:space="preserve">
     <value>Alarm Raporları</value>
   </data>
+  <data name="NavAlarmRules" xml:space="preserve">
+    <value>Alarm Kuralları</value>
+  </data>
   <data name="NavLogViewer" xml:space="preserve">
     <value>Kayıt Görüntüleyici</value>
   </data>
   <data name="NavAppSettings" xml:space="preserve">
     <value>⚙  Uygulama Ayarları</value>
+  </data>
+  <data name="NavSnapshots" xml:space="preserve">
+    <value>Anlık Görüntüler</value>
   </data>
   <data name="CatGeneral" xml:space="preserve">
     <value>Genel</value>
@@ -560,6 +563,7 @@
   <data name="MsgWriteSuccessful" xml:space="preserve"><value>Yazma başarılı.</value></data>
   <data name="MsgWriteErrorPrefix" xml:space="preserve"><value>Yazma Hatası : </value></data>
   <data name="MsgReadErrorPrefix" xml:space="preserve"><value>Okuma Hatası : </value></data>
+  <data name="MsgPlcRejectedAddressExplanation" xml:space="preserve"><value>PLC bu isteği aldı ve reddetti - bu bir ağ/bağlantı sorunu DEĞİL. Bu genellikle şu anlama gelir: adres veya Data Block bu PLC'de mevcut değil, ya da Data Block'ta TIA Portal'da "Optimized block access" (Optimize edilmiş blok erişimi) etkin (bu, DBX/DBB/DBW/DBD gibi mutlak adreslemeyi devre dışı bırakır). TIA Portal'da ilgili Data Block'un özelliklerini kontrol edin, ardından PLC'ye tam indirme (full download) yapın.</value></data>
   <data name="MsgSettingsWindowTitle" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="MsgSettingsWindowOpenFailed" xml:space="preserve"><value>Ayarlar penceresi açılamadı. Ayrıntılar için günlüğe bakın.</value></data>
   <data name="MsgSelectPlc" xml:space="preserve"><value>Lütfen bir PLC seçin.</value></data>
@@ -751,6 +755,12 @@
   <data name="SetCtlImportedFormat" xml:space="preserve"><value>İçe Aktarılan: {0}</value></data>
   <data name="SetCtlSkippedFormat" xml:space="preserve"><value>Atlanan: {0}</value></data>
   <data name="SetCtlValidationErrorsFormat" xml:space="preserve"><value>Doğrulama hataları: {0}</value></data>
+  <data name="SetCtlAddressesGeneratedFormat" xml:space="preserve"><value>{0} Adres Oluşturuldu</value></data>
+  <data name="SetCtlTagsAssignedToPlcFormat" xml:space="preserve"><value>{0} Etiket Şu PLC'ye Atandı: {1}</value></data>
+  <data name="SetCtlReadyForReadWrite" xml:space="preserve"><value>Okuma / Yazma İçin Hazır.</value></data>
+  <data name="SetCtlWrongPlcFormat" xml:space="preserve"><value>Farklı bir PLC'ye atanmış (yeniden atanmadı): {0}</value></data>
+  <data name="SetCtlImportCancelledNoPlc" xml:space="preserve"><value>İçe aktarma iptal edildi - PLC seçilmedi.</value></data>
+  <data name="SetCtlImportRolledBack" xml:space="preserve"><value>İçe aktarma başarısız oldu ve geri alındı - hiçbir etiket değiştirilmedi.</value></data>
   <data name="SetCtlImportFailed" xml:space="preserve"><value>İçe aktarma başarısız oldu.</value></data>
   <data name="SetCtlPreviewSyncTitle" xml:space="preserve"><value>Senkronizasyonu Önizle</value></data>
   <data name="SetCtlSyncPreview" xml:space="preserve"><value>Senkronizasyon Önizlemesi</value></data>
@@ -1053,6 +1063,8 @@
   <data name="PlcMonBtnDisconnect" xml:space="preserve"><value>Bağlantıyı Kes</value></data>
   <data name="PlcMonLblPlcSelect" xml:space="preserve"><value>PLC</value></data>
   <data name="PlcMonLblDataBlockSelect" xml:space="preserve"><value>Data Block</value></data>
+  <data name="PlcMonAllDataBlocksOption" xml:space="preserve"><value>-- Tüm Data Blokları --</value></data>
+  <data name="PlcMonReadAllTagsOption" xml:space="preserve"><value>-- Tüm Tag'leri Oku --</value></data>
   <data name="PlcDashFormTitle" xml:space="preserve"><value>PLC Durum Panosu</value></data>
   <data name="PlcDashColPlc" xml:space="preserve"><value>PLC</value></data>
   <data name="PlcDashColConnection" xml:space="preserve"><value>Bağlantı</value></data>
@@ -1232,4 +1244,68 @@
   <data name="PlcRptTitle" xml:space="preserve"><value>PLC Bilgi Raporu Servisi</value></data>
   <data name="PlcRptMsgSuccess" xml:space="preserve"><value>PLC bilgi raporu başarıyla oluşturuldu: {0}</value></data>
   <data name="PlcRptMsgFailed" xml:space="preserve"><value>PLC bilgi raporu oluşturulamadı: {0}</value></data>
+  <data name="SnapLblPlc" xml:space="preserve"><value>PLC:</value></data>
+  <data name="SnapLblName" xml:space="preserve"><value>Snapshot Adı:</value></data>
+  <data name="SnapLblDescription" xml:space="preserve"><value>Açıklama:</value></data>
+  <data name="SnapBtnCapture" xml:space="preserve"><value>Snapshot Al</value></data>
+  <data name="SnapBtnRefresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="SnapBtnDelete" xml:space="preserve"><value>Sil</value></data>
+  <data name="SnapBtnCompare" xml:space="preserve"><value>Canlı ile Karşılaştır</value></data>
+  <data name="SnapBtnRestore" xml:space="preserve"><value>PLC'ye Geri Yükle</value></data>
+  <data name="SnapColName" xml:space="preserve"><value>Ad</value></data>
+  <data name="SnapColCreatedAt" xml:space="preserve"><value>Oluşturulma</value></data>
+  <data name="SnapColPlc" xml:space="preserve"><value>PLC</value></data>
+  <data name="SnapColTagCount" xml:space="preserve"><value>Tag</value></data>
+  <data name="SnapGridEmptyMessage" xml:space="preserve"><value>Henüz kaydedilmiş snapshot yok. Bir PLC seçip Snapshot Al'a tıklayın.</value></data>
+  <data name="SnapCompareColTagName" xml:space="preserve"><value>Tag Adı</value></data>
+  <data name="SnapCompareColAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="SnapCompareColDataType" xml:space="preserve"><value>Veri Tipi</value></data>
+  <data name="SnapCompareColSnapshotValue" xml:space="preserve"><value>Snapshot Değeri</value></data>
+  <data name="SnapCompareColCurrentValue" xml:space="preserve"><value>Mevcut Değer</value></data>
+  <data name="SnapCompareColDifference" xml:space="preserve"><value>Fark</value></data>
+  <data name="SnapCompareEmptyMessage" xml:space="preserve"><value>Bir snapshot seçin, sonra Canlı ile Karşılaştır'a tıklayın.</value></data>
+  <data name="SnapSummaryFormat" xml:space="preserve"><value>{0} Aynı, {1} Farklı, {2} Başarısız</value></data>
+  <data name="SnapNoSnapshotSelected" xml:space="preserve"><value>Karşılaştırmak veya geri yüklemek için bir snapshot seçin.</value></data>
+  <data name="SnapMsgNameRequired" xml:space="preserve"><value>Bir snapshot adı girin.</value></data>
+  <data name="SnapMsgNoPlcSelected" xml:space="preserve"><value>Önce bir PLC seçin.</value></data>
+  <data name="SnapMsgCaptureSuccessFormat" xml:space="preserve"><value>'{0}' snapshot'ı alındı: {1}/{2} tag başarıyla okundu.</value></data>
+  <data name="SnapMsgCaptureFailedFormat" xml:space="preserve"><value>Snapshot alınamadı: {0}</value></data>
+  <data name="SnapMsgConfirmRestoreFormat" xml:space="preserve"><value>Bu işlem, '{1}' snapshot'ındaki {0} tag değerini gerçek PLC'ye YAZACAK. Bu işlem geri alınamaz. Devam edilsin mi?</value></data>
+  <data name="SnapMsgConfirmRestoreTitle" xml:space="preserve"><value>PLC'ye Geri Yüklemeyi Onayla</value></data>
+  <data name="SnapMsgRestoreResultFormat" xml:space="preserve"><value>Geri yükleme tamamlandı: {0}/{1} tag başarıyla geri yüklendi.</value></data>
+  <data name="SnapMsgConfirmDeleteFormat" xml:space="preserve"><value>'{0}' snapshot'ı silinsin mi? Bu işlem geri alınamaz.</value></data>
+  <data name="SnapMsgConfirmDeleteTitle" xml:space="preserve"><value>Silmeyi Onayla</value></data>
+  <data name="SnapMsgDeleted" xml:space="preserve"><value>Snapshot silindi.</value></data>
+  <data name="SnapMsgCompareFailedFormat" xml:space="preserve"><value>Karşılaştırma başarısız: {0}</value></data>
+  <data name="AlmRuleAddTitle" xml:space="preserve"><value>Alarm Kuralı Ekle</value></data>
+  <data name="AlmRuleEditTitle" xml:space="preserve"><value>Alarm Kuralını Düzenle</value></data>
+  <data name="AlmRuleLblDataBlock" xml:space="preserve"><value>Data Block:</value></data>
+  <data name="AlmRuleLblTag" xml:space="preserve"><value>Tag:</value></data>
+  <data name="AlmRuleLblOperator" xml:space="preserve"><value>Koşul:</value></data>
+  <data name="AlmRuleLblThreshold" xml:space="preserve"><value>Değer:</value></data>
+  <data name="AlmRuleLblSeverity" xml:space="preserve"><value>Önem Derecesi:</value></data>
+  <data name="AlmRuleLblMessage" xml:space="preserve"><value>Mesaj (opsiyonel):</value></data>
+  <data name="AlmRuleLblEnabled" xml:space="preserve"><value>Etkin</value></data>
+  <data name="AlmRuleBtnSave" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="AlmRuleBtnAdd" xml:space="preserve"><value>Kural Ekle</value></data>
+  <data name="AlmRuleBtnEdit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="AlmRuleBtnDelete" xml:space="preserve"><value>Sil</value></data>
+  <data name="AlmRuleBtnToggle" xml:space="preserve"><value>Devre Dışı Bırak</value></data>
+  <data name="AlmRuleBtnEnable" xml:space="preserve"><value>Etkinleştir</value></data>
+  <data name="AlmRuleColTag" xml:space="preserve"><value>Tag</value></data>
+  <data name="AlmRuleColCondition" xml:space="preserve"><value>Koşul</value></data>
+  <data name="AlmRuleColSeverity" xml:space="preserve"><value>Önem Derecesi</value></data>
+  <data name="AlmRuleColMessage" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="AlmRuleOpEquals" xml:space="preserve"><value>= Eşittir</value></data>
+  <data name="AlmRuleOpNotEquals" xml:space="preserve"><value>≠ Eşit Değildir</value></data>
+  <data name="AlmRuleOpGreaterThan" xml:space="preserve"><value>&gt; Büyüktür</value></data>
+  <data name="AlmRuleOpGreaterThanOrEqual" xml:space="preserve"><value>≥ Büyük veya Eşittir</value></data>
+  <data name="AlmRuleOpLessThan" xml:space="preserve"><value>&lt; Küçüktür</value></data>
+  <data name="AlmRuleOpLessThanOrEqual" xml:space="preserve"><value>≤ Küçük veya Eşittir</value></data>
+  <data name="AlmRuleMsgTagRequired" xml:space="preserve"><value>Bir PLC ve Tag seçin.</value></data>
+  <data name="AlmRuleMsgOperatorRequired" xml:space="preserve"><value>Bir koşul seçin.</value></data>
+  <data name="AlmRuleMsgThresholdRequired" xml:space="preserve"><value>Karşılaştırılacak bir değer girin.</value></data>
+  <data name="AlmRuleEmptyMessage" xml:space="preserve"><value>Henüz alarm kuralı tanımlanmadı. Oluşturmak için Kural Ekle'ye tıklayın.</value></data>
+  <data name="AlmRuleMsgConfirmDeleteFormat" xml:space="preserve"><value>'{0}' için alarm kuralı silinsin mi? Bu işlem geri alınamaz.</value></data>
+  <data name="AlmRuleMsgConfirmDeleteTitle" xml:space="preserve"><value>Silmeyi Onayla</value></data>
 </root>
