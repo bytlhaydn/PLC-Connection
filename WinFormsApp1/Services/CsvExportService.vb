@@ -252,7 +252,7 @@ Public Class CsvExportService
             writes = writes.Take(options.MaxRecords).ToList()
         End If
 
-        Dim headers = New String() {"Timestamp", "Tag Name", "Address", "Previous Value", "New Value", "Status"}
+        Dim headers = New String() {"Timestamp", "Tag Name", "Address", "Previous Value", "New Value", "Status", "User"}
         writer.WriteLine(String.Join(delimiter, headers.Select(Function(h) EscapeCsv(h, delimiter))))
 
         For Each w In writes
@@ -262,7 +262,8 @@ Public Class CsvExportService
                 If(w.Address, ""),
                 If(w.PreviousValue IsNot Nothing, w.PreviousValue.ToString(), ""),
                 If(w.NewValue IsNot Nothing, w.NewValue.ToString(), ""),
-                If(w.Success, "Success", "Failed")
+                If(w.Success, "Success", "Failed"),
+                If(w.Username, "")
             }
             writer.WriteLine(String.Join(delimiter, fields.Select(Function(f) EscapeCsv(f, delimiter))))
         Next

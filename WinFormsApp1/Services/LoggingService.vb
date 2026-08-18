@@ -264,11 +264,38 @@ Public Class LoggingService
 
         sb.AppendLine("========== EXCEPTION ==========")
         sb.AppendLine($"Time        : {DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}")
+        sb.AppendLine($"Type        : {ex.GetType().FullName}")
         sb.AppendLine($"Message     : {ex.Message}")
         sb.AppendLine($"Source      : {ex.Source}")
         sb.AppendLine($"Target      : {ex.TargetSite}")
         sb.AppendLine($"Stack Trace :")
         sb.AppendLine(ex.StackTrace)
+
+        ' A wrapper exception's own Message/StackTrace (e.g. VB's Application
+        ' Framework wrapping whatever New Form1() actually threw) can hide the
+        ' real cause entirely - confirmed against a real report where every
+        ' logged entry stopped at "Create__Instance__[T]" with no trace of
+        ' anything inside Form1's own constructor. Walking InnerException
+        ' recursively is the only way this method can ever show the actual
+        ' root exception instead of just its outermost wrapper.
+        Dim inner As Exception = ex.InnerException
+        Dim depth As Integer = 1
+
+        While inner IsNot Nothing
+
+            sb.AppendLine($"---------- INNER EXCEPTION ({depth}) ----------")
+            sb.AppendLine($"Type        : {inner.GetType().FullName}")
+            sb.AppendLine($"Message     : {inner.Message}")
+            sb.AppendLine($"Source      : {inner.Source}")
+            sb.AppendLine($"Target      : {inner.TargetSite}")
+            sb.AppendLine($"Stack Trace :")
+            sb.AppendLine(inner.StackTrace)
+
+            inner = inner.InnerException
+            depth += 1
+
+        End While
+
         sb.AppendLine("================================")
 
         LogError(sb.ToString(), source)

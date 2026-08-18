@@ -56,6 +56,9 @@ Partial Class PLCMonitorControl
         lblWriteVariable = New Label()
         lblWriteHeader = New Label()
         pnlStatusBar = New Panel()
+        pnlHeader = New Panel()
+        lblPageTitle = New Label()
+        lblPageDescription = New Label()
         pnlConnectionBar.SuspendLayout()
         tblMainSplit.SuspendLayout()
         pnlReadPanel.SuspendLayout()
@@ -85,7 +88,7 @@ Partial Class PLCMonitorControl
         '
         ' btnDisconnect
         '
-        btnDisconnect.BackColor = Color.Firebrick
+        btnDisconnect.BackColor = AppColors.Danger
         btnDisconnect.Cursor = Cursors.Hand
         btnDisconnect.FlatStyle = FlatStyle.Flat
         btnDisconnect.Font = New Font("Segoe UI", 9.5F)
@@ -250,7 +253,7 @@ Partial Class PLCMonitorControl
         '
         ' btnRead
         '
-        btnRead.BackColor = Color.RoyalBlue
+        btnRead.BackColor = AppColors.Primary
         btnRead.Cursor = Cursors.Hand
         btnRead.FlatStyle = FlatStyle.Flat
         btnRead.Font = New Font("Segoe UI", 9.0F)
@@ -344,7 +347,7 @@ Partial Class PLCMonitorControl
         '
         ' btnReadTag
         '
-        btnReadTag.BackColor = Color.RoyalBlue
+        btnReadTag.BackColor = AppColors.Primary
         btnReadTag.Cursor = Cursors.Hand
         btnReadTag.FlatStyle = FlatStyle.Flat
         btnReadTag.Font = New Font("Segoe UI", 9.0F)
@@ -422,6 +425,41 @@ Partial Class PLCMonitorControl
         pnlStatusBar.Size = New Size(1300, 76)
         pnlStatusBar.TabIndex = 2
         '
+        ' pnlHeader
+        '
+        pnlHeader.BackColor = Color.FromArgb(214, 230, 250)
+        pnlHeader.Controls.Add(lblPageTitle)
+        pnlHeader.Controls.Add(lblPageDescription)
+        pnlHeader.Dock = DockStyle.Top
+        pnlHeader.Location = New Point(0, 0)
+        pnlHeader.Name = "pnlHeader"
+        pnlHeader.Size = New Size(1300, 70)
+        pnlHeader.TabIndex = 3
+        '
+        ' lblPageTitle
+        '
+        lblPageTitle.AutoSize = True
+        lblPageTitle.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
+        lblPageTitle.ForeColor = Color.DimGray
+        lblPageTitle.Location = New Point(20, 8)
+        lblPageTitle.Name = "lblPageTitle"
+        lblPageTitle.Size = New Size(105, 30)
+        lblPageTitle.TabIndex = 0
+        lblPageTitle.Tag = "PlcMonPageTitle"
+        lblPageTitle.Text = "PLC Monitor"
+        '
+        ' lblPageDescription
+        '
+        lblPageDescription.AutoSize = True
+        lblPageDescription.Font = New Font("Segoe UI", 9.0F, FontStyle.Italic)
+        lblPageDescription.ForeColor = Color.Gray
+        lblPageDescription.Location = New Point(22, 42)
+        lblPageDescription.Name = "lblPageDescription"
+        lblPageDescription.Size = New Size(390, 15)
+        lblPageDescription.TabIndex = 1
+        lblPageDescription.Tag = "PlcMonPageDescription"
+        lblPageDescription.Text = "Connect to a PLC and read or write tag values live."
+        '
         ' PLCMonitorControl
         '
         AutoScaleDimensions = New SizeF(7F, 15F)
@@ -430,6 +468,7 @@ Partial Class PLCMonitorControl
         Controls.Add(tblMainSplit)
         Controls.Add(pnlStatusBar)
         Controls.Add(pnlConnectionBar)
+        Controls.Add(pnlHeader)
         Name = "PLCMonitorControl"
         Size = New Size(1300, 773)
         pnlConnectionBar.ResumeLayout(False)
@@ -471,5 +510,8 @@ Partial Class PLCMonitorControl
     Friend WithEvents lblValidationFeedback As Label
     Friend WithEvents btnWrite As Button
     Friend WithEvents pnlStatusBar As Panel
+    Friend WithEvents pnlHeader As Panel
+    Friend WithEvents lblPageTitle As Label
+    Friend WithEvents lblPageDescription As Label
 
 End Class

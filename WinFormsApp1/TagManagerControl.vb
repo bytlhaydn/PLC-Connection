@@ -35,6 +35,9 @@ Public Class TagManagerControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         _tagRepository = tagRepository
         _plcConfigurationRepository = plcConfigurationRepository
         _tiaProjectService = tiaProjectService
@@ -401,6 +404,8 @@ Public Class TagManagerControl
 
         Next
 
+        GridEmptyState.ShowIfEmpty(dgvTags, LocalizationService.Instance.Translate(StringKeys.TagMgrNoTagsFound))
+
         RefreshKpiBar()
 
     End Sub
@@ -449,6 +454,10 @@ Public Class TagManagerControl
 
     Private Sub btnAddTag_Click(sender As Object, e As EventArgs) Handles btnAddTag.Click
 
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
+
         Using editor As New TagEditorForm(_tagRepository)
 
             If editor.ShowDialog(Me) = DialogResult.OK Then
@@ -469,6 +478,10 @@ Public Class TagManagerControl
     End Sub
 
     Private Sub btnEditTag_Click(sender As Object, e As EventArgs) Handles btnEditTag.Click
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         If dgvTags.SelectedRows.Count = 0 Then
 
@@ -508,6 +521,10 @@ Public Class TagManagerControl
     ' currently selected rows are deleted together after one confirmation,
     ' matching AssignAddressesSequentially's selection-gathering pattern.
     Private Sub btnDeleteTag_Click(sender As Object, e As EventArgs) Handles btnDeleteTag.Click
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         If dgvTags.SelectedRows.Count = 0 Then
 
@@ -573,6 +590,10 @@ Public Class TagManagerControl
     ' per-Id loop.
     Private Sub btnDeleteAllTags_Click(sender As Object, e As EventArgs) Handles btnDeleteAllTags.Click
 
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
+
         Dim totalCount As Integer = _tagRepository.Count()
 
         If totalCount = 0 Then
@@ -617,6 +638,10 @@ Public Class TagManagerControl
     ' Shared by Enable and Disable so the selection check, repository call
     ' dispatch, and grid refresh only exist once.
     Private Sub SetSelectedTagEnabled(enabled As Boolean)
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         If dgvTags.SelectedRows.Count = 0 Then
 
@@ -665,6 +690,10 @@ Public Class TagManagerControl
     ' it), just reached from the Import dropdown's first item instead of
     ' directly from btnImportTags.Click.
     Private Sub tsmiImportCsv_Click(sender As Object, e As EventArgs) Handles tsmiImportCsv.Click
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         Using dialog As New OpenFileDialog()
 
@@ -729,6 +758,10 @@ Public Class TagManagerControl
     ' PLCConfigurationRepository of its own, but already holds a reference
     ' to this control (_tagManagerPage), which does.
     Public Sub ImportFromTia()
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         Try
 
@@ -956,6 +989,10 @@ Public Class TagManagerControl
     ' TagEditorForm/PLCEditorForm never call Add/Update on their own.
     Private Sub btnAssignPlc_Click(sender As Object, e As EventArgs) Handles btnAssignPlc.Click
 
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
+
         If dgvTags.SelectedRows.Count = 0 Then
 
             MessageBox.Show(LocalizationService.Instance.Translate(StringKeys.TagMgrSelectTag))
@@ -1059,6 +1096,10 @@ Public Class TagManagerControl
     ' track progress and refresh once at the end - not accumulate results
     ' the way TagEditorForm's single-tag Add/Edit flow does.
     Private Sub btnAssignAddress_Click(sender As Object, e As EventArgs) Handles btnAssignAddress.Click
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         If dgvTags.SelectedRows.Count = 0 Then
 

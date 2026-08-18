@@ -20,6 +20,7 @@ Partial Class AlarmRuleControl
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         components = New System.ComponentModel.Container()
+        Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.Name = "AlarmRuleControl"
         Me.Size = New System.Drawing.Size(1000, 700)
     End Sub

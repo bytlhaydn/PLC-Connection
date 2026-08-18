@@ -473,12 +473,13 @@ Public Class PdfReportService
         table.Borders.Color = Colors.LightGray
         table.Format.Font.Size = 8
 
-        table.AddColumn(Unit.FromMillimeter(45)) ' Timestamp
-        table.AddColumn(Unit.FromMillimeter(55)) ' Tag Name
-        table.AddColumn(Unit.FromMillimeter(45)) ' Address
-        table.AddColumn(Unit.FromMillimeter(45)) ' Previous Value
-        table.AddColumn(Unit.FromMillimeter(45)) ' New Value
-        table.AddColumn(Unit.FromMillimeter(35)) ' Status
+        table.AddColumn(Unit.FromMillimeter(38)) ' Timestamp
+        table.AddColumn(Unit.FromMillimeter(48)) ' Tag Name
+        table.AddColumn(Unit.FromMillimeter(38)) ' Address
+        table.AddColumn(Unit.FromMillimeter(38)) ' Previous Value
+        table.AddColumn(Unit.FromMillimeter(38)) ' New Value
+        table.AddColumn(Unit.FromMillimeter(28)) ' Status
+        table.AddColumn(Unit.FromMillimeter(32)) ' User
 
         Dim headerRow = table.AddRow()
         headerRow.HeadingFormat = True
@@ -489,6 +490,7 @@ Public Class PdfReportService
         headerRow.Cells(3).AddParagraph("Previous Value").Format.Font.Color = Colors.White
         headerRow.Cells(4).AddParagraph("New Value").Format.Font.Color = Colors.White
         headerRow.Cells(5).AddParagraph("Status").Format.Font.Color = Colors.White
+        headerRow.Cells(6).AddParagraph("User").Format.Font.Color = Colors.White
 
         For Each w In writes
             Dim row = table.AddRow()
@@ -498,6 +500,7 @@ Public Class PdfReportService
             row.Cells(3).AddParagraph(If(w.PreviousValue IsNot Nothing, w.PreviousValue.ToString(), ""))
             row.Cells(4).AddParagraph(If(w.NewValue IsNot Nothing, w.NewValue.ToString(), ""))
             row.Cells(5).AddParagraph(If(w.Success, "Success", "Failed"))
+            row.Cells(6).AddParagraph(If(w.Username, ""))
         Next
 
     End Sub

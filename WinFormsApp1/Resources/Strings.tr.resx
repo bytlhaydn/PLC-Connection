@@ -32,7 +32,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppTitle" xml:space="preserve">
-    <value>PLC Tanılama Aracı</value>
+    <value>POLAR</value>
   </data>
   <data name="NavDashboard" xml:space="preserve">
     <value>Pano</value>
@@ -697,6 +697,7 @@
   <data name="TrendNoSeriesToRemove" xml:space="preserve"><value>Kaldırılacak Eğilim Serisi yok.</value></data>
   <data name="TrendExportTitle" xml:space="preserve"><value>Eğilim Dışa Aktarma</value></data>
   <data name="TrendExportedPointsFormat" xml:space="preserve"><value>Dışa Aktarılan: {0} nokta</value></data>
+  <data name="WatchNoTags" xml:space="preserve"><value>Gösterilecek etiket yok - bir izleme listesi seçin ya da buna etiket ekleyin.</value></data>
   <data name="WatchSelectWatchListFirst" xml:space="preserve"><value>Lütfen önce bir İzleme Listesi seçin.</value></data>
   <data name="WatchSelectListToRename" xml:space="preserve"><value>Lütfen yeniden adlandırmak için bir İzleme Listesi seçin.</value></data>
   <data name="WatchSelectListToDelete" xml:space="preserve"><value>Lütfen silmek için bir İzleme Listesi seçin.</value></data>
@@ -786,6 +787,7 @@
   <data name="TagMgrBtnDeleteAll" xml:space="preserve"><value>  Tümünü Sil</value></data>
   <data name="TagMgrConfirmDeleteAllFormat" xml:space="preserve"><value>TÜM {0} etiket silinsin mi? Bu işlem geri alınamaz ve mevcut arama/filtre ile sınırlı değildir.</value></data>
   <data name="TagMgrNoTagsToDelete" xml:space="preserve"><value>Silinecek etiket yok.</value></data>
+  <data name="TagMgrNoTagsFound" xml:space="preserve"><value>Mevcut arama/filtreyle eşleşen etiket yok.</value></data>
   <data name="TagMgrImportTitle" xml:space="preserve"><value>Etiketleri İçe Aktar</value></data>
   <data name="TagMgrExportTitle" xml:space="preserve"><value>Etiketleri Dışa Aktar</value></data>
   <data name="TagMgrExportedTagsFormat" xml:space="preserve"><value>Dışa Aktarılan: {0} Etiket</value></data>
@@ -1051,6 +1053,8 @@
   <data name="TagMgrBtnImport" xml:space="preserve"><value>İçe Aktar ▼</value></data>
   <data name="TagMgrBtnExport" xml:space="preserve"><value>Dışa Aktar</value></data>
   <data name="TagMgrBtnAssignPlc" xml:space="preserve"><value>PLC Ata</value></data>
+  <data name="PlcMonPageTitle" xml:space="preserve"><value>PLC İzleme</value></data>
+  <data name="PlcMonPageDescription" xml:space="preserve"><value>Bir PLC'ye bağlanın, tag değerlerini canlı okuyun veya yazın.</value></data>
   <data name="PlcMonGrpWrite" xml:space="preserve"><value>PLC Yazma</value></data>
   <data name="PlcMonLblWriteValue" xml:space="preserve"><value>Yeni Değer :</value></data>
   <data name="PlcMonLblWriteVar" xml:space="preserve"><value>Etiket :</value></data>
@@ -1244,6 +1248,8 @@
   <data name="PlcRptTitle" xml:space="preserve"><value>PLC Bilgi Raporu Servisi</value></data>
   <data name="PlcRptMsgSuccess" xml:space="preserve"><value>PLC bilgi raporu başarıyla oluşturuldu: {0}</value></data>
   <data name="PlcRptMsgFailed" xml:space="preserve"><value>PLC bilgi raporu oluşturulamadı: {0}</value></data>
+  <data name="SnapPageTitle" xml:space="preserve"><value>Anlık Görüntüler</value></data>
+  <data name="SnapPageDescription" xml:space="preserve"><value>PLC etiket değerlerini yakalayın, karşılaştırın ve geri yükleyin.</value></data>
   <data name="SnapLblPlc" xml:space="preserve"><value>PLC:</value></data>
   <data name="SnapLblName" xml:space="preserve"><value>Snapshot Adı:</value></data>
   <data name="SnapLblDescription" xml:space="preserve"><value>Açıklama:</value></data>
@@ -1277,6 +1283,8 @@
   <data name="SnapMsgConfirmDeleteTitle" xml:space="preserve"><value>Silmeyi Onayla</value></data>
   <data name="SnapMsgDeleted" xml:space="preserve"><value>Snapshot silindi.</value></data>
   <data name="SnapMsgCompareFailedFormat" xml:space="preserve"><value>Karşılaştırma başarısız: {0}</value></data>
+  <data name="AlmRulePageTitle" xml:space="preserve"><value>Alarm Kuralları</value></data>
+  <data name="AlmRulePageDescription" xml:space="preserve"><value>Koda dokunmadan etiket bazlı alarm koşulları tanımlayın.</value></data>
   <data name="AlmRuleAddTitle" xml:space="preserve"><value>Alarm Kuralı Ekle</value></data>
   <data name="AlmRuleEditTitle" xml:space="preserve"><value>Alarm Kuralını Düzenle</value></data>
   <data name="AlmRuleLblDataBlock" xml:space="preserve"><value>Data Block:</value></data>
@@ -1308,4 +1316,120 @@
   <data name="AlmRuleEmptyMessage" xml:space="preserve"><value>Henüz alarm kuralı tanımlanmadı. Oluşturmak için Kural Ekle'ye tıklayın.</value></data>
   <data name="AlmRuleMsgConfirmDeleteFormat" xml:space="preserve"><value>'{0}' için alarm kuralı silinsin mi? Bu işlem geri alınamaz.</value></data>
   <data name="AlmRuleMsgConfirmDeleteTitle" xml:space="preserve"><value>Silmeyi Onayla</value></data>
+  <data name="LoginWelcomeTitle" xml:space="preserve"><value>POLAR</value></data>
+  <data name="LoginBrandTagline" xml:space="preserve"><value>PLC Tanılama ve İzleme Platformu</value></data>
+  <data name="LoginBrandFeature1" xml:space="preserve"><value>Gerçek zamanlı PLC izleme</value></data>
+  <data name="LoginBrandFeature2" xml:space="preserve"><value>Alarm ve bildirim yönetimi</value></data>
+  <data name="LoginBrandFeature3" xml:space="preserve"><value>Trend analizi ve raporlama</value></data>
+  <data name="LoginBrandFeature4" xml:space="preserve"><value>Geçmiş veri kayıtları</value></data>
+  <data name="LoginBrandFeature5" xml:space="preserve"><value>Çoklu PLC desteği</value></data>
+  <data name="LoginBrandFeature6" xml:space="preserve"><value>Güvenli iletişim</value></data>
+  <data name="LoginVersionText" xml:space="preserve"><value>Sürüm 1.0</value></data>
+  <data name="LoginCopyrightText" xml:space="preserve"><value>© 2026</value></data>
+  <data name="LoginTitle" xml:space="preserve"><value>Giriş Yap</value></data>
+  <data name="LoginSubtitle" xml:space="preserve"><value>Tekrar hoş geldiniz.
+Devam etmek için giriş yapın.</value></data>
+  <data name="LoginRegisterTitle" xml:space="preserve"><value>Hesap Oluştur</value></data>
+  <data name="LoginRegisterSubtitle" xml:space="preserve"><value>Kayıt olmak için bilgilerinizi girin.</value></data>
+  <data name="LoginChangePasswordTitle" xml:space="preserve"><value>Şifre Değiştir</value></data>
+  <data name="LoginChangePasswordSubtitle" xml:space="preserve"><value>Devam etmeden önce yeni bir şifre belirlemelisiniz.</value></data>
+  <data name="LoginLblFullName" xml:space="preserve"><value>Ad Soyad</value></data>
+  <data name="LoginLblCompanyName" xml:space="preserve"><value>Şirket Adı</value></data>
+  <data name="LoginLblEmail" xml:space="preserve"><value>E-posta</value></data>
+  <data name="LoginLblUsername" xml:space="preserve"><value>Kullanıcı Adı</value></data>
+  <data name="LoginLblPassword" xml:space="preserve"><value>Şifre</value></data>
+  <data name="LoginLblNewPassword" xml:space="preserve"><value>Yeni Şifre</value></data>
+  <data name="LoginLblConfirmPassword" xml:space="preserve"><value>Şifre Tekrar</value></data>
+  <data name="LoginBtnLogin" xml:space="preserve"><value>Giriş Yap</value></data>
+  <data name="LoginBtnRegister" xml:space="preserve"><value>Kayıt Ol</value></data>
+  <data name="LoginBtnChangePassword" xml:space="preserve"><value>Şifreyi Değiştir</value></data>
+  <data name="LoginBtnExit" xml:space="preserve"><value>Çıkış</value></data>
+  <data name="LoginLinkGoToRegister" xml:space="preserve"><value>Yeni hesap oluştur</value></data>
+  <data name="LoginLinkGoToLogin" xml:space="preserve"><value>Zaten hesabınız var mı? Giriş Yapın</value></data>
+  <data name="LoginErrCredentialsRequired" xml:space="preserve"><value>Kullanıcı adı ve şifre girin.</value></data>
+  <data name="LoginErrInvalidCredentials" xml:space="preserve"><value>Kullanıcı adı veya şifre hatalı.</value></data>
+  <data name="LoginErrUsernameRequired" xml:space="preserve"><value>Bir kullanıcı adı girin.</value></data>
+  <data name="LoginErrFullNameRequired" xml:space="preserve"><value>Ad soyad girin.</value></data>
+  <data name="LoginErrCompanyNameRequired" xml:space="preserve"><value>Bir şirket adı girin.</value></data>
+  <data name="LoginErrEmailRequired" xml:space="preserve"><value>Geçerli bir e-posta adresi girin.</value></data>
+  <data name="LoginErrPasswordTooShort" xml:space="preserve"><value>Şifre en az 6 karakter olmalı.</value></data>
+  <data name="LoginErrPasswordMismatch" xml:space="preserve"><value>Şifreler eşleşmiyor.</value></data>
+  <data name="MsgAccessDeniedTitle" xml:space="preserve"><value>Yetkiniz Yok</value></data>
+  <data name="MsgAccessDeniedBody" xml:space="preserve"><value>Hesap rolünüz bu işlemi yapmaya yetkili değil.</value></data>
+  <data name="NavUsers" xml:space="preserve"><value>Kullanıcı Yönetimi</value></data>
+  <data name="NavLogout" xml:space="preserve"><value>Çıkış Yap</value></data>
+  <data name="LogoutConfirmTitle" xml:space="preserve"><value>Çıkış Yap</value></data>
+  <data name="LogoutConfirmBody" xml:space="preserve"><value>Çıkış yapmak istediğinize emin misiniz?</value></data>
+  <data name="UsrMgrNoUsers" xml:space="preserve"><value>Henüz kullanıcı hesabı yok - ilkini oluşturmak için "Ekle"ye tıklayın.</value></data>
+  <data name="UsrMgrPageTitle" xml:space="preserve"><value>Kullanıcı Yönetimi</value></data>
+  <data name="UsrMgrPageDescription" xml:space="preserve"><value>Operatör ve mühendis hesapları ekleyin, düzenleyin veya devre dışı bırakın.</value></data>
+  <data name="UsrMgrAddTitle" xml:space="preserve"><value>Kullanıcı Ekle</value></data>
+  <data name="UsrMgrEditTitle" xml:space="preserve"><value>Kullanıcıyı Düzenle</value></data>
+  <data name="UsrMgrLblDisplayName" xml:space="preserve"><value>Görünen Ad</value></data>
+  <data name="UsrMgrLblRole" xml:space="preserve"><value>Rol</value></data>
+  <data name="UsrMgrLblActive" xml:space="preserve"><value>Aktif</value></data>
+  <data name="UsrMgrErrUsernameTaken" xml:space="preserve"><value>Bu kullanıcı adı zaten kullanılıyor.</value></data>
+  <data name="UsrMgrBtnAdd" xml:space="preserve"><value>Kullanıcı Ekle</value></data>
+  <data name="UsrMgrBtnEdit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="UsrMgrBtnResetPassword" xml:space="preserve"><value>Şifreyi Sıfırla</value></data>
+  <data name="UsrMgrBtnToggleActive" xml:space="preserve"><value>Pasifleştir</value></data>
+  <data name="UsrMgrBtnActivate" xml:space="preserve"><value>Aktifleştir</value></data>
+  <data name="UsrMgrBtnDelete" xml:space="preserve"><value>Sil</value></data>
+  <data name="UsrMgrColCreatedAt" xml:space="preserve"><value>Oluşturulma</value></data>
+  <data name="UsrMgrMsgConfirmDeleteFormat" xml:space="preserve"><value>'{0}' kullanıcısı silinsin mi? Bu işlem geri alınamaz.</value></data>
+  <data name="UsrMgrMsgConfirmDeleteTitle" xml:space="preserve"><value>Silmeyi Onayla</value></data>
+  <data name="UsrMgrResetPasswordForFormat" xml:space="preserve"><value>'{0}' için yeni bir şifre belirleyin.</value></data>
+  <data name="NavWriteHistory" xml:space="preserve"><value>Yazma Geçmişi</value></data>
+  <data name="WhPageTitle" xml:space="preserve"><value>Yazma Geçmişi</value></data>
+  <data name="WhPageDescription" xml:space="preserve"><value>Bu uygulamadan bir PLC'ye yazılmış her etiket değeri, en yeniden eskiye.</value></data>
+  <data name="WhColTimestamp" xml:space="preserve"><value>Zaman</value></data>
+  <data name="WhColAddress" xml:space="preserve"><value>Adres</value></data>
+  <data name="WhColPreviousValue" xml:space="preserve"><value>Önceki Değer</value></data>
+  <data name="WhColNewValue" xml:space="preserve"><value>Yeni Değer</value></data>
+  <data name="WhColUser" xml:space="preserve"><value>Kullanıcı</value></data>
+  <data name="WhEmptyMessage" xml:space="preserve"><value>Henüz kaydedilmiş bir yazma işlemi yok.</value></data>
+  <data name="WhRowCountFormat" xml:space="preserve"><value>En son {1} yazımdan {0} tanesi gösteriliyor.</value></data>
+  <data name="NavEmail" xml:space="preserve"><value>E-posta Bildirimleri</value></data>
+  <data name="PageEmailTitle" xml:space="preserve"><value>E-posta Bildirimleri</value></data>
+  <data name="PageEmailDescription" xml:space="preserve"><value>Bir alarm tetiklendiğinde e-posta gönderir.</value></data>
+  <data name="EmailChkEnabled" xml:space="preserve"><value>Alarmlar için e-posta bildirimlerini etkinleştir</value></data>
+  <data name="EmailLblHost" xml:space="preserve"><value>SMTP Sunucusu</value></data>
+  <data name="EmailLblPort" xml:space="preserve"><value>SMTP Portu</value></data>
+  <data name="EmailChkUseSsl" xml:space="preserve"><value>SSL / TLS Kullan</value></data>
+  <data name="EmailLblUsername" xml:space="preserve"><value>Kullanıcı Adı</value></data>
+  <data name="EmailLblPassword" xml:space="preserve"><value>Şifre</value></data>
+  <data name="EmailLblFrom" xml:space="preserve"><value>Gönderen Adres</value></data>
+  <data name="EmailLblTo" xml:space="preserve"><value>Alıcı Adresler</value></data>
+  <data name="EmailLblToHint" xml:space="preserve"><value>Birden fazla adresi noktalı virgül (;) ile ayırın</value></data>
+  <data name="EmailLblMinSeverity" xml:space="preserve"><value>Minimum Önem Derecesi</value></data>
+  <data name="EmailBtnSendTest" xml:space="preserve"><value>Test E-postası Gönder</value></data>
+  <data name="EmailErrHostRequired" xml:space="preserve"><value>SMTP Sunucusu gereklidir.</value></data>
+  <data name="EmailErrPortRange" xml:space="preserve"><value>SMTP Portu 1 ile 65535 arasında olmalıdır.</value></data>
+  <data name="EmailErrFromInvalid" xml:space="preserve"><value>Gönderen Adres geçerli bir e-posta adresi olmalıdır.</value></data>
+  <data name="EmailErrToRequired" xml:space="preserve"><value>En az bir alıcı adresi gereklidir.</value></data>
+  <data name="EmailErrToInvalidFormat" xml:space="preserve"><value>"{0}" geçerli bir alıcı e-posta adresi değil.</value></data>
+  <data name="EmailTestMissingFields" xml:space="preserve"><value>Test e-postası göndermeden önce SMTP Sunucusu, Gönderen Adres ve en az bir alıcı adresi girin.</value></data>
+  <data name="EmailTestSubject" xml:space="preserve"><value>POLAR - Test E-postası</value></data>
+  <data name="EmailTestBody" xml:space="preserve"><value>Bu, POLAR'ın alarm e-posta bildirimi ayarlarından gönderilen bir test e-postasıdır. Bunu aldıysanız SMTP yapılandırmanız çalışıyor demektir.</value></data>
+  <data name="EmailTestSuccess" xml:space="preserve"><value>Test e-postası başarıyla gönderildi.</value></data>
+  <data name="NavReports" xml:space="preserve"><value>Raporlar</value></data>
+  <data name="RepPageTitle" xml:space="preserve"><value>Raporlar</value></data>
+  <data name="RepPageDescription" xml:space="preserve"><value>PLC ve sistem raporlarını PDF, Excel veya CSV olarak oluşturup dışa aktarın, ya da doğrudan yazdırın.</value></data>
+  <data name="RepLblType" xml:space="preserve"><value>Rapor Türü</value></data>
+  <data name="RepChkUseDateRange" xml:space="preserve"><value>Tarih aralığına göre filtrele</value></data>
+  <data name="RepLblStartDate" xml:space="preserve"><value>Başlangıç Tarihi</value></data>
+  <data name="RepLblEndDate" xml:space="preserve"><value>Bitiş Tarihi</value></data>
+  <data name="RepBtnExportPdf" xml:space="preserve"><value>PDF Dışa Aktar</value></data>
+  <data name="RepBtnExportExcel" xml:space="preserve"><value>Excel Dışa Aktar</value></data>
+  <data name="RepBtnExportCsv" xml:space="preserve"><value>CSV Dışa Aktar</value></data>
+  <data name="RepBtnPrintPreview" xml:space="preserve"><value>Yazdırma Önizleme</value></data>
+  <data name="RepExportTitle" xml:space="preserve"><value>Rapor Dışa Aktarma</value></data>
+  <data name="RepPrintFailedFormat" xml:space="preserve"><value>Yazdırma önizlemesi başarısız oldu: {0}</value></data>
+  <data name="RepTypeAlarmHistory" xml:space="preserve"><value>Alarm Geçmişi</value></data>
+  <data name="RepTypeRuntimeStatistics" xml:space="preserve"><value>Çalışma Zamanı İstatistikleri</value></data>
+  <data name="RepTypePlcStatus" xml:space="preserve"><value>PLC Durumu</value></data>
+  <data name="RepTypeTagReadHistory" xml:space="preserve"><value>Etiket Okuma Geçmişi</value></data>
+  <data name="RepTypeTagWriteHistory" xml:space="preserve"><value>Etiket Yazma Geçmişi</value></data>
+  <data name="RepTypeHistoricalAnalytics" xml:space="preserve"><value>Geçmiş Analitiği</value></data>
+  <data name="RepTypeSystemHealth" xml:space="preserve"><value>Sistem Sağlığı</value></data>
 </root>

@@ -92,6 +92,9 @@ Public Class DashboardControl
         _runtimeStatisticsService = runtimeStatisticsService
         _performanceDashboardService = performanceDashboardService
 
+        GradientBackground.Apply(pnlContent, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         BuildLayout()
 
         AddHandler _dashboardService.OverviewChanged, AddressOf DashboardService_OverviewChanged
@@ -204,7 +207,7 @@ Public Class DashboardControl
     ' right) - the button's position never depends on the card's real
     ' width being known yet, since Dock=Right is recomputed on every real
     ' layout pass rather than fixed at creation time.
-    Private Function AddCardHeader(card As Panel, title As String, Optional actionButton As Button = Nothing) As Panel
+    Private Function AddCardHeader(card As Panel, title As String, Optional actionButton As Button = Nothing, Optional icon As IconType? = Nothing) As Panel
 
         Dim header As New Panel() With {.Dock = DockStyle.Top, .Height = 46}
 
@@ -212,11 +215,15 @@ Public Class DashboardControl
             .Text = title,
             .Dock = DockStyle.Left,
             .AutoSize = True,
-            .Padding = New Padding(15, 16, 0, 0),
+            .Padding = New Padding(If(icon.HasValue, 41, 15), 16, 0, 0),
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
             .ForeColor = Color.Black
         }
         header.Controls.Add(titleLbl)
+
+        If icon.HasValue Then
+            AddTitleIcon(header, icon.Value, New Point(15, 14))
+        End If
 
         If actionButton IsNot Nothing Then
 
@@ -240,11 +247,15 @@ Public Class DashboardControl
 
     End Function
 
-    Private Function CreateCardTitle(text As String) As Label
+    ' hasIcon shifts the title text right to leave room for a 20px icon -
+    ' the icon itself is added separately (AddTitleIcon) by the caller right
+    ' after parenting this Label, since a Label handed back by this function
+    ' has no Parent yet to add a sibling PictureBox to.
+    Private Function CreateCardTitle(text As String, Optional hasIcon As Boolean = False) As Label
 
         Return New Label() With {
             .Text = text,
-            .Location = New Point(20, 14),
+            .Location = New Point(If(hasIcon, 46, 20), 14),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
             .ForeColor = Color.Black
@@ -252,13 +263,29 @@ Public Class DashboardControl
 
     End Function
 
-    Private Function AddKpiTile(parent As TableLayoutPanel, col As Integer, row As Integer, caption As String, key As String, accentColor As Color) As Panel
+    Private Sub AddTitleIcon(parent As Control, icon As IconType, location As Point)
+
+        Dim pic As New PictureBox() With {
+            .Image = IconService.Instance.GetIcon(icon, New IconOptions With {.Size = 18, .TintColor = Color.FromArgb(70, 70, 70)}),
+            .Size = New Size(20, 20),
+            .SizeMode = PictureBoxSizeMode.CenterImage,
+            .BackColor = Color.Transparent,
+            .Location = location
+        }
+
+        parent.Controls.Add(pic)
+
+    End Sub
+
+    Private Function AddKpiTile(parent As TableLayoutPanel, col As Integer, row As Integer, caption As String, key As String, accentColor As Color, Optional icon As IconType? = Nothing) As Panel
 
         Dim mini As New Panel() With {.Dock = DockStyle.Fill, .Margin = New Padding(4), .BackColor = Color.FromArgb(246, 248, 250)}
 
+        Dim topStripe As New Panel() With {.Dock = DockStyle.Top, .Height = 3, .BackColor = accentColor}
+
         Dim captionLbl As New Label() With {
             .Text = caption,
-            .Dock = DockStyle.Top,
+            .Dock = DockStyle.Bottom,
             .Height = 22,
             .Font = New Font("Segoe UI", 8.0F),
             .ForeColor = Color.Gray,
@@ -268,7 +295,7 @@ Public Class DashboardControl
         Dim valueLbl As New Label() With {
             .Text = "--",
             .Dock = DockStyle.Fill,
-            .Font = New Font("Segoe UI", 15.0F, FontStyle.Bold),
+            .Font = New Font("Segoe UI", 17.0F, FontStyle.Bold),
             .ForeColor = accentColor,
             .TextAlign = ContentAlignment.MiddleCenter,
             .AutoEllipsis = True
@@ -276,6 +303,21 @@ Public Class DashboardControl
 
         mini.Controls.Add(valueLbl)
         mini.Controls.Add(captionLbl)
+        mini.Controls.Add(topStripe)
+
+        If icon.HasValue Then
+
+            Dim pic As New PictureBox() With {
+                .Image = IconService.Instance.GetIcon(icon.Value, New IconOptions With {.Size = 15, .TintColor = accentColor}),
+                .Dock = DockStyle.Top,
+                .Height = 22,
+                .SizeMode = PictureBoxSizeMode.CenterImage,
+                .BackColor = Color.Transparent
+            }
+            mini.Controls.Add(pic)
+
+        End If
+
         _values(key) = valueLbl
 
         parent.Controls.Add(mini, col, row)
@@ -330,19 +372,19 @@ Public Class DashboardControl
         Next
         tiles.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
 
-        AddKpiTile(tiles, 0, 0, "Overall Health", "OverallHealth", Color.DimGray)
-        AddKpiTile(tiles, 1, 0, "Communication", "CommHealth", Color.DimGray)
-        AddKpiTile(tiles, 2, 0, "PLC Health", "PlcHealth", Color.DimGray)
-        AddKpiTile(tiles, 3, 0, "System Health", "SystemHealthScore", Color.DimGray)
-        AddKpiTile(tiles, 4, 0, "Performance Score", "PerformanceScore", Color.DimGray)
+        AddKpiTile(tiles, 0, 0, "Overall Health", "OverallHealth", Color.DimGray, IconType.KpiSystemHealth)
+        AddKpiTile(tiles, 1, 0, "Communication", "CommHealth", Color.DimGray, IconType.SettingsCommunication)
+        AddKpiTile(tiles, 2, 0, "PLC Health", "PlcHealth", Color.DimGray, IconType.PlcDevice)
+        AddKpiTile(tiles, 3, 0, "System Health", "SystemHealthScore", Color.DimGray, IconType.StatusInfo)
+        AddKpiTile(tiles, 4, 0, "Performance Score", "PerformanceScore", Color.DimGray, IconType.KpiThroughput)
 
         card.Controls.Add(tiles)
 
         AddInfoRowInline(card, 20, 191, "Total PLCs", "SummaryTotalPlcs")
         AddInfoRowInline(card, 220, 191, "Disconnected", "SummaryDisconnected")
 
-        AddCardHeader(card, "System Health")
-        FinalizeCard(card, Color.RoyalBlue)
+        AddCardHeader(card, "System Health", icon:=IconType.KpiSystemHealth)
+        FinalizeCard(card, AppColors.Primary)
 
         Return card
 
@@ -410,9 +452,9 @@ Public Class DashboardControl
         Next
         tiles.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
 
-        AddKpiTile(tiles, 0, 0, "Total Reads", "TotalReads", Color.RoyalBlue)
-        AddKpiTile(tiles, 1, 0, "Success Rate", "SuccessRate", Color.SeaGreen)
-        AddKpiTile(tiles, 2, 0, "Failed", "FailedReads", Color.Firebrick)
+        AddKpiTile(tiles, 0, 0, "Total Reads", "TotalReads", AppColors.Primary, IconType.ActionSearch)
+        AddKpiTile(tiles, 1, 0, "Success Rate", "SuccessRate", Color.SeaGreen, IconType.StatusSuccess)
+        AddKpiTile(tiles, 2, 0, "Failed", "FailedReads", AppColors.Danger, IconType.StatusError)
 
         card.Controls.Add(tiles)
 
@@ -421,8 +463,8 @@ Public Class DashboardControl
         y = AddInfoRow(card, y, "Current / Min / Max", "ReadLatencyRange")
         AddInfoRow(card, y, "Last Read Time", "LastReadTime")
 
-        AddCardHeader(card, "Read Statistics", btnResetStatistics)
-        FinalizeCard(card, Color.RoyalBlue)
+        AddCardHeader(card, "Read Statistics", btnResetStatistics, IconType.ActionSearch)
+        FinalizeCard(card, AppColors.Primary)
 
         Return card
 
@@ -444,9 +486,9 @@ Public Class DashboardControl
         Next
         tiles.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
 
-        AddKpiTile(tiles, 0, 0, "Total Writes", "TotalWrites", Color.FromArgb(230, 126, 34))
-        AddKpiTile(tiles, 1, 0, "Success Rate", "WriteSuccessRate", Color.SeaGreen)
-        AddKpiTile(tiles, 2, 0, "Failed", "FailedWrites", Color.Firebrick)
+        AddKpiTile(tiles, 0, 0, "Total Writes", "TotalWrites", Color.FromArgb(230, 126, 34), IconType.ActionSave)
+        AddKpiTile(tiles, 1, 0, "Success Rate", "WriteSuccessRate", Color.SeaGreen, IconType.StatusSuccess)
+        AddKpiTile(tiles, 2, 0, "Failed", "FailedWrites", AppColors.Danger, IconType.StatusError)
 
         card.Controls.Add(tiles)
 
@@ -455,7 +497,7 @@ Public Class DashboardControl
         y = AddInfoRow(card, y, "Pending Writes", "PendingWrites")
         AddInfoRow(card, y, "Last Write Time", "LastWriteTime")
 
-        AddCardHeader(card, "Write Statistics", btnResetWriteStatistics)
+        AddCardHeader(card, "Write Statistics", btnResetWriteStatistics, IconType.ActionSave)
         FinalizeCard(card, Color.FromArgb(230, 126, 34))
 
         Return card
@@ -480,12 +522,12 @@ Public Class DashboardControl
         Next
         tiles.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
 
-        AddKpiTile(tiles, 0, 0, "Total", "TotalAlarms", Color.DimGray)
-        AddKpiTile(tiles, 1, 0, "Active", "ActiveAlarmsStat", Color.Firebrick)
-        AddKpiTile(tiles, 2, 0, "Cleared", "ClearedAlarms", Color.SeaGreen)
-        AddKpiTile(tiles, 3, 0, "High", "HighPriority", Color.Firebrick)
-        AddKpiTile(tiles, 4, 0, "Medium", "MediumPriority", Color.DarkOrange)
-        AddKpiTile(tiles, 5, 0, "Low", "LowPriority", Color.Goldenrod)
+        AddKpiTile(tiles, 0, 0, "Total", "TotalAlarms", Color.DimGray, IconType.AlarmBell)
+        AddKpiTile(tiles, 1, 0, "Active", "ActiveAlarmsStat", AppColors.Danger, IconType.AlarmActive)
+        AddKpiTile(tiles, 2, 0, "Cleared", "ClearedAlarms", Color.SeaGreen, IconType.AlarmCleared)
+        AddKpiTile(tiles, 3, 0, "High", "HighPriority", AppColors.Danger, IconType.StatusWarning)
+        AddKpiTile(tiles, 4, 0, "Medium", "MediumPriority", Color.DarkOrange, IconType.StatusWarning)
+        AddKpiTile(tiles, 5, 0, "Low", "LowPriority", Color.Goldenrod, IconType.StatusWarning)
 
         card.Controls.Add(tiles)
 
@@ -513,8 +555,8 @@ Public Class DashboardControl
         card.Controls.Add(mostRecentValue)
         _values("MostRecentAlarm") = mostRecentValue
 
-        AddCardHeader(card, "Alarm Statistics", btnResetAlarmStatistics)
-        FinalizeCard(card, Color.Firebrick)
+        AddCardHeader(card, "Alarm Statistics", btnResetAlarmStatistics, IconType.AlarmBell)
+        FinalizeCard(card, AppColors.Danger)
 
         Return card
 
@@ -533,7 +575,7 @@ Public Class DashboardControl
             .BackColor = Color.White,
             .Text = "  ▶  Advanced Details (Connection Analytics, Runtime, Performance)",
             .Font = New Font("Segoe UI", 10.0F, FontStyle.Bold),
-            .ForeColor = Color.RoyalBlue,
+            .ForeColor = AppColors.Primary,
             .TextAlign = ContentAlignment.MiddleLeft,
             .Cursor = Cursors.Hand,
             .Margin = New Padding(0, 0, 0, 20)
@@ -622,7 +664,8 @@ Public Class DashboardControl
         }
 
         Dim card As Panel = CreateCardShell(50 + rows.Length * 26 + 10)
-        card.Controls.Add(CreateCardTitle("Connection Analytics"))
+        card.Controls.Add(CreateCardTitle("Connection Analytics", hasIcon:=True))
+        AddTitleIcon(card, IconType.PlcConnect, New Point(16, 12))
 
         Dim y As Integer = 50
         For Each r As String() In rows
@@ -650,7 +693,8 @@ Public Class DashboardControl
         }
 
         Dim card As Panel = CreateCardShell(50 + rows.Length * 26 + 10)
-        card.Controls.Add(CreateCardTitle("Runtime Statistics"))
+        card.Controls.Add(CreateCardTitle("Runtime Statistics", hasIcon:=True))
+        AddTitleIcon(card, IconType.KpiThroughput, New Point(16, 12))
 
         Dim y As Integer = 50
         For Each r As String() In rows
@@ -678,7 +722,8 @@ Public Class DashboardControl
         }
 
         Dim card As Panel = CreateCardShell(50 + CInt(Math.Ceiling(rows.Length / 3.0)) * 26 + 10)
-        card.Controls.Add(CreateCardTitle("Performance Overview (Detail)"))
+        card.Controls.Add(CreateCardTitle("Performance Overview (Detail)", hasIcon:=True))
+        AddTitleIcon(card, IconType.ReportChart, New Point(16, 12))
 
         Dim colWidth As Integer = 390
         For i As Integer = 0 To rows.Length - 1

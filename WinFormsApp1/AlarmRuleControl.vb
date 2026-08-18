@@ -14,6 +14,9 @@ Public Class AlarmRuleControl
     Private ReadOnly _plcConfigurationRepository As PLCConfigurationRepository
     Private ReadOnly _alarmService As AlarmService
 
+    Private pnlHeader As Panel
+    Private lblPageTitle As Label
+    Private lblPageDescription As Label
     Private pnlTop As Panel
     Private dgvRules As DataGridView
     Private btnAddRule As Button
@@ -28,12 +31,17 @@ Public Class AlarmRuleControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+
         _alarmRuleRepository = alarmRuleRepository
         _tagRepository = tagRepository
         _plcConfigurationRepository = plcConfigurationRepository
         _alarmService = alarmService
 
         BuildUi()
+
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         ApplyLocalizedText()
         RefreshRuleList()
 
@@ -55,15 +63,46 @@ Public Class AlarmRuleControl
 
     Private Sub BuildUi()
 
-        pnlTop = New Panel() With {.Dock = DockStyle.Top, .Height = 48}
+        BackColor = Color.FromArgb(214, 230, 250)
+
+        pnlHeader = New Panel() With {
+            .Dock = DockStyle.Top,
+            .Height = 70,
+            .BackColor = Color.FromArgb(214, 230, 250)
+        }
+
+        lblPageTitle = New Label() With {
+            .Location = New Point(20, 8),
+            .AutoSize = True,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = Color.DimGray,
+            .Tag = "AlmRulePageTitle"
+        }
+
+        lblPageDescription = New Label() With {
+            .Location = New Point(22, 42),
+            .AutoSize = True,
+            .Font = New Font("Segoe UI", 9.0F, FontStyle.Italic),
+            .ForeColor = Color.Gray,
+            .Tag = "AlmRulePageDescription"
+        }
+
+        pnlHeader.Controls.AddRange({lblPageDescription, lblPageTitle})
+
+        pnlTop = New Panel() With {.Dock = DockStyle.Top, .Height = 48, .BackColor = Color.White}
 
         btnAddRule = New Button() With {
             .Location = New Point(16, 8),
             .Size = New Size(140, 32),
-            .BackColor = Color.FromArgb(37, 99, 235),
+            .BackColor = AppColors.Primary,
             .ForeColor = Color.White,
             .FlatStyle = FlatStyle.Flat,
-            .Cursor = Cursors.Hand
+            .Cursor = Cursors.Hand,
+            .Image = IconService.Instance.GetIcon(IconType.ActionAdd, New IconOptions With {.Size = 16, .TintColor = Color.White}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(10, 0, 0, 0)
         }
         btnAddRule.FlatAppearance.BorderSize = 0
         AddHandler btnAddRule.Click, AddressOf BtnAddRule_Click
@@ -71,29 +110,43 @@ Public Class AlarmRuleControl
         btnEditRule = New Button() With {
             .Location = New Point(164, 8),
             .Size = New Size(110, 32),
+            .BackColor = Color.FromArgb(241, 245, 249),
             .FlatStyle = FlatStyle.Flat,
             .Cursor = Cursors.Hand,
-            .Enabled = False
+            .Enabled = False,
+            .Image = IconService.Instance.GetIcon(IconType.ActionEdit, New IconOptions With {.Size = 16}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(10, 0, 0, 0)
         }
+        btnEditRule.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225)
         AddHandler btnEditRule.Click, AddressOf BtnEditRule_Click
 
         btnToggleEnabled = New Button() With {
             .Location = New Point(282, 8),
             .Size = New Size(140, 32),
+            .BackColor = Color.FromArgb(241, 245, 249),
             .FlatStyle = FlatStyle.Flat,
             .Cursor = Cursors.Hand,
             .Enabled = False
         }
+        btnToggleEnabled.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225)
         AddHandler btnToggleEnabled.Click, AddressOf BtnToggleEnabled_Click
 
         btnDeleteRule = New Button() With {
             .Location = New Point(430, 8),
             .Size = New Size(110, 32),
-            .BackColor = Color.FromArgb(220, 38, 38),
+            .BackColor = AppColors.Danger,
             .ForeColor = Color.White,
             .FlatStyle = FlatStyle.Flat,
             .Cursor = Cursors.Hand,
-            .Enabled = False
+            .Enabled = False,
+            .Image = IconService.Instance.GetIcon(IconType.ActionDelete, New IconOptions With {.Size = 16, .TintColor = Color.White}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(10, 0, 0, 0)
         }
         btnDeleteRule.FlatAppearance.BorderSize = 0
         AddHandler btnDeleteRule.Click, AddressOf BtnDeleteRule_Click
@@ -118,7 +171,7 @@ Public Class AlarmRuleControl
         dgvRules.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
         dgvRules.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         dgvRules.DefaultCellStyle.Font = New Font("Segoe UI", 9.0F)
-        dgvRules.RowTemplate.Height = 30
+        dgvRules.RowTemplate.Height = 32
 
         Dim colStatus As New DataGridViewImageColumn() With {.Name = "colRuleStatus", .HeaderText = "", .ImageLayout = DataGridViewImageCellLayout.Zoom, .FillWeight = 6}
         dgvRules.Columns.AddRange(
@@ -135,6 +188,7 @@ Public Class AlarmRuleControl
 
         Controls.Add(dgvRules)
         Controls.Add(pnlTop)
+        Controls.Add(pnlHeader)
 
     End Sub
 
@@ -290,7 +344,14 @@ Public Class AlarmRuleControl
 
     End Sub
 
+    ' The single chokepoint both the Add/Edit buttons and the grid's own
+    ' CellDoubleClick funnel through - the role gate lives here once instead
+    ' of being duplicated at every call site.
     Private Sub OpenEditor(existingRule As AlarmRule)
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         Using editor As New AlarmRuleEditorForm(_tagRepository, _plcConfigurationRepository)
 
@@ -316,6 +377,10 @@ Public Class AlarmRuleControl
 
     Private Sub BtnToggleEnabled_Click(sender As Object, e As EventArgs)
 
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
+
         Dim rule As AlarmRule = GetSelectedRule()
         If rule Is Nothing Then Return
 
@@ -331,6 +396,10 @@ Public Class AlarmRuleControl
     End Sub
 
     Private Sub BtnDeleteRule_Click(sender As Object, e As EventArgs)
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         Dim rule As AlarmRule = GetSelectedRule()
         If rule Is Nothing Then Return

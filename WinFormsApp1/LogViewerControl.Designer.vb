@@ -166,7 +166,7 @@ Partial Class LogViewerControl
         '
         ' btnClear
         '
-        btnClear.BackColor = Color.Firebrick
+        btnClear.BackColor = AppColors.Danger
         btnClear.Cursor = Cursors.Hand
         btnClear.FlatStyle = FlatStyle.Flat
         btnClear.Font = New Font("Segoe UI", 9.0F)
@@ -197,7 +197,7 @@ Partial Class LogViewerControl
         '
         ' btnOpenLogFolder
         '
-        btnOpenLogFolder.BackColor = Color.RoyalBlue
+        btnOpenLogFolder.BackColor = AppColors.Primary
         btnOpenLogFolder.Cursor = Cursors.Hand
         btnOpenLogFolder.FlatStyle = FlatStyle.Flat
         btnOpenLogFolder.Font = New Font("Segoe UI", 9.0F)
@@ -464,7 +464,7 @@ Partial Class LogViewerControl
         '
         ' btnApplyFilter
         '
-        btnApplyFilter.BackColor = Color.RoyalBlue
+        btnApplyFilter.BackColor = AppColors.Primary
         btnApplyFilter.Cursor = Cursors.Hand
         btnApplyFilter.FlatStyle = FlatStyle.Flat
         btnApplyFilter.Font = New Font("Segoe UI", 9.0F)

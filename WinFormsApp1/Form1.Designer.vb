@@ -186,7 +186,7 @@ Partial Class Form1
         ' lblActiveAlarmCount
         ' 
         lblActiveAlarmCount.AutoSize = True
-        lblActiveAlarmCount.Font = New Font("Bernard MT Condensed", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lblActiveAlarmCount.Font = New Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
         lblActiveAlarmCount.Location = New Point(25, 233)
         lblActiveAlarmCount.Name = "lblActiveAlarmCount"
         lblActiveAlarmCount.Size = New Size(78, 13)
@@ -196,7 +196,7 @@ Partial Class Form1
         ' lblAlarmStatus
         ' 
         lblAlarmStatus.AutoSize = True
-        lblAlarmStatus.Font = New Font("Bernard MT Condensed", 9.0F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
+        lblAlarmStatus.Font = New Font("Segoe UI", 9.0F, FontStyle.Regular, GraphicsUnit.Point, CByte(0))
         lblAlarmStatus.ForeColor = Color.Green
         lblAlarmStatus.Location = New Point(22, 204)
         lblAlarmStatus.Name = "lblAlarmStatus"
@@ -732,6 +732,7 @@ Partial Class Form1
         colHistoryNewValue.HeaderText = "New Value"
         colHistoryNewValue.Name = "colHistoryNewValue"
         btnLogViewer = New Label()
+        btnWriteHistory = New Label()
         btnSnapshots = New Label()
         btnAlarmRules = New Label()
         btnAlarmReports = New Label()
@@ -739,6 +740,9 @@ Partial Class Form1
         btnAlarmTimeline = New Label()
         btnAlarmHistory = New Label()
         btnSettings = New Label()
+        btnUsers = New Label()
+        btnReports = New Label()
+        btnEmailNotifications = New Label()
         btnTrend = New Label()
         btnPlcManager = New Label()
         btnWatchTable = New Label()
@@ -755,6 +759,10 @@ Partial Class Form1
         '
         pnlMenu.BackColor = Color.FromArgb(30, 41, 59)
         pnlMenu.Controls.Add(btnSettings)
+        pnlMenu.Controls.Add(btnEmailNotifications)
+        pnlMenu.Controls.Add(btnUsers)
+        pnlMenu.Controls.Add(btnReports)
+        pnlMenu.Controls.Add(btnWriteHistory)
         pnlMenu.Controls.Add(btnSnapshots)
         pnlMenu.Controls.Add(btnLogViewer)
         pnlMenu.Controls.Add(btnTrend)
@@ -819,6 +827,22 @@ Partial Class Form1
         btnSnapshots.TabIndex = 16
         btnSnapshots.Tag = "NavSnapshots"
         btnSnapshots.Text = "Snapshots"
+        '
+        ' btnWriteHistory
+        '
+        btnWriteHistory.BackColor = Color.FromArgb(30, 41, 59)
+        btnWriteHistory.Cursor = Cursors.Hand
+        btnWriteHistory.Dock = DockStyle.Top
+        btnWriteHistory.FlatStyle = FlatStyle.Flat
+        btnWriteHistory.Font = New Font("Segoe UI", 10.0F)
+        btnWriteHistory.ForeColor = Color.White
+        btnWriteHistory.Location = New Point(0, 840)
+        btnWriteHistory.Name = "btnWriteHistory"
+        btnWriteHistory.Padding = New Padding(20, 10, 0, 0)
+        btnWriteHistory.Size = New Size(240, 50)
+        btnWriteHistory.TabIndex = 17
+        btnWriteHistory.Tag = "NavWriteHistory"
+        btnWriteHistory.Text = "Write History"
         '
         ' btnAlarmReports
         ' 
@@ -915,7 +939,55 @@ Partial Class Form1
         btnSettings.TabIndex = 9
         btnSettings.Tag = "NavSettings"
         btnSettings.Text = "Settings"
-        ' 
+        '
+        ' btnUsers
+        '
+        btnUsers.BackColor = Color.FromArgb(30, 41, 59)
+        btnUsers.Cursor = Cursors.Hand
+        btnUsers.Dock = DockStyle.Top
+        btnUsers.FlatStyle = FlatStyle.Flat
+        btnUsers.Font = New Font("Segoe UI", 10.0F)
+        btnUsers.ForeColor = Color.White
+        btnUsers.Location = New Point(0, 940)
+        btnUsers.Name = "btnUsers"
+        btnUsers.Padding = New Padding(20, 10, 0, 0)
+        btnUsers.Size = New Size(240, 50)
+        btnUsers.TabIndex = 21
+        btnUsers.Tag = "NavUsers"
+        btnUsers.Text = "User Management"
+        '
+        ' btnReports
+        '
+        btnReports.BackColor = Color.FromArgb(30, 41, 59)
+        btnReports.Cursor = Cursors.Hand
+        btnReports.Dock = DockStyle.Top
+        btnReports.FlatStyle = FlatStyle.Flat
+        btnReports.Font = New Font("Segoe UI", 10.0F)
+        btnReports.ForeColor = Color.White
+        btnReports.Location = New Point(0, 890)
+        btnReports.Name = "btnReports"
+        btnReports.Padding = New Padding(20, 10, 0, 0)
+        btnReports.Size = New Size(240, 50)
+        btnReports.TabIndex = 18
+        btnReports.Tag = "NavReports"
+        btnReports.Text = "Reports"
+        '
+        ' btnEmailNotifications
+        '
+        btnEmailNotifications.BackColor = Color.FromArgb(30, 41, 59)
+        btnEmailNotifications.Cursor = Cursors.Hand
+        btnEmailNotifications.Dock = DockStyle.Top
+        btnEmailNotifications.FlatStyle = FlatStyle.Flat
+        btnEmailNotifications.Font = New Font("Segoe UI", 10.0F)
+        btnEmailNotifications.ForeColor = Color.White
+        btnEmailNotifications.Location = New Point(0, 990)
+        btnEmailNotifications.Name = "btnEmailNotifications"
+        btnEmailNotifications.Padding = New Padding(20, 10, 0, 0)
+        btnEmailNotifications.Size = New Size(240, 50)
+        btnEmailNotifications.TabIndex = 22
+        btnEmailNotifications.Tag = "NavEmail"
+        btnEmailNotifications.Text = "Email Notifications"
+        '
         ' btnTrend
         ' 
         btnTrend.BackColor = Color.FromArgb(30, 41, 59)
@@ -1046,15 +1118,15 @@ Partial Class Form1
         ' 
         lblTitle.AutoSize = True
         lblTitle.Dock = DockStyle.Top
-        lblTitle.Font = New Font("Segoe UI", 16.0F)
+        lblTitle.Font = New Font("Segoe UI", 13.0F, FontStyle.Bold)
         lblTitle.ForeColor = Color.White
         lblTitle.Location = New Point(0, 0)
         lblTitle.Name = "lblTitle"
-        lblTitle.Padding = New Padding(20, 10, 0, 0)
+        lblTitle.Padding = New Padding(20, 14, 0, 14)
         lblTitle.Size = New Size(221, 40)
         lblTitle.TabIndex = 1
         lblTitle.Tag = "AppTitle"
-        lblTitle.Text = "PLC Diagnostic Tool"
+        lblTitle.Text = "POLAR"
         lblTitle.TextAlign = ContentAlignment.MiddleCenter
         ' 
         ' pnlContent
@@ -1087,7 +1159,7 @@ Partial Class Form1
         MinimumSize = New Size(1400, 800)
         Name = "Form1"
         StartPosition = FormStartPosition.CenterScreen
-        Text = "form1"
+        Text = "POLAR"
         GroupConnection.ResumeLayout(False)
         GroupConnection.PerformLayout()
         grpRead.ResumeLayout(False)
@@ -1184,6 +1256,10 @@ Partial Class Form1
     Friend WithEvents btnAlarmRules As Label
     Friend WithEvents btnLogViewer As Label
     Friend WithEvents btnSnapshots As Label
+    Friend WithEvents btnWriteHistory As Label
+    Friend WithEvents btnReports As Label
+    Friend WithEvents btnUsers As Label
+    Friend WithEvents btnEmailNotifications As Label
     Friend WithEvents btnPlcManager As Label
     Friend WithEvents btnTagManager As Label
     Friend WithEvents btnWatchTable As Label

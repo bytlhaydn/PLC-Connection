@@ -251,7 +251,7 @@ Partial Class PLCManagerControl
         '
         ' btnEditPlc
         '
-        btnEditPlc.BackColor = Color.RoyalBlue
+        btnEditPlc.BackColor = AppColors.Primary
         btnEditPlc.Cursor = Cursors.Hand
         btnEditPlc.Enabled = True
         btnEditPlc.FlatStyle = FlatStyle.Flat
@@ -268,7 +268,7 @@ Partial Class PLCManagerControl
         '
         ' btnDeletePlc
         '
-        btnDeletePlc.BackColor = Color.Firebrick
+        btnDeletePlc.BackColor = AppColors.Danger
         btnDeletePlc.Cursor = Cursors.Hand
         btnDeletePlc.Enabled = True
         btnDeletePlc.FlatStyle = FlatStyle.Flat
@@ -319,7 +319,7 @@ Partial Class PLCManagerControl
         '
         ' btnStartPolling
         '
-        btnStartPolling.BackColor = Color.RoyalBlue
+        btnStartPolling.BackColor = AppColors.Primary
         btnStartPolling.Cursor = Cursors.Hand
         btnStartPolling.Enabled = True
         btnStartPolling.FlatStyle = FlatStyle.Flat

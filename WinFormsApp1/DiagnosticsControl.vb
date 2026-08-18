@@ -103,7 +103,12 @@ Public Class DiagnosticsControl
     Private _warningsContainer As Panel
     Private _advancedContent As Panel
     Private _advancedToggle As Label
-    Private _advancedExpanded As Boolean = False
+    ' Visual polish pass: expanded by default now - the collapsed default
+    ' from the original "keep the primary screen focused" design left the
+    ' page looking sparse (Health/Communication/Performance/Warnings alone
+    ' don't fill a modern 1080p+ window), and every one of these 6 cards is
+    ' real, already-tracked data the operator can act on, not filler.
+    Private _advancedExpanded As Boolean = True
     Private _healthAccentBar As Control
 
     Public Sub New(
@@ -113,6 +118,9 @@ Public Class DiagnosticsControl
         runtimeStatisticsService As RuntimeStatisticsService)
 
         InitializeComponent()
+
+        GradientBackground.Apply(pnlContent, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
 
         _plcService = plcService
         _pollingService = pollingService
@@ -196,17 +204,35 @@ Public Class DiagnosticsControl
 
     End Sub
 
-    Private Function CreateCardTitle(text As String) As Label
+    ' hasIcon shifts the title text right to leave room for a 20px icon -
+    ' the icon itself is added separately (AddTitleIcon) by the caller right
+    ' after parenting this Label, since a Label handed back by this function
+    ' has no Parent yet to add a sibling PictureBox to.
+    Private Function CreateCardTitle(text As String, Optional hasIcon As Boolean = False) As Label
 
         Return New Label() With {
             .Text = text,
-            .Location = New Point(20, 14),
+            .Location = New Point(If(hasIcon, 46, 20), 14),
             .AutoSize = True,
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
             .ForeColor = Color.Black
         }
 
     End Function
+
+    Private Sub AddTitleIcon(parent As Control, icon As IconType, location As Point)
+
+        Dim pic As New PictureBox() With {
+            .Image = IconService.Instance.GetIcon(icon, New IconOptions With {.Size = 18, .TintColor = Color.FromArgb(70, 70, 70)}),
+            .Size = New Size(20, 20),
+            .SizeMode = PictureBoxSizeMode.CenterImage,
+            .BackColor = Color.Transparent,
+            .Location = location
+        }
+
+        parent.Controls.Add(pic)
+
+    End Sub
 
     ' A fixed-height Dock=Top strip for the title, used instead of
     ' CreateCardTitle (an absolute-positioned Label) wherever the rest of
@@ -215,7 +241,7 @@ Public Class DiagnosticsControl
     ' to know to leave room for an absolute-positioned title floating on
     ' top of it, and (since the content was added after the title) would
     ' paint over it.
-    Private Function AddCardHeader(card As Panel, title As String) As Panel
+    Private Function AddCardHeader(card As Panel, title As String, Optional icon As IconType? = Nothing) As Panel
 
         Dim header As New Panel() With {.Dock = DockStyle.Top, .Height = 46}
 
@@ -223,11 +249,15 @@ Public Class DiagnosticsControl
             .Text = title,
             .Dock = DockStyle.Left,
             .AutoSize = True,
-            .Padding = New Padding(15, 16, 0, 0),
+            .Padding = New Padding(If(icon.HasValue, 41, 15), 16, 0, 0),
             .Font = New Font("Segoe UI", 12.0F, FontStyle.Bold),
             .ForeColor = Color.Black
         }
         header.Controls.Add(titleLbl)
+
+        If icon.HasValue Then
+            AddTitleIcon(header, icon.Value, New Point(15, 14))
+        End If
 
         card.Controls.Add(header)
 
@@ -243,7 +273,8 @@ Public Class DiagnosticsControl
     Private Function BuildHealthCard() As Panel
 
         Dim card As Panel = CreateCardShell(190)
-        card.Controls.Add(CreateCardTitle("System Health"))
+        card.Controls.Add(CreateCardTitle("System Health", hasIcon:=True))
+        AddTitleIcon(card, IconType.KpiSystemHealth, New Point(16, 12))
 
         pnlStatusLed.Location = New Point(20, 50)
         pnlStatusLed.Size = New Size(56, 56)
@@ -346,30 +377,32 @@ Public Class DiagnosticsControl
         Next
         row.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
 
-        row.Controls.Add(AddKpiCard("Avg Latency", "AvgLatencyKpi", Color.RoyalBlue), 0, 0)
-        row.Controls.Add(AddKpiCard("Read Success", "ReadSuccessKpi", Color.SeaGreen), 1, 0)
-        row.Controls.Add(AddKpiCard("Write Success", "WriteSuccessKpi", Color.SeaGreen), 2, 0)
-        row.Controls.Add(AddKpiCard("Comm Errors", "CommErrorsKpi", Color.Firebrick), 3, 0)
+        row.Controls.Add(AddKpiCard("Avg Latency", "AvgLatencyKpi", AppColors.Primary, IconType.KpiThroughput), 0, 0)
+        row.Controls.Add(AddKpiCard("Read Success", "ReadSuccessKpi", Color.SeaGreen, IconType.ActionSearch), 1, 0)
+        row.Controls.Add(AddKpiCard("Write Success", "WriteSuccessKpi", Color.SeaGreen, IconType.ActionSave), 2, 0)
+        row.Controls.Add(AddKpiCard("Comm Errors", "CommErrorsKpi", AppColors.Danger, IconType.StatusError), 3, 0)
 
         card.Controls.Add(row)
 
         ' Added after row (Dock=Top stacking: most-recently-added claims
         ' its edge first/outermost), so the header ends up above the tiles
         ' instead of underneath them.
-        AddCardHeader(card, "Communication")
-        FinalizeCard(card, Color.RoyalBlue)
+        AddCardHeader(card, "Communication", IconType.SettingsCommunication)
+        FinalizeCard(card, AppColors.Primary)
 
         Return card
 
     End Function
 
-    Private Function AddKpiCard(caption As String, key As String, accentColor As Color) As Panel
+    Private Function AddKpiCard(caption As String, key As String, accentColor As Color, Optional icon As IconType? = Nothing) As Panel
 
         Dim mini As New Panel() With {.Dock = DockStyle.Fill, .Margin = New Padding(4), .BackColor = Color.FromArgb(246, 248, 250)}
 
+        Dim topStripe As New Panel() With {.Dock = DockStyle.Top, .Height = 3, .BackColor = accentColor}
+
         Dim captionLbl As New Label() With {
             .Text = caption,
-            .Dock = DockStyle.Top,
+            .Dock = DockStyle.Bottom,
             .Height = 22,
             .Font = New Font("Segoe UI", 8.0F),
             .ForeColor = Color.Gray,
@@ -379,7 +412,7 @@ Public Class DiagnosticsControl
         Dim valueLbl As New Label() With {
             .Text = "--",
             .Dock = DockStyle.Fill,
-            .Font = New Font("Segoe UI", 15.0F, FontStyle.Bold),
+            .Font = New Font("Segoe UI", 18.0F, FontStyle.Bold),
             .ForeColor = accentColor,
             .TextAlign = ContentAlignment.MiddleCenter,
             .AutoEllipsis = True
@@ -387,6 +420,21 @@ Public Class DiagnosticsControl
 
         mini.Controls.Add(valueLbl)
         mini.Controls.Add(captionLbl)
+        mini.Controls.Add(topStripe)
+
+        If icon.HasValue Then
+
+            Dim pic As New PictureBox() With {
+                .Image = IconService.Instance.GetIcon(icon.Value, New IconOptions With {.Size = 16, .TintColor = accentColor}),
+                .Dock = DockStyle.Top,
+                .Height = 24,
+                .SizeMode = PictureBoxSizeMode.CenterImage,
+                .BackColor = Color.Transparent
+            }
+            mini.Controls.Add(pic)
+
+        End If
+
         _values(key) = valueLbl
 
         Return mini
@@ -396,7 +444,8 @@ Public Class DiagnosticsControl
     Private Function BuildPerformanceCard() As Panel
 
         Dim card As New Panel() With {.Dock = DockStyle.Fill, .BackColor = Color.White, .Margin = New Padding(8, 0, 0, 0), .BorderStyle = BorderStyle.FixedSingle}
-        card.Controls.Add(CreateCardTitle("Performance"))
+        card.Controls.Add(CreateCardTitle("Performance", hasIcon:=True))
+        AddTitleIcon(card, IconType.KpiThroughput, New Point(16, 12))
 
         Dim y As Integer = 56
         y = AddProgressRow(card, y, "CPU Usage", "Cpu")
@@ -488,7 +537,8 @@ Public Class DiagnosticsControl
     Private Function BuildWarningsCard() As Panel
 
         Dim card As New Panel() With {.Dock = DockStyle.Top, .BackColor = Color.White, .Height = 100, .Margin = New Padding(0, 0, 0, 16), .BorderStyle = BorderStyle.FixedSingle}
-        card.Controls.Add(CreateCardTitle("Warnings && Active Problems"))
+        card.Controls.Add(CreateCardTitle("Warnings && Active Problems", hasIcon:=True))
+        AddTitleIcon(card, IconType.AlarmBell, New Point(16, 12))
 
         ' Anchor=Left only (no Right/guessed Size) - see AddProgressRow's
         ' comment for why. The warning rows inside are all AutoSize Labels
@@ -517,9 +567,9 @@ Public Class DiagnosticsControl
             .Dock = DockStyle.Top,
             .Height = 40,
             .BackColor = Color.White,
-            .Text = "  ▶  Advanced Diagnostics",
+            .Text = "  ▼  Advanced Diagnostics",
             .Font = New Font("Segoe UI", 10.0F, FontStyle.Bold),
-            .ForeColor = Color.RoyalBlue,
+            .ForeColor = AppColors.Primary,
             .TextAlign = ContentAlignment.MiddleLeft,
             .Cursor = Cursors.Hand,
             .Margin = New Padding(0, 0, 0, 16)
@@ -550,7 +600,7 @@ Public Class DiagnosticsControl
             .Dock = DockStyle.Top,
             .AutoSize = True,
             .AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            .Visible = False,
+            .Visible = True,
             .Margin = New Padding(0)
         }
         _advancedContent = outer
@@ -631,7 +681,8 @@ Public Class DiagnosticsControl
         }
 
         Dim card As Panel = CreateCardShell(50 + rows.Length * 26 + 10)
-        card.Controls.Add(CreateCardTitle("General && Network"))
+        card.Controls.Add(CreateCardTitle("General && Network", hasIcon:=True))
+        AddTitleIcon(card, IconType.PlcDevice, New Point(16, 12))
 
         Dim y As Integer = 50
         For Each r As String() In rows
@@ -664,7 +715,8 @@ Public Class DiagnosticsControl
         }
 
         Dim card As Panel = CreateCardShell(50 + rows.Length * 26 + 10)
-        card.Controls.Add(CreateCardTitle("Connection Statistics"))
+        card.Controls.Add(CreateCardTitle("Connection Statistics", hasIcon:=True))
+        AddTitleIcon(card, IconType.ReportChart, New Point(16, 12))
 
         Dim y As Integer = 50
         For Each r As String() In rows
@@ -680,7 +732,8 @@ Public Class DiagnosticsControl
     Private Function BuildNetworkQualityCard() As Panel
 
         Dim card As Panel = CreateCardShell(260)
-        card.Controls.Add(CreateCardTitle("Network Quality"))
+        card.Controls.Add(CreateCardTitle("Network Quality", hasIcon:=True))
+        AddTitleIcon(card, IconType.SettingsCommunication, New Point(16, 12))
 
         pnlQualityLed.Location = New Point(20, 54)
         pnlQualityLed.Size = New Size(22, 22)
@@ -721,7 +774,7 @@ Public Class DiagnosticsControl
             y = AddInfoRow(card, y, r(0), r(1))
         Next
 
-        FinalizeCard(card, Color.RoyalBlue)
+        FinalizeCard(card, AppColors.Primary)
 
         Return card
 
@@ -743,14 +796,15 @@ Public Class DiagnosticsControl
         }
 
         Dim card As Panel = CreateCardShell(50 + rows.Length * 26 + 10)
-        card.Controls.Add(CreateCardTitle("Communication Errors (Detail)"))
+        card.Controls.Add(CreateCardTitle("Communication Errors (Detail)", hasIcon:=True))
+        AddTitleIcon(card, IconType.StatusError, New Point(16, 12))
 
         Dim y As Integer = 50
         For Each r As String() In rows
             y = AddInfoRow(card, y, r(0), r(1))
         Next
 
-        FinalizeCard(card, Color.Firebrick)
+        FinalizeCard(card, AppColors.Danger)
 
         Return card
 
@@ -771,14 +825,15 @@ Public Class DiagnosticsControl
         }
 
         Dim card As Panel = CreateCardShell(50 + rows.Length * 26 + 10)
-        card.Controls.Add(CreateCardTitle("Read Performance"))
+        card.Controls.Add(CreateCardTitle("Read Performance", hasIcon:=True))
+        AddTitleIcon(card, IconType.ActionSearch, New Point(16, 12))
 
         Dim y As Integer = 50
         For Each r As String() In rows
             y = AddInfoRow(card, y, r(0), r(1))
         Next
 
-        FinalizeCard(card, Color.RoyalBlue)
+        FinalizeCard(card, AppColors.Primary)
 
         Return card
 
@@ -797,7 +852,8 @@ Public Class DiagnosticsControl
         }
 
         Dim card As Panel = CreateCardShell(50 + rows.Length * 26 + 10)
-        card.Controls.Add(CreateCardTitle("Write Performance"))
+        card.Controls.Add(CreateCardTitle("Write Performance", hasIcon:=True))
+        AddTitleIcon(card, IconType.ActionSave, New Point(16, 12))
 
         Dim y As Integer = 50
         For Each r As String() In rows
@@ -2078,10 +2134,17 @@ Public Class DiagnosticsControl
             .ForeColor = color
         }
 
+        ' MaximumSize forces real word-wrap instead of the label silently
+        ' growing past the container's own 1180px width (see BuildWarningsCard) -
+        ' a long communication-error message (S7.Net/socket exception text,
+        ' sometimes itself multi-line) used to run off the card's right edge
+        ' or get clipped at the bottom because the fixed "+24" below assumed
+        ' every row was exactly one line tall.
         Dim messageLbl As New Label() With {
             .Text = text,
             .Location = New Point(18, y),
             .AutoSize = True,
+            .MaximumSize = New Size(1140, 0),
             .Font = New Font("Segoe UI", 9.0F),
             .ForeColor = Color.Black
         }
@@ -2089,7 +2152,13 @@ Public Class DiagnosticsControl
         _warningsContainer.Controls.Add(dot)
         _warningsContainer.Controls.Add(messageLbl)
 
-        Return y + 24
+        ' messageLbl.Height already reflects however many lines the
+        ' MaximumSize wrap actually produced, once its Text/MaximumSize are
+        ' both set (both are, above) - using it instead of a flat 24
+        ' constant is what lets RefreshWarningsPanel's own
+        ' "_warningsContainer.Parent.Height = Math.Max(100, y + 60)" size the
+        ' card tall enough for wrapped text instead of clipping it.
+        Return y + Math.Max(24, messageLbl.Height + 8)
 
     End Function
 

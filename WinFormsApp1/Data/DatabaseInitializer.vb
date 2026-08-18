@@ -38,6 +38,10 @@ Public Class DatabaseInitializer
             CreateApplicationSettingsTable(connection)
             CreateTagsTable(connection)
             CreateAlarmRulesTable(connection)
+            CreateUsersTable(connection)
+            CreateWatchListsTable(connection)
+            CreateWatchListTagsTable(connection)
+            CreateTrendSeriesTable(connection)
 
         End Using
 
@@ -157,8 +161,17 @@ Public Class DatabaseInitializer
                 PreviousValue TEXT,
                 NewValue TEXT,
                 WriteDurationMs INTEGER,
-                Success INTEGER NOT NULL
+                Success INTEGER NOT NULL,
+                Username TEXT
             );")
+
+        ' Additive migration: Username was added after this table itself
+        ' first shipped (Sprint 22.3 predates User accounts entirely), so
+        ' CREATE TABLE IF NOT EXISTS above is a no-op against a database
+        ' that already has a TagWriteHistory table without this column.
+        ' Existing rows simply get NULL - "no account was signed in yet
+        ' when this write happened" is an honest answer, not a guess.
+        AddColumnIfMissing(connection, "TagWriteHistory", "Username", "TEXT")
 
     End Sub
 
@@ -223,6 +236,118 @@ Public Class DatabaseInitializer
                 Enabled INTEGER NOT NULL,
                 CreatedAt TEXT NOT NULL
             );")
+
+    End Sub
+
+    ' Columns mirror Models\User.vb. One row per account, upserted by Id -
+    ' Username carries its own UNIQUE constraint so UserRepository can rely on
+    ' the database itself to reject a duplicate login name, not just its own
+    ' in-memory check.
+    Private Sub CreateUsersTable(connection As SqliteConnection)
+
+        ExecuteDdl(connection,
+            "CREATE TABLE IF NOT EXISTS Users (
+                Id TEXT PRIMARY KEY,
+                Username TEXT NOT NULL UNIQUE,
+                CompanyName TEXT,
+                Email TEXT,
+                PasswordHash TEXT NOT NULL,
+                PasswordSalt TEXT NOT NULL,
+                Role TEXT NOT NULL,
+                DisplayName TEXT,
+                CreatedAt TEXT NOT NULL,
+                IsActive INTEGER NOT NULL,
+                MustChangePassword INTEGER NOT NULL
+            );")
+
+        ' Additive migration: CompanyName/Email were added after the Users
+        ' table itself first shipped, so CREATE TABLE IF NOT EXISTS above is
+        ' a no-op against a database that already has a Users table without
+        ' these two columns. Existing rows simply get NULL for both -
+        ' UserRepository already treats them as optional.
+        AddColumnIfMissing(connection, "Users", "CompanyName", "TEXT")
+        AddColumnIfMissing(connection, "Users", "Email", "TEXT")
+
+    End Sub
+
+    ' Columns mirror Models\WatchList.vb. One row per Watch List, upserted
+    ' by Id - WatchListRepository owns every read/write against this table.
+    ' Confirmed via a real "does this persist?" report that WatchList/
+    ' WatchListTags/TrendSeries had never had a table at all (unlike Tags/
+    ' AlarmRules/Users above): WatchListRepository/TrendService were both
+    ' genuinely in-memory-only, so every Watch List and every Trend Series
+    ' a user built was silently gone on the next launch.
+    Private Sub CreateWatchListsTable(connection As SqliteConnection)
+
+        ExecuteDdl(connection,
+            "CREATE TABLE IF NOT EXISTS WatchLists (
+                Id TEXT PRIMARY KEY,
+                Name TEXT NOT NULL,
+                Description TEXT,
+                CreatedAt TEXT NOT NULL
+            );")
+
+    End Sub
+
+    ' Columns mirror Models\WatchTag.vb - one row per Tag reference inside
+    ' a Watch List (never a copy of the Tag itself, only TagId).
+    Private Sub CreateWatchListTagsTable(connection As SqliteConnection)
+
+        ExecuteDdl(connection,
+            "CREATE TABLE IF NOT EXISTS WatchListTags (
+                Id TEXT PRIMARY KEY,
+                WatchListId TEXT NOT NULL,
+                TagId TEXT NOT NULL,
+                DisplayOrder INTEGER NOT NULL
+            );")
+
+    End Sub
+
+    ' Columns mirror Models\TrendSeries.vb - which Tags are currently
+    ' pinned to the Trend chart, so the chart's own tag selection survives
+    ' an application restart (the actual historical point data underneath
+    ' each Series is intentionally NOT persisted here - TrendHistoryService's
+    ' in-memory circular buffer stays exactly as it already was, matching
+    ' how a live trend view (not a historian) is expected to behave; only
+    ' "which Tags was I trending" is worth remembering across a restart).
+    Private Sub CreateTrendSeriesTable(connection As SqliteConnection)
+
+        ExecuteDdl(connection,
+            "CREATE TABLE IF NOT EXISTS TrendSeries (
+                TagId TEXT PRIMARY KEY,
+                TagName TEXT,
+                ColorArgb INTEGER NOT NULL,
+                Visible INTEGER NOT NULL
+            );")
+
+    End Sub
+
+    Private Sub AddColumnIfMissing(connection As SqliteConnection, tableName As String, columnName As String, columnType As String)
+
+        Dim columnExists As Boolean = False
+
+        Using command As SqliteCommand = connection.CreateCommand()
+
+            command.CommandText = $"PRAGMA table_info({tableName});"
+
+            Using reader As SqliteDataReader = command.ExecuteReader()
+
+                While reader.Read()
+
+                    If String.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase) Then
+                        columnExists = True
+                        Exit While
+                    End If
+
+                End While
+
+            End Using
+
+        End Using
+
+        If Not columnExists Then
+            ExecuteDdl(connection, $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnType};")
+        End If
 
     End Sub
 

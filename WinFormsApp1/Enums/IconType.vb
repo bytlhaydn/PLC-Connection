@@ -18,6 +18,9 @@ Public Enum IconType
     NavPlcManager
     NavTrend
     NavSettings
+    NavUsers
+    NavEmail
+    NavReports
 
     ' Dashboard / KPI cards
     KpiConnectedPlcs

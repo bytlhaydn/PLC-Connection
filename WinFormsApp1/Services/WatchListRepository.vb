@@ -1,17 +1,31 @@
+Imports Microsoft.Data.Sqlite
+
 ' Single source of truth for Watch Lists and the Tag references they
-' contain - the same architecture TagRepository/PLCConfigurationRepository
-' already established: private in-memory Lists, with every caller going
-' through GetAll/GetById/Add/Update/Delete instead of touching a collection
-' directly. Holds no Tag data of its own - WatchTag only stores a TagId,
-' so TagRepository remains the single owner of every Tag's actual fields.
-' No PLC communication, no persistence, no timers - purely structural
-' storage that Sprint 16.2 (Live Value Monitoring) will read from without
-' needing any change to these methods.
+' contain - same repository/DatabaseManager pattern TagRepository/
+' AlarmRuleRepository already use (Sprint 16.1 originally shipped this as
+' purely in-memory Lists with no persistence at all; a real "does Watch
+' Table survive a restart?" report confirmed every Watch List a user built
+' was silently gone the next time the app launched - fixed here). The
+' in-memory _watchLists/_watchTags Lists are now a read-optimized cache
+' loaded once at construction and kept in sync with the WatchLists/
+' WatchListTags tables by every mutating method below. Holds no Tag data
+' of its own - WatchTag only stores a TagId, so TagRepository remains the
+' single owner of every Tag's actual fields.
 Public Class WatchListRepository
 
     Private ReadOnly _watchLists As New List(Of WatchList)
 
     Private ReadOnly _watchTags As New List(Of WatchTag)
+
+    Private ReadOnly _databaseManager As DatabaseManager
+
+    Public Sub New(databaseManager As DatabaseManager)
+
+        _databaseManager = databaseManager
+
+        Load()
+
+    End Sub
 
     Public Function GetAll() As IReadOnlyList(Of WatchList)
 
@@ -50,6 +64,7 @@ Public Class WatchListRepository
     Public Sub Add(watchList As WatchList)
 
         _watchLists.Add(watchList)
+        SaveWatchList(watchList)
 
     End Sub
 
@@ -68,6 +83,8 @@ Public Class WatchListRepository
         existing.Name = watchList.Name
         existing.Description = watchList.Description
 
+        SaveWatchList(existing)
+
     End Sub
 
     ' Removes the Watch List itself and every WatchTag reference that
@@ -85,6 +102,25 @@ Public Class WatchListRepository
         _watchLists.Remove(existing)
 
         _watchTags.RemoveAll(Function(wt) wt.WatchListId = id)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                Using command As SqliteCommand = connection.CreateCommand()
+                    command.Transaction = transaction
+                    command.CommandText = "DELETE FROM WatchListTags WHERE WatchListId = $watchListId;"
+                    command.Parameters.AddWithValue("$watchListId", id.ToString())
+                    command.ExecuteNonQuery()
+                End Using
+
+                Using command As SqliteCommand = connection.CreateCommand()
+                    command.Transaction = transaction
+                    command.CommandText = "DELETE FROM WatchLists WHERE Id = $id;"
+                    command.Parameters.AddWithValue("$id", id.ToString())
+                    command.ExecuteNonQuery()
+                End Using
+
+            End Sub)
 
     End Sub
 
@@ -120,6 +156,7 @@ Public Class WatchListRepository
         }
 
         _watchTags.Add(watchTag)
+        SaveWatchTag(watchTag)
 
     End Sub
 
@@ -143,6 +180,147 @@ Public Class WatchListRepository
         End If
 
         _watchTags.Remove(existing)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+                    command.CommandText = "DELETE FROM WatchListTags WHERE Id = $id;"
+                    command.Parameters.AddWithValue("$id", watchTagId.ToString())
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
+
+    End Sub
+
+    Private Sub Load()
+
+        Try
+
+            _watchLists.Clear()
+            _watchTags.Clear()
+
+            Using connection As SqliteConnection = _databaseManager.CreateConnection()
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.CommandText = "SELECT Id, Name, Description, CreatedAt FROM WatchLists;"
+
+                    Using reader As SqliteDataReader = command.ExecuteReader()
+
+                        While reader.Read()
+
+                            _watchLists.Add(New WatchList With {
+                                .Id = Guid.Parse(reader.GetString(0)),
+                                .Name = reader.GetString(1),
+                                .Description = If(reader.IsDBNull(2), Nothing, reader.GetString(2)),
+                                .CreatedAt = DateTime.Parse(reader.GetString(3), Globalization.CultureInfo.InvariantCulture)
+                            })
+
+                        End While
+
+                    End Using
+
+                End Using
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.CommandText = "SELECT Id, WatchListId, TagId, DisplayOrder FROM WatchListTags;"
+
+                    Using reader As SqliteDataReader = command.ExecuteReader()
+
+                        While reader.Read()
+
+                            _watchTags.Add(New WatchTag With {
+                                .Id = Guid.Parse(reader.GetString(0)),
+                                .WatchListId = Guid.Parse(reader.GetString(1)),
+                                .TagId = Guid.Parse(reader.GetString(2)),
+                                .DisplayOrder = reader.GetInt32(3)
+                            })
+
+                        End While
+
+                    End Using
+
+                End Using
+
+            End Using
+
+            LoggingService.Instance.LogInfo($"Watch Lists loaded: {_watchLists.Count} list(s), {_watchTags.Count} tag reference(s).", "WatchListRepository")
+
+        Catch ex As Exception
+
+            LoggingService.Instance.LogException(ex, "WatchListRepository")
+
+            _watchLists.Clear()
+            _watchTags.Clear()
+
+        End Try
+
+    End Sub
+
+    Private Sub SaveWatchList(watchList As WatchList)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+
+                    command.CommandText =
+                        "INSERT INTO WatchLists (Id, Name, Description, CreatedAt)
+                         VALUES ($id, $name, $description, $createdAt)
+                         ON CONFLICT(Id) DO UPDATE SET
+                            Name = excluded.Name,
+                            Description = excluded.Description,
+                            CreatedAt = excluded.CreatedAt;"
+
+                    command.Parameters.AddWithValue("$id", watchList.Id.ToString())
+                    command.Parameters.AddWithValue("$name", watchList.Name)
+                    command.Parameters.AddWithValue("$description", If(watchList.Description Is Nothing, CObj(DBNull.Value), CObj(watchList.Description)))
+                    command.Parameters.AddWithValue("$createdAt", watchList.CreatedAt.ToString("O", Globalization.CultureInfo.InvariantCulture))
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
+
+    End Sub
+
+    Private Sub SaveWatchTag(watchTag As WatchTag)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As SqliteConnection, transaction As SqliteTransaction)
+
+                Using command As SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+
+                    command.CommandText =
+                        "INSERT INTO WatchListTags (Id, WatchListId, TagId, DisplayOrder)
+                         VALUES ($id, $watchListId, $tagId, $displayOrder)
+                         ON CONFLICT(Id) DO UPDATE SET
+                            WatchListId = excluded.WatchListId,
+                            TagId = excluded.TagId,
+                            DisplayOrder = excluded.DisplayOrder;"
+
+                    command.Parameters.AddWithValue("$id", watchTag.Id.ToString())
+                    command.Parameters.AddWithValue("$watchListId", watchTag.WatchListId.ToString())
+                    command.Parameters.AddWithValue("$tagId", watchTag.TagId.ToString())
+                    command.Parameters.AddWithValue("$displayOrder", watchTag.DisplayOrder)
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
 
     End Sub
 

@@ -147,7 +147,7 @@ Partial Class AlarmTimelineControl
         '
         ' btnToggleSort
         '
-        btnToggleSort.BackColor = Color.RoyalBlue
+        btnToggleSort.BackColor = AppColors.Primary
         btnToggleSort.Cursor = Cursors.Hand
         btnToggleSort.FlatStyle = FlatStyle.Flat
         btnToggleSort.Font = New Font("Segoe UI", 9.0F)

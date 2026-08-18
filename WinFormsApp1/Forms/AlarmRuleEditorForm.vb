@@ -158,9 +158,11 @@ Public Class AlarmRuleEditorForm
         btnCancel = New Button() With {
             .Location = New Point(controlX + 116, y),
             .Size = New Size(110, 32),
+            .BackColor = Color.FromArgb(241, 245, 249),
             .FlatStyle = FlatStyle.Flat,
             .Cursor = Cursors.Hand
         }
+        btnCancel.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225)
         AddHandler btnCancel.Click, AddressOf BtnCancel_Click
 
         ClientSize = New Size(480, y + 48)

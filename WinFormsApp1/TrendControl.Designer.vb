@@ -222,7 +222,7 @@ Partial Class TrendControl
         '
         ' btnRemoveTag
         '
-        btnRemoveTag.BackColor = Color.Firebrick
+        btnRemoveTag.BackColor = AppColors.Danger
         btnRemoveTag.Cursor = Cursors.Hand
         btnRemoveTag.FlatStyle = FlatStyle.Flat
         btnRemoveTag.Font = New Font("Segoe UI", 9.0F)
@@ -315,7 +315,7 @@ Partial Class TrendControl
         '
         ' btnZoomIn
         '
-        btnZoomIn.BackColor = Color.RoyalBlue
+        btnZoomIn.BackColor = AppColors.Primary
         btnZoomIn.Cursor = Cursors.Hand
         btnZoomIn.FlatStyle = FlatStyle.Flat
         btnZoomIn.Font = New Font("Segoe UI", 9.0F)
@@ -330,7 +330,7 @@ Partial Class TrendControl
         '
         ' btnZoomOut
         '
-        btnZoomOut.BackColor = Color.RoyalBlue
+        btnZoomOut.BackColor = AppColors.Primary
         btnZoomOut.Cursor = Cursors.Hand
         btnZoomOut.FlatStyle = FlatStyle.Flat
         btnZoomOut.Font = New Font("Segoe UI", 9.0F)
@@ -420,7 +420,7 @@ Partial Class TrendControl
         '
         ' btnAutoScroll
         '
-        btnAutoScroll.BackColor = Color.RoyalBlue
+        btnAutoScroll.BackColor = AppColors.Primary
         btnAutoScroll.Cursor = Cursors.Hand
         btnAutoScroll.FlatStyle = FlatStyle.Flat
         btnAutoScroll.Font = New Font("Segoe UI", 9.0F)
@@ -478,7 +478,7 @@ Partial Class TrendControl
         '
         ' btnApplyCustomRange
         '
-        btnApplyCustomRange.BackColor = Color.RoyalBlue
+        btnApplyCustomRange.BackColor = AppColors.Primary
         btnApplyCustomRange.Cursor = Cursors.Hand
         btnApplyCustomRange.FlatStyle = FlatStyle.Flat
         btnApplyCustomRange.Font = New Font("Segoe UI", 8.0F)

@@ -88,7 +88,7 @@ Partial Class TagManagerControl
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.White
+        pnlHeader.BackColor = Color.FromArgb(214, 230, 250)
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Dock = DockStyle.Top
@@ -169,7 +169,7 @@ Partial Class TagManagerControl
         '
         ' btnRefresh
         '
-        btnRefresh.BackColor = Color.RoyalBlue
+        btnRefresh.BackColor = AppColors.Primary
         btnRefresh.Cursor = Cursors.Hand
         btnRefresh.FlatStyle = FlatStyle.Flat
         btnRefresh.Font = New Font("Segoe UI", 9.0F)
@@ -475,7 +475,7 @@ Partial Class TagManagerControl
         '
         ' btnEditTag
         '
-        btnEditTag.BackColor = Color.RoyalBlue
+        btnEditTag.BackColor = AppColors.Primary
         btnEditTag.Cursor = Cursors.Hand
         btnEditTag.Enabled = True
         btnEditTag.FlatStyle = FlatStyle.Flat
@@ -492,7 +492,7 @@ Partial Class TagManagerControl
         '
         ' btnDeleteTag
         '
-        btnDeleteTag.BackColor = Color.Firebrick
+        btnDeleteTag.BackColor = AppColors.Danger
         btnDeleteTag.Cursor = Cursors.Hand
         btnDeleteTag.Enabled = True
         btnDeleteTag.FlatStyle = FlatStyle.Flat

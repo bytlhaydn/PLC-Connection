@@ -384,7 +384,7 @@ Public Class ExcelReportService
         ws.Cell(7, 1).Style.Font.FontSize = 9
 
         Dim headerRow = 9
-        Dim headers = New String() {"Timestamp", "Tag Name", "Address", "Previous Value", "New Value", "Status"}
+        Dim headers = New String() {"Timestamp", "Tag Name", "Address", "Previous Value", "New Value", "Status", "User"}
 
         For col = 0 To headers.Length - 1
             ws.Cell(headerRow, col + 1).Value = headers(col)
@@ -398,6 +398,7 @@ Public Class ExcelReportService
             ws.Cell(currentRow, 4).Value = If(w.PreviousValue IsNot Nothing, w.PreviousValue.ToString(), "")
             ws.Cell(currentRow, 5).Value = If(w.NewValue IsNot Nothing, w.NewValue.ToString(), "")
             ws.Cell(currentRow, 6).Value = If(w.Success, "Success", "Failed")
+            ws.Cell(currentRow, 7).Value = If(w.Username, "")
             currentRow += 1
         Next
 

@@ -25,6 +25,9 @@ Public Class PLCManagerControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         _plcConfigurationRepository = plcConfigurationRepository
         _connectionManager = connectionManager
         _pollingManager = pollingManager

@@ -185,6 +185,9 @@ Public Class IconService
             Case IconType.NavPlcManager : DrawChip(g, pen, brush)
             Case IconType.NavTrend : DrawTrendLine(g, pen)
             Case IconType.NavSettings : DrawGear(g, pen, brush)
+            Case IconType.NavUsers : DrawPerson(g, pen, brush)
+            Case IconType.NavEmail : DrawEnvelope(g, pen, brush)
+            Case IconType.NavReports : DrawReportSheet(g, pen, brush)
 
             ' Dashboard / KPI
             Case IconType.KpiConnectedPlcs : DrawPlug(g, pen, brush, connected:=True)
@@ -347,6 +350,24 @@ Public Class IconService
         Next
         g.DrawEllipse(pen, 5, 5, 14, 14)
         g.DrawEllipse(pen, 9.5F, 9.5F, 5, 5)
+    End Sub
+
+    Private Shared Sub DrawPerson(g As Graphics, pen As Pen, brush As SolidBrush)
+        g.DrawEllipse(pen, 8, 3, 8, 8)
+        g.DrawArc(pen, 3, 13, 18, 16, 180, 180)
+    End Sub
+
+    Private Shared Sub DrawEnvelope(g As Graphics, pen As Pen, brush As SolidBrush)
+        g.DrawRectangle(pen, 2, 5, 20, 14)
+        g.DrawLine(pen, 2, 5, 12, 14)
+        g.DrawLine(pen, 22, 5, 12, 14)
+    End Sub
+
+    Private Shared Sub DrawReportSheet(g As Graphics, pen As Pen, brush As SolidBrush)
+        g.DrawRectangle(pen, 4, 3, 16, 18)
+        g.DrawLine(pen, 8, 18, 8, 13)
+        g.DrawLine(pen, 12, 18, 12, 9)
+        g.DrawLine(pen, 16, 18, 16, 6)
     End Sub
 
     Private Shared Sub DrawPlug(g As Graphics, pen As Pen, brush As SolidBrush, connected As Boolean)

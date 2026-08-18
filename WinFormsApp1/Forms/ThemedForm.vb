@@ -61,6 +61,16 @@ Public Class ThemedForm
             LoggingService.Instance.LogException(ex, "ThemedForm")
         End Try
 
+        ' Every dialog Form gets the same title-bar/Alt-Tab icon Form1
+        ' sets on itself (AppLogoProvider.TryLoadAppIcon) - a dialog with
+        ' no explicit Icon falls back to WinForms' own default rather than
+        ' inheriting the exe's embedded ApplicationIcon.
+        Try
+            Me.Icon = AppLogoProvider.TryLoadAppIcon()
+        Catch ex As Exception
+            LoggingService.Instance.LogException(ex, "ThemedForm")
+        End Try
+
         ' Sprint 24.2: same automatic-coverage reasoning as the theme call
         ' above, reusing this same base class per that sprint's explicit
         ' instruction to "reuse the same architecture established for

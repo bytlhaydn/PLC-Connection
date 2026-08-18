@@ -19,18 +19,148 @@
 ' ClearSeries() are thin pass-throughs to it, and this class never touches
 ' a TrendPoint array itself ("TrendHistoryService owns every History
 ' Buffer"). TrendControl still only ever reads through this class.
+'
+' Persistence: confirmed via a real "does this survive a restart?" report
+' that Trend Series were purely in-memory (this class's own _series
+' Dictionary was the only place they ever lived) - every Tag pinned to the
+' chart was silently gone on the next launch. CreateSeries/SetVisibility/
+' RemoveSeries now also persist to the TrendSeries table; LoadPersistedSeries
+' (called once, from the constructor) restores which Tags were being
+' trended. No separate TrendSeriesRepository class exists for this - this
+' class already IS that repository in every way that matters (owns the
+' only in-memory cache, is the only thing any caller ever mutates Series
+' through), so a pass-through wrapper would add a layer without adding
+' anything. Deliberately NOT persisted: the actual historical TrendPoint
+' data underneath each Series (TrendHistoryService's circular buffer
+' starts empty again after a restart, exactly as before) and each Series'
+' exact Color (re-assigned fresh via TrendColorManager on load - which
+' Tags are trended is worth remembering, the specific hue is not).
 Public Class TrendService
 
     Private ReadOnly _tagRepository As TagRepository
     Private ReadOnly _colorManager As TrendColorManager
     Private ReadOnly _historyService As TrendHistoryService
+    Private ReadOnly _databaseManager As DatabaseManager
     Private ReadOnly _series As New Dictionary(Of Guid, TrendSeries)
 
-    Public Sub New(tagRepository As TagRepository, colorManager As TrendColorManager, historyService As TrendHistoryService)
+    Public Sub New(tagRepository As TagRepository, colorManager As TrendColorManager, historyService As TrendHistoryService, databaseManager As DatabaseManager)
 
         _tagRepository = tagRepository
         _colorManager = colorManager
         _historyService = historyService
+        _databaseManager = databaseManager
+
+        LoadPersistedSeries()
+
+    End Sub
+
+    ' Restores which Tags were pinned to the Trend chart the last time the
+    ' app ran. A Tag deleted from Tag Manager since its Series was last
+    ' saved is silently dropped here (matching CreateSeries' own "Tag not
+    ' found" rejection) and its now-orphaned row is deleted from the table
+    ' so it doesn't keep reappearing on every future load.
+    Private Sub LoadPersistedSeries()
+
+        Try
+
+            Dim orphanedTagIds As New List(Of Guid)
+
+            Using connection As Microsoft.Data.Sqlite.SqliteConnection = _databaseManager.CreateConnection()
+                Using command As Microsoft.Data.Sqlite.SqliteCommand = connection.CreateCommand()
+
+                    command.CommandText = "SELECT TagId, Visible FROM TrendSeries;"
+
+                    Using reader As Microsoft.Data.Sqlite.SqliteDataReader = command.ExecuteReader()
+
+                        While reader.Read()
+
+                            Dim tagId As Guid = Guid.Parse(reader.GetString(0))
+                            Dim visible As Boolean = reader.GetBoolean(1)
+
+                            Dim tag As Tag = _tagRepository.GetById(tagId)
+
+                            If tag Is Nothing Then
+                                orphanedTagIds.Add(tagId)
+                                Continue While
+                            End If
+
+                            Dim series As New TrendSeries With {
+                                .TagId = tag.Id,
+                                .TagName = tag.Name,
+                                .Color = _colorManager.AssignColor(tag.Id),
+                                .Visible = visible
+                            }
+
+                            _series(tagId) = series
+                            _historyService.CreateBuffer(tag.Id)
+
+                        End While
+
+                    End Using
+
+                End Using
+            End Using
+
+            For Each orphanedTagId As Guid In orphanedTagIds
+                DeletePersistedSeries(orphanedTagId)
+            Next
+
+            LoggingService.Instance.LogInfo($"Trend series restored: {_series.Count} series.", "TrendService")
+
+        Catch ex As Exception
+
+            LoggingService.Instance.LogException(ex, "TrendService")
+
+        End Try
+
+    End Sub
+
+    Private Sub SavePersistedSeries(series As TrendSeries)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As Microsoft.Data.Sqlite.SqliteConnection, transaction As Microsoft.Data.Sqlite.SqliteTransaction)
+
+                Using command As Microsoft.Data.Sqlite.SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+
+                    command.CommandText =
+                        "INSERT INTO TrendSeries (TagId, TagName, ColorArgb, Visible)
+                         VALUES ($tagId, $tagName, $colorArgb, $visible)
+                         ON CONFLICT(TagId) DO UPDATE SET
+                            TagName = excluded.TagName,
+                            ColorArgb = excluded.ColorArgb,
+                            Visible = excluded.Visible;"
+
+                    command.Parameters.AddWithValue("$tagId", series.TagId.ToString())
+                    command.Parameters.AddWithValue("$tagName", If(series.TagName Is Nothing, CObj(DBNull.Value), CObj(series.TagName)))
+                    command.Parameters.AddWithValue("$colorArgb", series.Color.ToArgb())
+                    command.Parameters.AddWithValue("$visible", If(series.Visible, 1, 0))
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
+
+    End Sub
+
+    Private Sub DeletePersistedSeries(tagId As Guid)
+
+        _databaseManager.ExecuteInTransaction(
+            Sub(connection As Microsoft.Data.Sqlite.SqliteConnection, transaction As Microsoft.Data.Sqlite.SqliteTransaction)
+
+                Using command As Microsoft.Data.Sqlite.SqliteCommand = connection.CreateCommand()
+
+                    command.Transaction = transaction
+                    command.CommandText = "DELETE FROM TrendSeries WHERE TagId = $tagId;"
+                    command.Parameters.AddWithValue("$tagId", tagId.ToString())
+
+                    command.ExecuteNonQuery()
+
+                End Using
+
+            End Sub)
 
     End Sub
 
@@ -70,6 +200,7 @@ Public Class TrendService
 
             _series(tagId) = series
             _historyService.CreateBuffer(tag.Id)
+            SavePersistedSeries(series)
 
             LoggingService.Instance.LogInfo($"Trend series added: {tag.Name}.", "TrendService")
 
@@ -101,6 +232,7 @@ Public Class TrendService
             _series.Remove(tagId)
             _colorManager.ReleaseColor(tagId)
             _historyService.RemoveBuffer(tagId)
+            DeletePersistedSeries(tagId)
 
             LoggingService.Instance.LogInfo($"Trend series removed: {series.TagName}.", "TrendService")
 
@@ -168,6 +300,7 @@ Public Class TrendService
             End If
 
             series.Visible = visible
+            SavePersistedSeries(series)
 
             LoggingService.Instance.LogInfo(
                 $"Trend visibility changed: {series.TagName} -> {If(visible, "Visible", "Hidden")}.", "TrendService")

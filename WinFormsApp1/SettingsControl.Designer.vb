@@ -502,7 +502,7 @@ Partial Class SettingsControl
         '
         ' btnSave
         '
-        btnSave.BackColor = Color.RoyalBlue
+        btnSave.BackColor = AppColors.Primary
         btnSave.Cursor = Cursors.Hand
         btnSave.FlatStyle = FlatStyle.Flat
         btnSave.Font = New Font("Segoe UI", 9.0F)
@@ -812,7 +812,7 @@ Partial Class SettingsControl
         '
         ' btnCategoryApply
         '
-        btnCategoryApply.BackColor = Color.RoyalBlue
+        btnCategoryApply.BackColor = AppColors.Primary
         btnCategoryApply.Cursor = Cursors.Hand
         btnCategoryApply.Dock = DockStyle.Left
         btnCategoryApply.FlatStyle = FlatStyle.Flat

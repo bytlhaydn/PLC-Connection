@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- TIA Openness Out-of-Process Host Task: this is now the ONLY
+         project in the whole solution that references Siemens.Engineering -
+         moved here verbatim from the main application's Plc_connection.vbproj,
+         same HintPath, same physical file. Proven (TIA Openness .NET
+         Runtime Compatibility Investigation) to load and construct
+         TiaPortal correctly under .NET Framework 4.8, unlike .NET 10. -->
+    <Reference Include="Siemens.Engineering">
+      <HintPath>C:\Program Files\Siemens\Automation\Portal V18\PublicAPI\V18\Siemens.Engineering.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TiaOpenness.Contracts\TiaOpenness.Contracts.vbproj" />
+  </ItemGroup>
+
+</Project>

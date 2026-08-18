@@ -71,7 +71,7 @@ Partial Class WatchTableControl
         '
         ' pnlHeader
         '
-        pnlHeader.BackColor = Color.White
+        pnlHeader.BackColor = Color.FromArgb(214, 230, 250)
         pnlHeader.Controls.Add(lblPageTitle)
         pnlHeader.Controls.Add(lblPageDescription)
         pnlHeader.Dock = DockStyle.Top
@@ -183,7 +183,7 @@ Partial Class WatchTableControl
         '
         ' btnRenameWatchList
         '
-        btnRenameWatchList.BackColor = Color.RoyalBlue
+        btnRenameWatchList.BackColor = AppColors.Primary
         btnRenameWatchList.Cursor = Cursors.Hand
         btnRenameWatchList.FlatStyle = FlatStyle.Flat
         btnRenameWatchList.Font = New Font("Segoe UI", 9.0F)
@@ -199,7 +199,7 @@ Partial Class WatchTableControl
         '
         ' btnDeleteWatchList
         '
-        btnDeleteWatchList.BackColor = Color.Firebrick
+        btnDeleteWatchList.BackColor = AppColors.Danger
         btnDeleteWatchList.Cursor = Cursors.Hand
         btnDeleteWatchList.FlatStyle = FlatStyle.Flat
         btnDeleteWatchList.Font = New Font("Segoe UI", 9.0F)
@@ -342,7 +342,7 @@ Partial Class WatchTableControl
         '
         ' btnRemoveTag
         '
-        btnRemoveTag.BackColor = Color.Firebrick
+        btnRemoveTag.BackColor = AppColors.Danger
         btnRemoveTag.Cursor = Cursors.Hand
         btnRemoveTag.FlatStyle = FlatStyle.Flat
         btnRemoveTag.Font = New Font("Segoe UI", 9.0F)
@@ -358,7 +358,7 @@ Partial Class WatchTableControl
         '
         ' btnRefresh
         '
-        btnRefresh.BackColor = Color.RoyalBlue
+        btnRefresh.BackColor = AppColors.Primary
         btnRefresh.Cursor = Cursors.Hand
         btnRefresh.FlatStyle = FlatStyle.Flat
         btnRefresh.Font = New Font("Segoe UI", 9.0F)

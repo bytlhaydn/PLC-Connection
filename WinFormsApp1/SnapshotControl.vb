@@ -26,6 +26,9 @@ Public Class SnapshotControl
     Private _selectedSnapshot As PlcSnapshot
 
     ' Root containers
+    Private pnlHeader As Panel
+    Private lblPageTitle As Label
+    Private lblPageDescription As Label
     Private pnlTop As Panel
     Private pnlSnapshots As Panel
     Private pnlComparison As Panel
@@ -58,12 +61,17 @@ Public Class SnapshotControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+
         _plcSnapshotService = plcSnapshotService
         _snapshotRestoreService = snapshotRestoreService
         _valueComparisonService = valueComparisonService
         _plcConfigurationRepository = plcConfigurationRepository
 
         BuildUi()
+
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         ApplyLocalizedText()
         PopulatePlcComboBox()
         RefreshSnapshotList()
@@ -97,6 +105,9 @@ Public Class SnapshotControl
     ' stacking already relies on.
     Private Sub BuildUi()
 
+        BackColor = Color.FromArgb(214, 230, 250)
+
+        BuildHeaderPanel()
         BuildComparisonPanel()
         BuildSnapshotsPanel()
         BuildTopPanel()
@@ -104,6 +115,35 @@ Public Class SnapshotControl
         Controls.Add(pnlComparison)
         Controls.Add(pnlSnapshots)
         Controls.Add(pnlTop)
+        Controls.Add(pnlHeader)
+
+    End Sub
+
+    Private Sub BuildHeaderPanel()
+
+        pnlHeader = New Panel() With {
+            .Dock = DockStyle.Top,
+            .Height = 70,
+            .BackColor = Color.FromArgb(214, 230, 250)
+        }
+
+        lblPageTitle = New Label() With {
+            .Location = New Point(20, 8),
+            .AutoSize = True,
+            .Font = New Font("Segoe UI", 16.0F, FontStyle.Bold),
+            .ForeColor = Color.DimGray,
+            .Tag = "SnapPageTitle"
+        }
+
+        lblPageDescription = New Label() With {
+            .Location = New Point(22, 42),
+            .AutoSize = True,
+            .Font = New Font("Segoe UI", 9.0F, FontStyle.Italic),
+            .ForeColor = Color.Gray,
+            .Tag = "SnapPageDescription"
+        }
+
+        pnlHeader.Controls.AddRange({lblPageDescription, lblPageTitle})
 
     End Sub
 
@@ -128,10 +168,15 @@ Public Class SnapshotControl
         btnCapture = New Button() With {
             .Location = New Point(16, 50),
             .Size = New Size(180, 32),
-            .BackColor = Color.FromArgb(37, 99, 235),
+            .BackColor = AppColors.Primary,
             .ForeColor = Color.White,
             .FlatStyle = FlatStyle.Flat,
-            .Cursor = Cursors.Hand
+            .Cursor = Cursors.Hand,
+            .Image = IconService.Instance.GetIcon(IconType.ActionSave, New IconOptions With {.Size = 16, .TintColor = Color.White}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(10, 0, 0, 0)
         }
         btnCapture.FlatAppearance.BorderSize = 0
         AddHandler btnCapture.Click, AddressOf BtnCapture_Click
@@ -166,7 +211,7 @@ Public Class SnapshotControl
         dgvSnapshots.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
         dgvSnapshots.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         dgvSnapshots.DefaultCellStyle.Font = New Font("Segoe UI", 9.0F)
-        dgvSnapshots.RowTemplate.Height = 30
+        dgvSnapshots.RowTemplate.Height = 32
 
         dgvSnapshots.Columns.Add(New DataGridViewTextBoxColumn() With {.Name = "colSnapName", .FillWeight = 38})
         dgvSnapshots.Columns.Add(New DataGridViewTextBoxColumn() With {.Name = "colSnapCreated", .FillWeight = 30})
@@ -180,18 +225,33 @@ Public Class SnapshotControl
         btnRefreshSnapshots = New Button() With {
             .Location = New Point(0, 2),
             .Size = New Size(90, 30),
+            .BackColor = Color.FromArgb(241, 245, 249),
             .FlatStyle = FlatStyle.Flat,
-            .Cursor = Cursors.Hand
+            .Cursor = Cursors.Hand,
+            .Image = IconService.Instance.GetIcon(IconType.ActionRefresh, New IconOptions With {.Size = 14}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(6, 0, 0, 0)
         }
+        btnRefreshSnapshots.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225)
         AddHandler btnRefreshSnapshots.Click, Sub() RefreshSnapshotList()
 
         btnDeleteSnapshot = New Button() With {
             .Location = New Point(96, 2),
             .Size = New Size(90, 30),
+            .BackColor = AppColors.Danger,
+            .ForeColor = Color.White,
             .FlatStyle = FlatStyle.Flat,
             .Cursor = Cursors.Hand,
-            .Enabled = False
+            .Enabled = False,
+            .Image = IconService.Instance.GetIcon(IconType.ActionDelete, New IconOptions With {.Size = 14, .TintColor = Color.White}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(6, 0, 0, 0)
         }
+        btnDeleteSnapshot.FlatAppearance.BorderSize = 0
         AddHandler btnDeleteSnapshot.Click, AddressOf BtnDeleteSnapshot_Click
 
         buttonRow.Controls.AddRange({btnRefreshSnapshots, btnDeleteSnapshot})
@@ -215,11 +275,16 @@ Public Class SnapshotControl
         btnCompare = New Button() With {
             .Location = New Point(0, 4),
             .Size = New Size(160, 32),
-            .BackColor = Color.FromArgb(37, 99, 235),
+            .BackColor = AppColors.Primary,
             .ForeColor = Color.White,
             .FlatStyle = FlatStyle.Flat,
             .Cursor = Cursors.Hand,
-            .Enabled = False
+            .Enabled = False,
+            .Image = IconService.Instance.GetIcon(IconType.ActionSearch, New IconOptions With {.Size = 16, .TintColor = Color.White}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(10, 0, 0, 0)
         }
         btnCompare.FlatAppearance.BorderSize = 0
         AddHandler btnCompare.Click, AddressOf BtnCompare_Click
@@ -227,11 +292,16 @@ Public Class SnapshotControl
         btnRestore = New Button() With {
             .Location = New Point(168, 4),
             .Size = New Size(160, 32),
-            .BackColor = Color.FromArgb(220, 38, 38),
+            .BackColor = AppColors.Danger,
             .ForeColor = Color.White,
             .FlatStyle = FlatStyle.Flat,
             .Cursor = Cursors.Hand,
-            .Enabled = False
+            .Enabled = False,
+            .Image = IconService.Instance.GetIcon(IconType.ActionImport, New IconOptions With {.Size = 16, .TintColor = Color.White}),
+            .TextImageRelation = TextImageRelation.ImageBeforeText,
+            .ImageAlign = ContentAlignment.MiddleLeft,
+            .TextAlign = ContentAlignment.MiddleCenter,
+            .Padding = New Padding(10, 0, 0, 0)
         }
         btnRestore.FlatAppearance.BorderSize = 0
         AddHandler btnRestore.Click, AddressOf BtnRestore_Click
@@ -258,7 +328,7 @@ Public Class SnapshotControl
         dgvComparison.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(90, 90, 90)
         dgvComparison.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         dgvComparison.DefaultCellStyle.Font = New Font("Segoe UI", 9.0F)
-        dgvComparison.RowTemplate.Height = 30
+        dgvComparison.RowTemplate.Height = 32
 
         Dim colStatus As New DataGridViewImageColumn() With {.Name = "colCmpStatus", .HeaderText = "", .ImageLayout = DataGridViewImageCellLayout.Zoom, .FillWeight = 6}
         dgvComparison.Columns.AddRange(
@@ -429,6 +499,23 @@ Public Class SnapshotControl
         ' selection, never invented here.
         If _selectedSnapshot IsNot Nothing AndAlso Not snapshots.Any(Function(s) s.SnapshotId = _selectedSnapshot.SnapshotId) Then
             _selectedSnapshot = Nothing
+        End If
+
+        ' Root-cause fix, confirmed against a real report: when the grid
+        ' goes from empty to populated, WinForms auto-selects row 0 and
+        ' fires SelectionChanged the instant the very first Rows.Add()
+        ' call above returns - which is BEFORE that same row's own
+        ' "row.Tag = snap" line on the next statement ever runs.
+        ' DgvSnapshots_SelectionChanged reads row.Tag in that instant, so
+        ' it captures Nothing and sets _selectedSnapshot = Nothing, even
+        ' though the row ends up fully populated and visibly highlighted
+        ' a moment later - Compare/Restore then stay disabled (Enabled =
+        ' False) while still LOOKING clickable, since their FlatStyle
+        ' BackColor doesn't grey out on its own. Re-synced here, once
+        ' every row (and its Tag) is actually finished being built, from
+        ' whatever the grid's own CurrentRow genuinely is right now.
+        If _selectedSnapshot Is Nothing AndAlso dgvSnapshots.CurrentRow IsNot Nothing Then
+            _selectedSnapshot = TryCast(dgvSnapshots.CurrentRow.Tag, PlcSnapshot)
         End If
 
         UpdateSelectionDependentUi()

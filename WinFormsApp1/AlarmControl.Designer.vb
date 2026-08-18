@@ -196,7 +196,7 @@ Partial Class AlarmControl
         '
         ' btnAcknowledge
         '
-        btnAcknowledge.BackColor = Color.RoyalBlue
+        btnAcknowledge.BackColor = AppColors.Primary
         btnAcknowledge.Cursor = Cursors.Hand
         btnAcknowledge.FlatStyle = FlatStyle.Flat
         btnAcknowledge.Font = New Font("Segoe UI", 9.0F)

@@ -113,7 +113,7 @@ Partial Class AlarmHistoryControl
         '
         ' btnClearHistory
         '
-        btnClearHistory.BackColor = Color.Firebrick
+        btnClearHistory.BackColor = AppColors.Danger
         btnClearHistory.Cursor = Cursors.Hand
         btnClearHistory.FlatStyle = FlatStyle.Flat
         btnClearHistory.Font = New Font("Segoe UI", 9.0F)
@@ -129,7 +129,7 @@ Partial Class AlarmHistoryControl
         '
         ' btnDetails
         '
-        btnDetails.BackColor = Color.RoyalBlue
+        btnDetails.BackColor = AppColors.Primary
         btnDetails.Cursor = Cursors.Hand
         btnDetails.FlatStyle = FlatStyle.Flat
         btnDetails.Font = New Font("Segoe UI", 9.0F)
@@ -314,7 +314,7 @@ Partial Class AlarmHistoryControl
         '
         ' btnApplyFilter
         '
-        btnApplyFilter.BackColor = Color.RoyalBlue
+        btnApplyFilter.BackColor = AppColors.Primary
         btnApplyFilter.Cursor = Cursors.Hand
         btnApplyFilter.FlatStyle = FlatStyle.Flat
         btnApplyFilter.Font = New Font("Segoe UI", 9.0F)

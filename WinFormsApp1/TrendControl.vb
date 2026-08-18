@@ -101,6 +101,9 @@ Public Class TrendControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         _trendService = trendService
         _tagRepository = tagRepository
         _navigationService = navigationService
@@ -115,6 +118,18 @@ Public Class TrendControl
         AddHandler ThemeService.Instance.ThemeChanged, AddressOf OnThemeChanged
 
         pnlLegend.Visible = _displaySettings.ShowLegend
+
+        ' TrendService now restores whichever Series survived from the
+        ' last session (see TrendService.LoadPersistedSeries) - those
+        ' already exist in _trendService.GetSeries() the moment this page
+        ' is ever first constructed, but chtTrend itself always starts
+        ' with zero Chart Series (only btnAddToTrend_Click ever called
+        ' AddSeriesToChart before now). Without this, a restored Series
+        ' would show up checked in "Selected Trend Tags" yet never
+        ' actually draw a line until removed and re-added by hand.
+        For Each existingSeries As TrendSeries In _trendService.GetSeries()
+            AddSeriesToChart(existingSeries)
+        Next
 
         PopulateAvailableTags()
         RefreshSelectedTagsList()

@@ -6,6 +6,7 @@
     <StartupObject>Sub Main</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <MyType>WindowsForms</MyType>
+    <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
 
     <!-- TIA Openness Out-of-Process Host Task: NU1702 is MSBuild noting
          that TiaOpennessHost.vbproj (net48) targets a different framework
@@ -66,11 +67,32 @@
        (AppDomain.CurrentDomain.BaseDirectory + "TiaOpennessHost\TiaOpennessHost.exe")
        always finds a current copy without either project needing to know
        the other's absolute location. -->
+  <!-- Source glob starts inside \win-x64\ (TiaOpennessHost.vbproj sets
+       RuntimeIdentifier=win-x64, so the SDK nests its own output one level
+       deeper than a plain net48 build would) specifically so %(RecursiveDir)
+       is relative to THAT folder - copying to $(OutDir)TiaOpennessHost\
+       without the extra win-x64\ segment. TIAProjectService.
+       GetHostExecutablePath() combines a fixed "TiaOpennessHost\
+       TiaOpennessHost.exe" with no RID segment, so a source glob rooted at
+       ...\net48\**\*.* (rather than ...\net48\win-x64\**\*.*) would copy
+       everything one folder too deep and the host would never be found. -->
   <Target Name="CopyTiaOpennessHost" AfterTargets="Build">
     <ItemGroup>
-      <TiaOpennessHostFiles Include="..\TiaOpennessHost\bin\$(Configuration)\net48\**\*.*" />
+      <TiaOpennessHostFiles Include="..\TiaOpennessHost\bin\$(Configuration)\net48\win-x64\**\*.*" />
     </ItemGroup>
     <Copy SourceFiles="@(TiaOpennessHostFiles)" DestinationFolder="$(OutDir)TiaOpennessHost\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- dotnet publish writes to $(PublishDir), a separate folder from the
+       plain-build $(OutDir) CopyTiaOpennessHost (above) targets - without
+       this second copy, a published/installer build silently ships without
+       TiaOpennessHost.exe, and TIAProjectService.GetHostExecutablePath()'s
+       fixed relative path finds nothing at runtime. -->
+  <Target Name="CopyTiaOpennessHostToPublishDir" AfterTargets="Publish">
+    <ItemGroup>
+      <TiaOpennessHostPublishFiles Include="..\TiaOpennessHost\bin\$(Configuration)\net48\win-x64\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TiaOpennessHostPublishFiles)" DestinationFolder="$(PublishDir)TiaOpennessHost\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 
   <ItemGroup>
@@ -90,6 +112,18 @@
 
   <ItemGroup>
     <Folder Include="logs\" />
+  </ItemGroup>
+
+  <!-- App branding image (LoginForm's brand panel, Form1's sidebar title) -
+       copied next to the built exe so AppLogoProvider's own
+       AppContext.BaseDirectory-relative path always finds it, the same
+       "copy a file alongside the exe, load it back by relative path"
+       convention CopyTiaOpennessHost/GetHostExecutablePath already use
+       above. -->
+  <ItemGroup>
+    <Content Include="Resources\Images\AppLogo.jpeg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

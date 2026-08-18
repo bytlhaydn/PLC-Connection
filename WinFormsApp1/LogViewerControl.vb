@@ -68,6 +68,9 @@ Public Class LogViewerControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         _logViewerService = logViewerService
         _filterService = filterService
         _searchService = searchService
@@ -259,7 +262,7 @@ Public Class LogViewerControl
         dgvLogViewer.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         dgvLogViewer.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
         dgvLogViewer.ColumnHeadersHeight = 36
-        dgvLogViewer.RowTemplate.Height = 30
+        dgvLogViewer.RowTemplate.Height = 32
         dgvLogViewer.DefaultCellStyle.Font = New Font("Segoe UI", 9.0F)
         dgvLogViewer.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 224, 255)
         dgvLogViewer.DefaultCellStyle.SelectionForeColor = Color.Black

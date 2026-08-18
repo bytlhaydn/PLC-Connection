@@ -117,6 +117,17 @@ Public Class Form1
     Private alarmTimelineService As AlarmTimelineService
     Private alarmHistoryStatisticsService As AlarmHistoryStatisticsService
     Private alarmReportService As AlarmReportService
+
+    ' Sprint 25.1-25.4's four "unified" report engines - previously each
+    ' constructed as a Dim local inside Sub New (only alarmReportService,
+    ' built from them, survived past the constructor), so nothing else
+    ' could reach them without constructing a second, duplicate set. Now
+    ' real fields so reportsPage (the "Reports" top-level nav page) can
+    ' reuse the exact same instances instead.
+    Private pdfReportService As PdfReportService
+    Private excelReportService As ExcelReportService
+    Private csvExportService As CsvExportService
+    Private printService As PrintService
     Private ReadOnly databaseManager As New DatabaseManager()
     Private ReadOnly logFileService As New LogFileService(loggingService)
     Private applicationSettingsRepository As ApplicationSettingsRepository
@@ -127,12 +138,34 @@ Public Class Form1
     Private themeSettingsService As ThemeSettingsService
     Private languageSettingsService As LanguageSettingsService
     Private backupService As BackupService
+
+    ' Faz 3: alarm email notifications - emailSettingsService holds/persists
+    ' the SMTP config (Admin-only Settings category), alarmEmailNotification
+    ' Service is the one-way AlarmRaised listener that actually sends mail.
+    ' Neither is a page, so neither gets a _pageToNavLabel/LoadPage entry -
+    ' see their own constructors' remarks for why.
+    Private emailSettingsService As EmailSettingsService
+    Private alarmEmailNotificationService As AlarmEmailNotificationService
     Private ReadOnly dashboardService As DashboardService
     Private ReadOnly readStatisticsService As ReadStatisticsService
     Private ReadOnly writeStatisticsService As WriteStatisticsService
     Private ReadOnly alarmStatisticsService As AlarmStatisticsService
     Private ReadOnly connectionAnalyticsService As ConnectionAnalyticsService
     Private ReadOnly runtimeStatisticsRepository As RuntimeStatisticsRepository
+
+    ' Root-cause fix, confirmed against a real "does this save to DB?"
+    ' report: TagWriteHistoryService was fully built (Sprint 22.3) and
+    ' wired to PLCService.TagWriteCompleted internally, but nothing in
+    ' this whole solution ever called "New TagWriteHistoryService(...)" -
+    ' the TagWriteHistory table has been sitting empty this entire time
+    ' regardless of which pipeline wrote to a PLC. Kept as a Form1 field
+    ' (not a local Dim like most repositories here) because
+    ' WriteEngine_WriteSucceeded/WriteFailed below - a different method -
+    ' need to reach the same instance to also record every multi-PLC write
+    ' (PLC Monitor, Watch Table Force mode, Batch Write) into this exact
+    ' table, something no code path did even for the legacy connection
+    ' before this fix.
+    Private tagWriteHistoryService As TagWriteHistoryService
     Private ReadOnly runtimeStatisticsService As RuntimeStatisticsService
     Private ReadOnly performanceDashboardService As PerformanceDashboardService
     Private ReadOnly trendColorManager As New TrendColorManager()
@@ -143,7 +176,11 @@ Public Class Form1
     Private ReadOnly trendEngine As TrendEngine
     Private ReadOnly trendTimeRangeService As TrendTimeRangeService
     Private ReadOnly trendExportService As TrendExportService
-    Private ReadOnly watchListRepository As New WatchListRepository()
+    ' Constructed in the constructor body (not a field initializer) - it
+    ' needs databaseManager.Initialize() to have already run, same reason
+    ' tagRepository/alarmRuleRepository/userRepository are constructed
+    ' there instead of as field initializers.
+    Private watchListRepository As WatchListRepository
     Private ReadOnly watchRefreshService As WatchRefreshService
     Private ReadOnly watchWriteService As WatchWriteService
     Private ReadOnly watchHighlightService As New WatchHighlightService()
@@ -171,6 +208,10 @@ Public Class Form1
     Private trendPage As TrendControl
     Private settingsPage As SettingsControl
     Private snapshotPage As SnapshotControl
+    Private writeHistoryPage As WriteHistoryControl
+    Private userManagementPage As UserManagementControl
+    Private emailNotificationsPage As EmailSettingsControl
+    Private reportsPage As ReportsControl
 
     ' Sprint 27.3/27.4/27.5 built PlcSnapshotService/SnapshotRestoreService/
     ' ValueComparisonService in full but never wired any page to them - only
@@ -191,6 +232,23 @@ Public Class Form1
     Private alarmRuleRepository As AlarmRuleRepository
     Private alarmRuleEvaluationService As AlarmRuleEvaluationService
 
+    ' User accounts / RBAC - userRepository is constructed alongside every
+    ' other repository right after databaseManager.Initialize(); LoginForm is
+    ' shown once at the very top of Form1_Load, before any page loads or any
+    ' background service starts, and blocks (ShowDialog) until a User is
+    ' authenticated. SessionService.Instance.CurrentUser is what every write/
+    ' force/edit gate below reads - see SessionService's own remarks.
+    ' userManagementPage (its own top-level "User Management" nav entry, not
+    ' a Settings category) is only ever made visible for an Admin - see
+    ' UpdateUserProfileCard's btnUsers.Visible line.
+    Private userRepository As UserRepository
+    Private picTitleLogo As PictureBox
+    Private pnlUserProfile As Panel
+    Private picUserAvatar As PictureBox
+    Private lblProfileName As Label
+    Private lblProfileCompany As Label
+    Private lblLogoutFooter As Label
+
     ' Collapsible nav sidebar: every nav Label gets a real IconService-drawn
     ' icon (a child PictureBox, since Label has no TextImageRelation) instead
     ' of the handful of hand-typed emoji prefixes a few of them used to
@@ -200,11 +258,14 @@ Public Class Form1
     ' earlier BeginInit()/SuspendLayout() duplication bugs.
     Private ReadOnly _navIcons As New Dictionary(Of Label, PictureBox)
     Private ReadOnly _navOriginalText As New Dictionary(Of Label, String)
+    Private _sidebarParticles As ParticleBackground
     Private _menuToggleButton As Label
     Private _menuCollapsed As Boolean = False
     Private Const ExpandedMenuWidth As Integer = 240
     Private Const CollapsedMenuWidth As Integer = 56
     Private Const NavIconSize As Integer = 20
+    Private Const TitleLogoWidth As Integer = 34
+    Private Const TitleLogoGap As Integer = 10
 
     ' Professional/color polish pass: the sidebar previously had no hover
     ' or "current page" feedback at all - every nav Label sat at the same
@@ -218,6 +279,16 @@ Public Class Form1
     Private Shared ReadOnly NavHoverColor As Color = Color.FromArgb(51, 65, 85)
     Private Shared ReadOnly NavActiveColor As Color = Color.FromArgb(37, 99, 235)
 
+    ' The sidebar's own gradient endpoints, painted once across pnlMenu's
+    ' full height (GradientBackground.Apply in Sub New). Every nav Label
+    ' stays Color.Transparent at rest specifically so this one continuous
+    ' gradient shows through all 20 of them - sampling a discrete color per
+    ' button (an earlier version of this) reads as visible banding/stripes
+    ' instead of a smooth gradient, since each Label is one flat-painted
+    ' block with a hard edge against its neighbor either way.
+    Private Shared ReadOnly SidebarGradientTop As Color = Color.FromArgb(15, 23, 42)
+    Private Shared ReadOnly SidebarGradientBottom As Color = Color.FromArgb(51, 65, 100)
+
     ' Alarm submenu grouping: History/Timeline/Statistics/Reports are each
     ' a genuinely distinct page (see this project's own comparison - Alarms
     ' itself is only currently-active alarms; the other four are not
@@ -230,6 +301,32 @@ Public Class Form1
 
     Public Sub New()
         InitializeComponent()
+
+        ' Falls back to whatever WinForms' own default icon is if the
+        ' embedded resource is somehow missing - never a reason to fail
+        ' startup over a missing icon (same fallback stance
+        ' AppLogoProvider.TryLoad already takes for the sidebar/login logo).
+        Me.Icon = AppLogoProvider.TryLoadAppIcon()
+
+        ' Same "flat color -> soft gradient" treatment every content page's
+        ' pnlHeader/canvas already got, in the sidebar's own dark palette -
+        ' only shows through the chrome areas nav buttons don't already
+        ' paint over themselves (behind the logo/title, the user profile
+        ' card, and the Log Out footer), since every nav Label still owns
+        ' its own flat BackColor for hover/active-state highlighting.
+        GradientBackground.Apply(pnlMenu, SidebarGradientTop, SidebarGradientBottom, Drawing2D.LinearGradientMode.Vertical)
+
+        ' lblTitle stays flat (SidebarGradientTop is exactly the gradient's
+        ' own color at pnlMenu's y=0, so this is a seamless handoff, not a
+        ' visible seam) rather than Transparent like every nav Label below
+        ' it - the logo is a JPEG (opaque, hard rectangular edges, no alpha
+        ' channel), so showing a continuously-shifting gradient through it
+        ' would have made those edges visible as a mismatched patch instead
+        ' of blending in.
+        lblTitle.BackColor = SidebarGradientTop
+
+        _sidebarParticles = New ParticleBackground()
+        _sidebarParticles.Start(pnlMenu)
 
         ' Tag Manager TIA Integration Task: found while wiring TagRepository's
         ' new SQLite persistence that DatabaseManager.Initialize() (the only
@@ -250,6 +347,7 @@ Public Class Form1
         Dim alarmRepository As New AlarmRepository(databaseManager)
         Dim tagReadHistoryRepository As New TagReadHistoryRepository(databaseManager)
         Dim tagWriteHistoryRepository As New TagWriteHistoryRepository(databaseManager)
+        tagWriteHistoryService = New TagWriteHistoryService(plcService, tagWriteHistoryRepository)
         Dim connectionHistoryRepository As New ConnectionHistoryRepository(databaseManager)
 
         ' Tag Manager TIA Integration Task: TagRepository is now SQLite-
@@ -260,6 +358,8 @@ Public Class Form1
         ' declaration order).
         tagRepository = New TagRepository(databaseManager)
         alarmRuleRepository = New AlarmRuleRepository(databaseManager)
+        userRepository = New UserRepository(databaseManager)
+        watchListRepository = New WatchListRepository(databaseManager)
 
         ' Investigation Task: instantiated alongside plcService so the
         ' legacy single-PLC pipeline (PLCMonitorControl / Form1's own
@@ -300,12 +400,13 @@ Public Class Form1
         ' 4. Historical & Export Services
         Dim historicalAnalyticsService As New HistoricalAnalyticsService(runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository)
 
-        Dim pdfReportService As New PdfReportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
-        Dim excelReportService As New ExcelReportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
-        Dim csvExportService As New CsvExportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
-        Dim printService As New PrintService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
+        pdfReportService = New PdfReportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
+        excelReportService = New ExcelReportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
+        csvExportService = New CsvExportService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
+        printService = New PrintService(alarmRepository, runtimeStatisticsRepository, tagReadHistoryRepository, tagWriteHistoryRepository, historicalAnalyticsService, plcConnectionManager, tagRepository, plcConfigurationRepository, connectionHistoryRepository)
 
         alarmReportService = New AlarmReportService(alarmRepository, pdfReportService, excelReportService, csvExportService, printService)
+        reportsPage = New ReportsControl(pdfReportService, excelReportService, csvExportService, printService)
 
         ' 5. Settings & Backup Services
         applicationSettingsRepository = New ApplicationSettingsRepository(databaseManager)
@@ -316,6 +417,15 @@ Public Class Form1
         themeSettingsService = New ThemeSettingsService(applicationSettingsRepository)
         languageSettingsService = New LanguageSettingsService(applicationSettingsRepository)
         backupService = New BackupService(applicationSettingsRepository, databaseManager)
+        emailSettingsService = New EmailSettingsService(applicationSettingsRepository)
+
+        ' Faz 3: subscribes to plcService.alarmService.AlarmRaised - the
+        ' same AlarmService instance every other alarm listener above
+        ' (alarmAcknowledgementService/alarmDetailsService/...) already
+        ' uses. Constructed here (after emailSettingsService, above) rather
+        ' than alongside "3. Alarm Services" since it depends on
+        ' emailSettingsService already existing.
+        alarmEmailNotificationService = New AlarmEmailNotificationService(emailSettingsService, plcService.alarmService)
 
         ' 6. Controls & Pages
 
@@ -363,14 +473,31 @@ Public Class Form1
         snapshotRestoreService = New SnapshotRestoreService(batchWriteService, plcSnapshotService)
         valueComparisonService = New ValueComparisonService(batchReadService, plcSnapshotService)
         snapshotPage = New SnapshotControl(plcSnapshotService, snapshotRestoreService, valueComparisonService, plcConfigurationRepository)
+        writeHistoryPage = New WriteHistoryControl(tagWriteHistoryRepository)
+        userManagementPage = New UserManagementControl(userRepository)
+        emailNotificationsPage = New EmailSettingsControl(emailSettingsService)
 
         plcStatusService = New PLCStatusService(plcConfigurationRepository, plcConnectionManager, plcPollingManager, tagRepository)
         plcManagerPage = New PLCManagerControl(plcConfigurationRepository, plcConnectionManager, plcPollingManager, plcStatusService, plcRecoveryManager)
         watchTablePage = New WatchTableControl(watchListRepository, tagRepository, watchMonitoringService, watchHighlightService, watchRefreshService, watchAutoRefreshService, watchWriteService, watchModeService)
 
-        trendService = New TrendService(tagRepository, trendColorManager, trendHistoryService)
+        trendService = New TrendService(tagRepository, trendColorManager, trendHistoryService, databaseManager)
         trendNavigationService = New TrendNavigationService(trendService)
         trendEngine = New TrendEngine(watchMonitoringService, trendService)
+
+        ' trendService's own constructor just restored every Trend Series
+        ' that survived from the last session (see TrendService.
+        ' LoadPersistedSeries) - but TrendService has no reference to
+        ' TrendEngine/WatchMonitoringService by design (it only ever
+        ' manages Series, never touches polling), so those restored Tags
+        ' still need the exact same WatchTag() call TrendControl.
+        ' btnAddToTrend_Click makes for a newly-added one, or they'd sit on
+        ' the chart with no live data flowing until a user manually
+        ' removed and re-added each one.
+        For Each restoredSeries As TrendSeries In trendService.GetSeries()
+            trendEngine.WatchTag(restoredSeries.TagId)
+        Next
+
         trendTimeRangeService = New TrendTimeRangeService(trendHistoryService, trendNavigationService)
         trendExportService = New TrendExportService(trendService, trendTimeRangeService, tagRepository)
         trendPage = New TrendControl(trendService, tagRepository, trendNavigationService, trendEngine, trendTimeRangeService, trendExportService)
@@ -390,6 +517,17 @@ Public Class Form1
     End Sub
 
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
+        ' Blocks here, before any page loads or any background service
+        ' starts (alarmRuleEvaluationService.Start()/trendEngine.Start()/
+        ' AutoConnectIfConfigured below all run only after this returns).
+        If Not AuthenticateUser() Then
+            Application.Exit()
+            Return
+        End If
+
+        SetupTitleLogo()
+        SetupUserSidebarFooter()
 
         AddHandler loggingService.LogGenerated, AddressOf OnLogGenerated
         loggingService.StartNewSession()
@@ -480,6 +618,334 @@ Public Class Form1
     ' between its two fixed widths and hides/restores each Label's text -
     ' pnlContent (Dock=Fill) already reflows around whatever width pnlMenu
     ' ends up at.
+    ' Shows LoginForm and blocks until it closes - used both for the
+    ' one-time startup gate (Form1_Load) and for re-authenticating after
+    ' "Log Out" (LblLogout_Click), so both paths share the exact same
+    ' Register/Login/ChangePassword flow instead of two implementations.
+    ' Returns False if the dialog was dismissed without a successful
+    ' login/register - the caller is responsible for deciding what happens
+    ' next (Application.Exit() at startup; also Application.Exit() after
+    ' Log Out, since there is no sensible "stay in a signed-out app" state).
+    Private Function AuthenticateUser() As Boolean
+
+        Using loginForm As New LoginForm(userRepository)
+
+            If loginForm.ShowDialog(Me) <> DialogResult.OK Then
+                Return False
+            End If
+
+            SessionService.Instance.CurrentUser = loginForm.AuthenticatedUser
+
+        End Using
+
+        Return True
+
+    End Function
+
+    ' Built once, right after the very first successful AuthenticateUser()
+    ' call - pnlMenu already exists (Designer-built in the constructor), so
+    ' this only ever needs to run once per process, unlike
+    ' UpdateUserProfileCard() which runs after every login/re-login.
+    '
+    ' First cut of this card used the exact same blue as NavActiveColor
+    ' for its own background, sitting flush against the (also-active-blue)
+    ' Dashboard button right below it - the two read as one fused block
+    ' with no boundary. Fixed two ways at once: pnlUserProfile itself keeps
+    ' the sidebar's own dark tone and only Pads a smaller pnlProfileCard
+    ' inset inside it (so the accent blue is visibly a *card*, framed by
+    ' dark margin, not an edge-to-edge strip like every nav button already
+    ' is), and pnlTitleDivider draws one explicit accent-colored hairline
+    ' closing off the "POLAR" header above it.
+    '
+    ' Both new controls are inserted via SetChildIndex, in this exact
+    ' order (divider first, then the profile panel) - see the method's own
+    ' Same technique SetupResponsiveMenu already uses for every nav icon
+    ' (a PictureBox sitting as lblTitle's own child, at a fixed offset from
+    ' its top-left) - the branding image next to "POLAR" in
+    ' the sidebar header, same AppLogoProvider both LoginForm's brand panel
+    ' and this call load from. Silently skipped (lblTitle keeps its
+    ' text-only look) if the asset is missing - never a reason to fail
+    ' startup over a missing image.
+    Private Sub SetupTitleLogo()
+
+        Dim logoImage As Image = AppLogoProvider.TryLoad()
+
+        If logoImage Is Nothing Then
+            Return
+        End If
+
+        picTitleLogo = New PictureBox() With {
+            .Image = logoImage,
+            .SizeMode = PictureBoxSizeMode.Zoom,
+            .Size = New Size(TitleLogoWidth, 22),
+            .Location = New Point(16, 13),
+            .BackColor = Color.Transparent,
+            .Cursor = Cursors.Hand
+        }
+
+        AddHandler picTitleLogo.Click, AddressOf BtnDashboard_Click
+
+        lblTitle.Controls.Add(picTitleLogo)
+
+        ' TextAlign=MiddleCenter (the Designer default) only ever centers
+        ' the text itself within whatever Padding.Left leaves - it can't
+        ' center the icon+text pair as one block once an icon sits to
+        ' its left. CenterTitleLogoAndText computes both positions
+        ' together instead.
+        lblTitle.TextAlign = ContentAlignment.MiddleLeft
+
+        CenterTitleLogoAndText()
+
+    End Sub
+
+    ' Centers the icon+"POLAR" pair as one visual block within the
+    ' sidebar's current expanded width - called once from SetupTitleLogo
+    ' and again from BtnMenuToggle_Click every time the sidebar re-expands,
+    ' since ExpandedMenuWidth is the only width this centering ever
+    ' applies to (BtnMenuToggle_Click positions the icon differently, on
+    ' its own, while collapsed).
+    Private Sub CenterTitleLogoAndText()
+
+        If picTitleLogo Is Nothing Then
+            Return
+        End If
+
+        Dim textSize As Size = TextRenderer.MeasureText("POLAR", lblTitle.Font)
+        Dim totalWidth As Integer = TitleLogoWidth + TitleLogoGap + textSize.Width
+        Dim startX As Integer = Math.Max(8, (ExpandedMenuWidth - totalWidth) \ 2)
+
+        picTitleLogo.Location = New Point(startX, picTitleLogo.Location.Y)
+        lblTitle.Padding = New Padding(startX + TitleLogoWidth + TitleLogoGap, lblTitle.Padding.Top, 0, lblTitle.Padding.Bottom)
+
+    End Sub
+
+    ' Built once, right after the very first successful AuthenticateUser()
+    ' call - pnlMenu already exists (Designer-built in the constructor), so
+    ' this only ever needs to run once per process, unlike
+    ' UpdateUserProfileCard() which runs after every login/re-login.
+    '
+    ' First cut of this card used the exact same blue as NavActiveColor
+    ' for its own background, sitting flush against the (also-active-blue)
+    ' Dashboard button right below it - the two read as one fused block
+    ' with no boundary. Fixed two ways at once: pnlUserProfile itself keeps
+    ' the sidebar's own dark tone and only Pads a smaller pnlProfileCard
+    ' inset inside it (so the accent blue is visibly a *card*, framed by
+    ' dark margin, not an edge-to-edge strip like every nav button already
+    ' is), and pnlTitleDivider draws one explicit accent-colored hairline
+    ' closing off the "POLAR" header above it.
+    '
+    ' Both new controls are inserted via SetChildIndex, in this exact
+    ' order (divider first, then the profile panel) - see the method's own
+    ' remarks below for why the order matters. Plain pnlMenu.Controls.Add()
+    ' alone would always land a new control at the very top of the whole
+    ' Dock=Top stack (the same "last-added-ends-up-topmost" convention
+    ' every nav button here already relies on), which is one level too
+    ' high for either of these.
+    '
+    ' lblLogoutFooter stays Dock = Bottom, pinned to the sidebar's bottom
+    ' edge exactly as before - only the "who's signed in" display moved.
+    Private Sub SetupUserSidebarFooter()
+
+        Dim sidebarDark As Color = Color.FromArgb(23, 32, 47)
+        Dim accentBlue As Color = Color.FromArgb(37, 99, 235)
+
+        Dim pnlTitleDivider As New Panel() With {
+            .Dock = DockStyle.Top,
+            .Height = 2,
+            .BackColor = accentBlue
+        }
+
+        pnlMenu.Controls.Add(pnlTitleDivider)
+        pnlMenu.Controls.SetChildIndex(pnlTitleDivider, pnlMenu.Controls.GetChildIndex(btnDashboard) + 1)
+
+        pnlUserProfile = New Panel() With {
+            .Dock = DockStyle.Top,
+            .Height = 88,
+            .BackColor = sidebarDark,
+            .Padding = New Padding(12, 10, 12, 10)
+        }
+
+        Dim pnlProfileCard As New Panel() With {
+            .Dock = DockStyle.Fill,
+            .BackColor = accentBlue
+        }
+
+        picUserAvatar = New PictureBox() With {
+            .Location = New Point(12, 14),
+            .Size = New Size(44, 44),
+            .SizeMode = PictureBoxSizeMode.CenterImage,
+            .BackColor = Color.Transparent
+        }
+
+        lblProfileName = New Label() With {
+            .Location = New Point(66, 12),
+            .Size = New Size(140, 22),
+            .Font = New Font("Segoe UI", 10.5F, FontStyle.Bold),
+            .ForeColor = Color.White,
+            .AutoEllipsis = True
+        }
+
+        lblProfileCompany = New Label() With {
+            .Location = New Point(66, 36),
+            .Size = New Size(140, 26),
+            .Font = New Font("Segoe UI", 9.0F, FontStyle.Bold),
+            .ForeColor = Color.FromArgb(255, 214, 10),
+            .AutoEllipsis = True
+        }
+
+        pnlProfileCard.Controls.AddRange({picUserAvatar, lblProfileName, lblProfileCompany})
+        pnlUserProfile.Controls.Add(pnlProfileCard)
+
+        pnlMenu.Controls.Add(pnlUserProfile)
+
+        ' Inserted at the same "just above Dashboard" target the divider
+        ' used a moment ago - since the divider (and lblTitle above it)
+        ' already occupy that slot, this push shifts them both up by one,
+        ' landing pnlUserProfile directly between the divider and
+        ' Dashboard. Final top-to-bottom order: lblTitle, divider,
+        ' profile card, Dashboard.
+        pnlMenu.Controls.SetChildIndex(pnlUserProfile, pnlMenu.Controls.GetChildIndex(btnDashboard) + 1)
+
+        lblLogoutFooter = New Label() With {
+            .Dock = DockStyle.Bottom,
+            .Height = 46,
+            .BackColor = Color.Transparent,
+            .ForeColor = Color.White,
+            .Font = New Font("Segoe UI", 10.0F),
+            .TextAlign = ContentAlignment.MiddleLeft,
+            .Padding = New Padding(20, 0, 0, 0),
+            .Cursor = Cursors.Hand
+        }
+        AddHandler lblLogoutFooter.Click, AddressOf LblLogout_Click
+        AddHandler lblLogoutFooter.MouseEnter, Sub(s, ev) lblLogoutFooter.BackColor = NavHoverColor
+        AddHandler lblLogoutFooter.MouseLeave, Sub(s, ev) lblLogoutFooter.BackColor = Color.Transparent
+
+        pnlMenu.Controls.Add(lblLogoutFooter)
+
+        lblLogoutFooter.Text = LocalizationService.Instance.Translate(StringKeys.NavLogout)
+
+        UpdateUserProfileCard()
+
+    End Sub
+
+    Private Sub UpdateUserProfileCard()
+
+        Dim user = SessionService.Instance.CurrentUser
+
+        ' "User Management"/"Email Notifications" nav entries used to be
+        ' hidden/shown inside SettingsControl (RefreshUserCategoryVisibility)
+        ' - now that they're their own top-level pages, the same Admin-only
+        ' gate has to live here instead, re-checked on every login/re-login
+        ' for the same reason RefreshUserCategoryVisibility was.
+        Dim isAdmin As Boolean = SessionService.Instance.HasAtLeastRole(UserRole.Admin)
+        btnUsers.Visible = isAdmin
+        btnEmailNotifications.Visible = isAdmin
+
+        If user Is Nothing Then
+
+            lblProfileName.Text = ""
+            lblProfileCompany.Text = ""
+            picUserAvatar.Image = Nothing
+            Return
+
+        End If
+
+        lblProfileName.Text = user.DisplayName
+        lblProfileCompany.Text = If(String.IsNullOrWhiteSpace(user.CompanyName), user.Role.ToString(), user.CompanyName)
+
+        Dim oldImage As Image = picUserAvatar.Image
+        picUserAvatar.Image = CreateInitialsAvatar(user.DisplayName)
+        oldImage?.Dispose()
+
+    End Sub
+
+    ' A small, solid-colored circle with the signed-in User's initials -
+    ' "Ahmet Yılmaz" -> "AY", a single-word name/username -> its first
+    ' letter alone. Purely decorative (no photo storage exists anywhere in
+    ' this app), matching AlarmRuleControl.CreateStatusDot's own established
+    ' draw-a-small-Bitmap-on-demand pattern.
+    Private Function CreateInitialsAvatar(displayName As String) As Bitmap
+
+        Dim initials As String = GetInitials(displayName)
+
+        Dim bmp As New Bitmap(44, 44)
+
+        Using g As Graphics = Graphics.FromImage(bmp)
+
+            g.SmoothingMode = Drawing2D.SmoothingMode.AntiAlias
+            g.TextRenderingHint = Drawing.Text.TextRenderingHint.AntiAlias
+
+            Using brush As New SolidBrush(Color.FromArgb(255, 214, 10))
+                g.FillEllipse(brush, 0, 0, 44, 44)
+            End Using
+
+            Using font As New Font("Segoe UI", 14.0F, FontStyle.Bold)
+            Using textBrush As New SolidBrush(Color.FromArgb(37, 99, 235))
+            Using format As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+
+                g.DrawString(initials, font, textBrush, New RectangleF(0, 0, 44, 44), format)
+
+            End Using
+            End Using
+            End Using
+
+        End Using
+
+        Return bmp
+
+    End Function
+
+    Private Function GetInitials(displayName As String) As String
+
+        If String.IsNullOrWhiteSpace(displayName) Then
+            Return "?"
+        End If
+
+        Dim parts As String() = displayName.Trim().Split({" "c}, StringSplitOptions.RemoveEmptyEntries)
+
+        If parts.Length = 0 Then
+            Return "?"
+        ElseIf parts.Length = 1 Then
+            Return parts(0).Substring(0, 1).ToUpperInvariant()
+        Else
+            Return (parts(0).Substring(0, 1) & parts(parts.Length - 1).Substring(0, 1)).ToUpperInvariant()
+        End If
+
+    End Function
+
+    ' "Log Out": clears the session, then reuses the exact same
+    ' AuthenticateUser() gate Form1_Load uses - Form1 itself, every already-
+    ' running background service (polling/trend/alarm evaluation), and every
+    ' PLC connection stay exactly as they were the whole time; only "who is
+    ' currently signed in" changes. Canceling out of the re-login exits the
+    ' app, same as canceling the very first login - there is no sensible
+    ' "stay open but signed out" state for this app to be in.
+    Private Sub LblLogout_Click(sender As Object, e As EventArgs)
+
+        Dim t = LocalizationService.Instance
+
+        Dim confirm = MessageBox.Show(Me,
+            t.Translate(StringKeys.LogoutConfirmBody),
+            t.Translate(StringKeys.LogoutConfirmTitle),
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question)
+
+        If confirm <> DialogResult.Yes Then
+            Return
+        End If
+
+        SessionService.Instance.CurrentUser = Nothing
+
+        If Not AuthenticateUser() Then
+            Application.Exit()
+            Return
+        End If
+
+        UpdateUserProfileCard()
+        LoadPage(dashboardPage)
+
+    End Sub
+
     Private Sub SetupResponsiveMenu()
 
         Dim mapping As New List(Of (NavLabel As Label, Icon As IconType, Handler As EventHandler)) From {
@@ -498,7 +964,11 @@ Public Class Form1
             (btnAlarmReports, IconType.ReportDocument, New EventHandler(AddressOf btnAlarmReports_Click)),
             (btnAlarmRules, IconType.SettingsGear, New EventHandler(AddressOf btnAlarmRules_Click)),
             (btnLogViewer, IconType.ActionSearch, New EventHandler(AddressOf btnLogViewer_Click)),
-            (btnSnapshots, IconType.ActionSave, New EventHandler(AddressOf btnSnapshots_Click))
+            (btnSnapshots, IconType.ActionSave, New EventHandler(AddressOf btnSnapshots_Click)),
+            (btnWriteHistory, IconType.ReportDocument, New EventHandler(AddressOf btnWriteHistory_Click)),
+            (btnReports, IconType.NavReports, New EventHandler(AddressOf btnReports_Click)),
+            (btnUsers, IconType.NavUsers, New EventHandler(AddressOf btnUsers_Click)),
+            (btnEmailNotifications, IconType.NavEmail, New EventHandler(AddressOf btnEmailNotifications_Click))
         }
 
         Dim iconOptions As New IconOptions With {.Size = NavIconSize, .TintColor = Color.White}
@@ -509,6 +979,12 @@ Public Class Form1
 
             _navOriginalText(navLabel) = navLabel.Text
             navLabel.Padding = New Padding(48, navLabel.Padding.Top, 0, navLabel.Padding.Bottom)
+
+            ' Transparent (not a flat color) so pnlMenu's own gradient Paint
+            ' shows through continuously across every nav Label at rest -
+            ' Label is one of the few WinForms controls with real
+            ' SupportsTransparentBackColor support, so this isn't a hack.
+            navLabel.BackColor = Color.Transparent
 
             Dim icon As New PictureBox() With {
                 .Image = IconService.Instance.GetIcon(entry.Icon, iconOptions),
@@ -543,7 +1019,7 @@ Public Class Form1
             Dim hoverLeave As New EventHandler(
                 Sub(s, ev)
                     If Not ReferenceEquals(navLabel, _activeNavLabel) Then
-                        navLabel.BackColor = NavDefaultColor
+                        navLabel.BackColor = Color.Transparent
                     End If
                 End Sub)
 
@@ -570,6 +1046,10 @@ Public Class Form1
         _pageToNavLabel(alarmRulePage) = btnAlarmRules
         _pageToNavLabel(logViewerPage) = btnLogViewer
         _pageToNavLabel(snapshotPage) = btnSnapshots
+        _pageToNavLabel(writeHistoryPage) = btnWriteHistory
+        _pageToNavLabel(reportsPage) = btnReports
+        _pageToNavLabel(userManagementPage) = btnUsers
+        _pageToNavLabel(emailNotificationsPage) = btnEmailNotifications
 
         Dim toggle As New Label() With {
             .Text = "☰",
@@ -644,7 +1124,7 @@ Public Class Form1
         AddHandler _alarmChevron.MouseLeave,
             Sub(s, ev)
                 If Not ReferenceEquals(btnAlarms, _activeNavLabel) Then
-                    btnAlarms.BackColor = NavDefaultColor
+                    btnAlarms.BackColor = Color.Transparent
                 End If
             End Sub
 
@@ -678,7 +1158,27 @@ Public Class Form1
         pnlMenu.Width = If(_menuCollapsed, CollapsedMenuWidth, ExpandedMenuWidth)
         pnlMenu.PerformLayout()
 
-        lblTitle.Text = If(_menuCollapsed, "", "PLC Diagnostic Tool")
+        lblTitle.Text = If(_menuCollapsed, "", "POLAR")
+
+        If picTitleLogo IsNot Nothing Then
+
+            If _menuCollapsed Then
+                Dim logoX As Integer = Math.Max(0, (CollapsedMenuWidth - picTitleLogo.Width) \ 2)
+                picTitleLogo.Location = New Point(logoX, picTitleLogo.Location.Y)
+            Else
+                CenterTitleLogoAndText()
+            End If
+
+        End If
+
+        ' CollapsedMenuWidth (56px) has no room for the profile card's Name/
+        ' Company text or even a padded avatar - hidden outright while
+        ' collapsed, the same "icon-only" reduction every nav Label's own
+        ' text already undergoes above, rather than trying to squeeze a
+        ' clipped card into a width it was never designed to fit.
+        If pnlUserProfile IsNot Nothing Then
+            pnlUserProfile.Visible = Not _menuCollapsed
+        End If
 
         For Each pair In _navIcons
 
@@ -1799,12 +2299,14 @@ Public Class Form1
     Private Sub WriteEngine_WriteSucceeded(plcService As PLCService, tag As Tag, value As Object, durationMs As Long)
 
         diagnosticsPage.RecordWriteSuccess(durationMs)
+        tagWriteHistoryService.RecordFromWriteEngine(tag, value, durationMs, success:=True)
 
     End Sub
 
     Private Sub WriteEngine_WriteFailed(plcService As PLCService, tag As Tag, value As Object, errorMessage As String)
 
         diagnosticsPage.RecordWriteFailure()
+        tagWriteHistoryService.RecordFromWriteEngine(tag, value, durationMs:=0, success:=False)
 
     End Sub
 
@@ -2083,7 +2585,7 @@ Public Class Form1
     Private Sub SetActiveNav(navLabel As Label)
 
         If _activeNavLabel IsNot Nothing Then
-            _activeNavLabel.BackColor = NavDefaultColor
+            _activeNavLabel.BackColor = Color.Transparent
             _activeNavLabel.Font = New Font(_activeNavLabel.Font, FontStyle.Regular)
         End If
 
@@ -2188,6 +2690,30 @@ Public Class Form1
     Private Sub btnSnapshots_Click(sender As Object, e As EventArgs) Handles btnSnapshots.Click
 
         LoadPage(snapshotPage)
+
+    End Sub
+
+    Private Sub btnWriteHistory_Click(sender As Object, e As EventArgs) Handles btnWriteHistory.Click
+
+        LoadPage(writeHistoryPage)
+
+    End Sub
+
+    Private Sub btnReports_Click(sender As Object, e As EventArgs) Handles btnReports.Click
+
+        LoadPage(reportsPage)
+
+    End Sub
+
+    Private Sub btnUsers_Click(sender As Object, e As EventArgs) Handles btnUsers.Click
+
+        LoadPage(userManagementPage)
+
+    End Sub
+
+    Private Sub btnEmailNotifications_Click(sender As Object, e As EventArgs) Handles btnEmailNotifications.Click
+
+        LoadPage(emailNotificationsPage)
 
     End Sub
 

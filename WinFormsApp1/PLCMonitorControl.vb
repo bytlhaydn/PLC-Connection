@@ -117,6 +117,9 @@ Public Class PLCMonitorControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         _plcService = plcService
         _loggingService = loggingService
         _settingsService = settingsService
@@ -295,7 +298,7 @@ Public Class PLCMonitorControl
         dgvTags.ColumnHeadersDefaultCellStyle.Font = New Font("Segoe UI", 9.0F, FontStyle.Bold)
         dgvTags.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
         dgvTags.ColumnHeadersHeight = 36
-        dgvTags.RowTemplate.Height = 34
+        dgvTags.RowTemplate.Height = 32
         dgvTags.DefaultCellStyle.Font = New Font("Segoe UI", 9.5F)
         dgvTags.DefaultCellStyle.SelectionBackColor = Color.FromArgb(204, 224, 255)
         dgvTags.DefaultCellStyle.SelectionForeColor = Color.Black
@@ -1623,6 +1626,10 @@ Public Class PLCMonitorControl
     ' Sprint 3.3 - it is deliberately NOT part of WriteEngine (see Sprint
     ' 3.3A's report for why Read stayed out of the write pipeline).
     Private Async Sub btnWrite_Click(sender As Object, e As EventArgs) Handles btnWrite.Click
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            Return
+        End If
 
         lblValidationFeedback.Text = ""
 

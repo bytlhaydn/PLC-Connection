@@ -3,4 +3,6 @@
     <File Path=".gitignore" />
   </Folder>
   <Project Path="WinFormsApp1/Plc_connection.vbproj" />
+  <Project Path="TiaOpenness.Contracts/TiaOpenness.Contracts.vbproj" />
+  <Project Path="TiaOpennessHost/TiaOpennessHost.vbproj" />
 </Solution>

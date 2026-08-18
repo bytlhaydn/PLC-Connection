@@ -438,7 +438,7 @@ Public Class PrintService
             Case PdfReportType.TagReadHistory
                 Return New String() {"Timestamp", "Tag Name", "Address", "Value", "Quality", "Duration (ms)"}
             Case PdfReportType.TagWriteHistory
-                Return New String() {"Timestamp", "Tag Name", "Address", "Previous Value", "New Value", "Status"}
+                Return New String() {"Timestamp", "Tag Name", "Address", "Previous Value", "New Value", "Status", "User"}
             Case PdfReportType.HistoricalAnalytics
                 Return New String() {"Tag Name", "Total Reads", "Successful Reads", "Avg Duration (ms)", "Last Read Time"}
             Case PdfReportType.SystemHealth
@@ -461,7 +461,7 @@ Public Class PrintService
             Case PdfReportType.TagReadHistory
                 Return New Single() {totalWidth * 0.20F, totalWidth * 0.22F, totalWidth * 0.18F, totalWidth * 0.16F, totalWidth * 0.12F, totalWidth * 0.12F}
             Case PdfReportType.TagWriteHistory
-                Return New Single() {totalWidth * 0.20F, totalWidth * 0.22F, totalWidth * 0.18F, totalWidth * 0.15F, totalWidth * 0.15F, totalWidth * 0.10F}
+                Return New Single() {totalWidth * 0.16F, totalWidth * 0.18F, totalWidth * 0.15F, totalWidth * 0.13F, totalWidth * 0.13F, totalWidth * 0.10F, totalWidth * 0.15F}
             Case PdfReportType.HistoricalAnalytics
                 Return New Single() {totalWidth * 0.25F, totalWidth * 0.18F, totalWidth * 0.18F, totalWidth * 0.18F, totalWidth * 0.21F}
             Case PdfReportType.SystemHealth
@@ -546,7 +546,8 @@ Public Class PrintService
                     If(w.Address, ""),
                     If(w.PreviousValue IsNot Nothing, w.PreviousValue.ToString(), ""),
                     If(w.NewValue IsNot Nothing, w.NewValue.ToString(), ""),
-                    If(w.Success, "Success", "Failed")
+                    If(w.Success, "Success", "Failed"),
+                    If(w.Username, "")
                 }
             Case PdfReportType.HistoricalAnalytics
                 Dim tr = CType(item, TagReadAnalyticsResult)

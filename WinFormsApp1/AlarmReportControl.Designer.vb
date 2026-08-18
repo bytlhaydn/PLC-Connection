@@ -188,7 +188,7 @@ Partial Class AlarmReportControl
         '
         ' btnGenerateReport
         '
-        btnGenerateReport.BackColor = Color.RoyalBlue
+        btnGenerateReport.BackColor = AppColors.Primary
         btnGenerateReport.Cursor = Cursors.Hand
         btnGenerateReport.FlatStyle = FlatStyle.Flat
         btnGenerateReport.Font = New Font("Segoe UI", 9.0F)

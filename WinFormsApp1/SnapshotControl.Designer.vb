@@ -25,6 +25,7 @@ Partial Class SnapshotControl
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         components = New System.ComponentModel.Container()
+        Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.Name = "SnapshotControl"
         Me.Size = New System.Drawing.Size(1000, 700)
     End Sub

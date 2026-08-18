@@ -73,9 +73,9 @@ Public Class TagWriteHistoryRepository
 
             insertCommand.CommandText =
                 "INSERT INTO TagWriteHistory
-                    (Timestamp, PlcId, PlcName, TagName, Address, DataType, PreviousValue, NewValue, WriteDurationMs, Success)
+                    (Timestamp, PlcId, PlcName, TagName, Address, DataType, PreviousValue, NewValue, WriteDurationMs, Success, Username)
                  VALUES
-                    ($timestamp, $plcId, $plcName, $tagName, $address, $dataType, $previousValue, $newValue, $writeDurationMs, $success);"
+                    ($timestamp, $plcId, $plcName, $tagName, $address, $dataType, $previousValue, $newValue, $writeDurationMs, $success, $username);"
 
             insertCommand.Parameters.AddWithValue("$timestamp", ToUtcString(entry.Timestamp))
             insertCommand.Parameters.AddWithValue("$plcId", entry.PlcId.ToString())
@@ -92,6 +92,7 @@ Public Class TagWriteHistoryRepository
 
             insertCommand.Parameters.AddWithValue("$writeDurationMs", entry.WriteDurationMs)
             insertCommand.Parameters.AddWithValue("$success", entry.Success)
+            insertCommand.Parameters.AddWithValue("$username", If(entry.Username Is Nothing, CObj(DBNull.Value), CObj(entry.Username)))
 
             insertCommand.ExecuteNonQuery()
 
@@ -216,11 +217,12 @@ Public Class TagWriteHistoryRepository
             .PlcName = GetNullableString(reader, "PlcName"),
             .TagName = reader.GetString(reader.GetOrdinal("TagName")),
             .Address = GetNullableString(reader, "Address"),
-            .DataType = [Enum].Parse(Of PLCTagDataType)(reader.GetString(reader.GetOrdinal("DataType"))),
+            .DataType = reader.GetString(reader.GetOrdinal("DataType")),
             .PreviousValue = GetNullableString(reader, "PreviousValue"),
             .NewValue = GetNullableString(reader, "NewValue"),
             .WriteDurationMs = reader.GetInt64(reader.GetOrdinal("WriteDurationMs")),
-            .Success = reader.GetBoolean(reader.GetOrdinal("Success"))
+            .Success = reader.GetBoolean(reader.GetOrdinal("Success")),
+            .Username = GetNullableString(reader, "Username")
         }
 
         Return entry

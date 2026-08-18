@@ -81,6 +81,9 @@ Public Class WatchTableControl
 
         InitializeComponent()
 
+        GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
+        GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
+
         _watchListRepository = watchListRepository
         _tagRepository = tagRepository
         _watchMonitoringService = watchMonitoringService
@@ -423,6 +426,8 @@ Public Class WatchTableControl
             Next
 
         End If
+
+        GridEmptyState.ShowIfEmpty(dgvWatchTable, LocalizationService.Instance.Translate(StringKeys.WatchNoTags))
 
         If wasAutoRefreshRunning Then
             _watchAutoRefreshService.Resume()
@@ -1086,6 +1091,11 @@ Public Class WatchTableControl
         Dim watchTag As WatchTag = TryCast(row.Tag, WatchTag)
 
         If watchTag Is Nothing Then
+            Return
+        End If
+
+        If Not SessionService.Instance.RequireRole(UserRole.Engineer, ParentForm) Then
+            RefreshRow(watchTag.TagId)
             Return
         End If
 
