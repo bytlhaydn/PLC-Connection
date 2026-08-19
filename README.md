@@ -1,8 +1,15 @@
 # POLAR - PLC İzleme ve Yönetim Uygulaması
 
+[![CI](https://github.com/bytlhaydn/POLAR/actions/workflows/ci.yml/badge.svg)](https://github.com/bytlhaydn/POLAR/actions/workflows/ci.yml)
+
 POLAR; Siemens S7 PLC'lere bağlanıp etiket (tag) izleme, alarm yönetimi,
 trend/rapor oluşturma ve kullanıcı yetkilendirmesi sağlayan bir Windows
 masaüstü uygulamasıdır.
+
+**Dokümantasyon**: [Kullanım Kılavuzu](docs/OPERATOR_GUIDE.md) ·
+[Mimari](docs/ARCHITECTURE.md) ·
+[Sorun Giderme](docs/TROUBLESHOOTING.md) ·
+[Geliştirici Kılavuzu](docs/DEVELOPMENT.md)
 
 ## Kurulum
 
@@ -72,31 +79,23 @@ olduğu gibi bulunur.
 
 ## Sorun giderme
 
-- **PLC'ye bağlanamıyorum**: Ayarlar > İletişim sayfasından IP adresi,
-  rack/slot ve bağlantı türü ayarlarını kontrol edin; ayrıca PLC ile aynı
-  ağda olduğunuzdan ve güvenlik duvarının S7 iletişim portunu (102/TCP)
-  engellemediğinden emin olun.
-- **TIA senkronizasyon özelliği çalışmıyor**: Bu özellik, o bilgisayarda
-  kurulu bir TIA Portal Openness bileşeni gerektirir; kurulu değilse
-  özelliğin geri kalanı etkilenmeden devre dışı kalır.
-- **E-posta bildirimleri gitmiyor**: Ayarlar > E-posta Bildirimleri
-  sayfasından SMTP bilgilerini girip **Test E-postası Gönder** ile
-  doğrulayın.
+Sık karşılaşılan sorunlar ve çözümleri için [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)'ye
+bakın - "Address out of range" hatası, TIA senkron sorunları, kurulum
+uyarıları gibi gerçek sahada karşılaşılmış vakalar kök nedenleriyle
+birlikte anlatılıyor.
 
 ---
 
-## Geliştiriciler için: kurulum paketini yeniden üretmek
+## Geliştiriciler için
+
+Kod tabanının yapısı, derleme, çalıştırma ve CI/CD süreci için
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)'ye bakın. Kısaca:
 
 ```powershell
-cd installer
-./build-installer.ps1
+# Kurulum paketini yeniden üretmek
+installer/build-installer.ps1
+
+# Yeni bir surum yayinlamak (release.yml otomatik paketi uretip yukler)
+git tag v1.2.3
+git push origin v1.2.3
 ```
-
-Bu script sırasıyla: önceki publish çıktısını temizler, ana projeyi
-self-contained win-x64 Release olarak `publish\win-x64` altına yayımlar
-(TIA Openness Host bileşeni dahil) ve Inno Setup ile `installer\Output\`
-altına `POLAR-Setup-x.y.z.exe` üretir.
-
-Önkoşul: [Inno Setup 6](https://jrsoftware.org/isdl.php) kurulu olmalı
-(ücretsiz). Sürüm numarasını değiştirmek için `installer/Setup.iss`
-içindeki `MyAppVersion` tanımını güncelleyin.
