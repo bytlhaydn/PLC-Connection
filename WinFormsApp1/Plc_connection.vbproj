@@ -24,6 +24,13 @@
     <Import Include="System.Windows.Forms" />
   </ItemGroup>
 
+  <!-- Lets Tests/Plc_connection.Tests.vbproj call the Friend (internal)
+       address-parsing helpers on PLCService directly, instead of needing a
+       live PLC connection to exercise them through a full ReadTag call. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Plc_connection.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- TIA Openness Out-of-Process Host Task: the plain DTOs/enum/
          S7AddressBuilder every TIA-related type used to live in this

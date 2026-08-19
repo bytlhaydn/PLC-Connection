@@ -1,17 +1,18 @@
 name: CI
 
 # Runs on GitHub's free hosted Windows runner. Only builds the main app
-# (Plc_connection + TiaOpenness.Contracts) - it deliberately never touches
-# TiaOpennessHost, because that project references Siemens.Engineering.dll
-# from a local HintPath (C:\Program Files\Siemens\...) that only exists on
-# a machine with TIA Portal installed, never on a hosted runner. That
-# project is exercised in release.yml instead, on a self-hosted runner
-# that actually has TIA Portal.
+# (Plc_connection + TiaOpenness.Contracts) and the Tests project - it
+# deliberately never touches TiaOpennessHost, because that project
+# references Siemens.Engineering.dll from a local HintPath
+# (C:\Program Files\Siemens\...) that only exists on a machine with TIA
+# Portal installed, never on a hosted runner. That project is exercised in
+# release.yml instead, on a self-hosted runner that actually has TIA
+# Portal.
 #
-# No test step: this repository has no automated tests yet (see the
-# project's own README/report) - this workflow's only job today is to
-# catch a compile error before it reaches main, not to claim coverage it
-# doesn't have.
+# Test coverage is intentionally narrow: PasswordHasher, S7AddressBuilder,
+# and PLCService's address-parsing helpers - the pure-logic pieces that
+# don't need a live PLC connection or database. See Tests/ and
+# docs/DEVELOPMENT.md for what's still untested and why.
 
 on:
   push:
@@ -38,3 +39,6 @@ jobs:
 
       - name: Build Plc_connection (TiaOpennessHost skipped - needs TIA Portal)
         run: dotnet build WinFormsApp1/Plc_connection.vbproj -c Release -p:SkipTiaOpennessHost=true
+
+      - name: Run tests
+        run: dotnet test Tests/Plc_connection.Tests.vbproj -c Release -p:SkipTiaOpennessHost=true

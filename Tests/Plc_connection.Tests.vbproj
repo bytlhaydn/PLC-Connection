@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Plc_connection.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <!-- Plc_connection.vbproj has no explicit RootNamespace of its own, so
+       VB implicitly nests every top-level type (PasswordHasher, PLCService,
+       ReadEngine, ...) under its project-name-derived root namespace
+       "Plc_connection" - this project-wide Import is the same convention
+       Plc_connection.vbproj itself uses for System.Data/System.Drawing/
+       System.Windows.Forms, so test files below can reference those types
+       unqualified instead of every file needing its own Imports line. -->
+  <ItemGroup>
+    <Import Include="Plc_connection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same SkipTiaOpennessHost gate as ci.yml uses for the main app -
+         a test run never needs TiaOpennessHost.exe on disk, and this keeps
+         `dotnet test` working on machines without TIA Portal installed. -->
+    <ProjectReference Include="..\WinFormsApp1\Plc_connection.vbproj" />
+    <ProjectReference Include="..\TiaOpenness.Contracts\TiaOpenness.Contracts.vbproj" />
+  </ItemGroup>
+
+</Project>

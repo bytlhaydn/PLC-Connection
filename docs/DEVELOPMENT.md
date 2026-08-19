@@ -50,9 +50,19 @@ installer/build-installer.ps1 -Version "1.2.3"
 
 Önkoşul: [Inno Setup 6](https://jrsoftware.org/isdl.php). Script self-contained bir `dotnet publish` yapar, ardından Inno Setup ile `installer\Output\POLAR-Setup-*.exe` üretir.
 
+## Testler
+
+```powershell
+dotnet test Tests/Plc_connection.Tests.vbproj
+```
+
+`Tests/` projesi PasswordHasher, S7AddressBuilder (Siemens tip → flat adres eşlemesi) ve PLCService'in `Friend` yapılmış adres-parse yardımcılarını (`TryParseBitAddress`/`TryParseFixedWidthAddress`/`TryParseDoubleWordAddress`) kapsıyor - hepsi canlı bir PLC bağlantısı ya da veritabanı gerektirmeyen, saf mantık parçaları. `PLCService`'e yeni bir `Friend` üye eklerseniz `Plc_connection.vbproj`'daki `InternalsVisibleTo` sayesinde test projesinden erişilebilir.
+
+**Henüz test edilmeyenler**: `ReadEngine`/`WriteEngine`'in gerçek PLC I/O'ya giden kısmı (canlı bağlantı ya da bir sahte/mock `PLCService` gerektirir - `PLCService` şu an bir arayüz (interface) arkasında değil), UI katmanı.
+
 ## CI/CD
 
-- **`.github/workflows/ci.yml`** — her push/PR'da GitHub'ın ücretsiz bulut runner'ında ana uygulamayı derler (`-p:SkipTiaOpennessHost=true`). Otomatik test yok; sadece derleme hatalarını yakalar.
+- **`.github/workflows/ci.yml`** — her push/PR'da GitHub'ın ücretsiz bulut runner'ında ana uygulamayı derler ve `Tests/` projesini çalıştırır (`-p:SkipTiaOpennessHost=true`).
 - **`.github/workflows/release.yml`** — `v*.*.*` deseninde bir tag push edildiğinde, **self-hosted** bir runner'da (TIA Portal + Inno Setup kurulu, bkz. Settings > Actions > Runners) kurulum paketini üretip GitHub Release'e yükler. `pull_request` ile asla tetiklenmez - repo public olduğu için bu bilinçli bir güvenlik kararı (aksi halde bir fork'tan gelen PR bu makinede kod çalıştırabilirdi).
 
 **Yeni bir sürüm çıkarmak:**
@@ -73,6 +83,6 @@ Yeni kod yazarken kod tabanında zaten kurulmuş şu desenlere uyun (dosyaların
 
 ## Bilinen eksikler (katkı fırsatları)
 
-- Otomatik test yok - `PasswordHasher`, adres parse/format (`S7AddressBuilder`), `ReadEngine`'in retry mantığı en kırılgan ve en kolay test edilebilir yerler.
+- Test kapsamı sadece saf mantık katmanında - `ReadEngine`'in retry/fail-fast kararı gibi PLC I/O'ya dokunan mantık henüz test edilmiyor (`PLCService`'i bir arayüz arkasına almak gerekir).
 - `ReadEngine.ReadManyAsync` tag'leri sıralı okuyor - S7.Net'in çoklu-öğe okuma desteğiyle batch'lenebilir.
-- Kurulum paketi kod imzalı değil.
+- Kurulum paketi kod imzalı değil (bilinçli olarak ertelendi - bkz. proje raporu).

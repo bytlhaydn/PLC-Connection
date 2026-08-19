@@ -5,4 +5,5 @@
   <Project Path="WinFormsApp1/Plc_connection.vbproj" />
   <Project Path="TiaOpenness.Contracts/TiaOpenness.Contracts.vbproj" />
   <Project Path="TiaOpennessHost/TiaOpennessHost.vbproj" />
+  <Project Path="Tests/Plc_connection.Tests.vbproj" />
 </Solution>

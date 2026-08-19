@@ -726,7 +726,10 @@ Public Class PLCService
     ' associated back to its one repository Tag). TryParseFixedWidthAddress
     ' above cannot parse this: it assumes exactly two dot-separated parts,
     ' and a bit address has three ("DB310", "DBX2708", "2").
-    Private Function TryParseBitAddress(address As String, ByRef db As Integer, ByRef startByte As Integer, ByRef bitOffset As Integer) As Boolean
+    ' Friend (not Private) + AssemblyInfo.vb's InternalsVisibleTo, purely so
+    ' Plc_connection.Tests can call these directly - no behavior change for
+    ' any existing caller, all of which are still inside this same class.
+    Friend Function TryParseBitAddress(address As String, ByRef db As Integer, ByRef startByte As Integer, ByRef bitOffset As Integer) As Boolean
 
         db = 0
         startByte = 0
@@ -984,7 +987,7 @@ Public Class PLCService
     ' uses on the wire - the one place this shape is parsed, so ReadTag(tag
     ' As Tag)/WriteTag(tag As Tag, value) never need their own copy of this
     ' parsing.
-    Private Function TryParseFixedWidthAddress(address As String, suffix As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
+    Friend Function TryParseFixedWidthAddress(address As String, suffix As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
 
         db = 0
         startByte = 0
@@ -1014,7 +1017,7 @@ Public Class PLCService
 
     ' REAL's own pre-existing name, kept so its call sites below did not
     ' need to change - now just the DBD case of TryParseFixedWidthAddress.
-    Private Function TryParseDoubleWordAddress(address As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
+    Friend Function TryParseDoubleWordAddress(address As String, ByRef db As Integer, ByRef startByte As Integer) As Boolean
         Return TryParseFixedWidthAddress(address, "DBD", db, startByte)
     End Function
 
