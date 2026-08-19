@@ -997,6 +997,7 @@ Public Module StringKeys
     Public Const LoginLblPassword As String = "LoginLblPassword"
     Public Const LoginLblNewPassword As String = "LoginLblNewPassword"
     Public Const LoginLblConfirmPassword As String = "LoginLblConfirmPassword"
+    Public Const LoginChkRememberMe As String = "LoginChkRememberMe"
     Public Const LoginBtnLogin As String = "LoginBtnLogin"
     Public Const LoginBtnRegister As String = "LoginBtnRegister"
     Public Const LoginBtnChangePassword As String = "LoginBtnChangePassword"

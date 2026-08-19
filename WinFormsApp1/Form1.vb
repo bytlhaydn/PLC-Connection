@@ -628,6 +628,28 @@ Public Class Form1
     ' Log Out, since there is no sensible "stay in a signed-out app" state).
     Private Function AuthenticateUser() As Boolean
 
+        ' "Oturumu açık tut" - re-resolves the User fresh from
+        ' UserRepository rather than trusting the marker file's username
+        ' alone, so a deactivated/deleted account or a since-forced
+        ' password change is caught exactly the same way a real login
+        ' attempt would catch it, never silently bypassed.
+        Dim rememberedUsername As String = Nothing
+
+        If RememberedSessionService.Instance.TryGetRememberedUsername(rememberedUsername) Then
+
+            Dim rememberedUser As User = userRepository.FindByUsername(rememberedUsername)
+
+            If rememberedUser IsNot Nothing AndAlso rememberedUser.IsActive AndAlso Not rememberedUser.MustChangePassword Then
+
+                SessionService.Instance.CurrentUser = rememberedUser
+                Return True
+
+            End If
+
+            RememberedSessionService.Instance.Forget()
+
+        End If
+
         Using loginForm As New LoginForm(userRepository)
 
             If loginForm.ShowDialog(Me) <> DialogResult.OK Then
@@ -935,6 +957,11 @@ Public Class Form1
         End If
 
         SessionService.Instance.CurrentUser = Nothing
+
+        ' Otherwise AuthenticateUser() below would immediately auto-sign
+        ' the same user back in via the remembered-session marker, and Log
+        ' Out would never actually show the login prompt.
+        RememberedSessionService.Instance.Forget()
 
         If Not AuthenticateUser() Then
             Application.Exit()

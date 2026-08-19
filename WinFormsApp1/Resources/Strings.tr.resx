@@ -1340,6 +1340,7 @@ Devam etmek için giriş yapın.</value></data>
   <data name="LoginLblPassword" xml:space="preserve"><value>Şifre</value></data>
   <data name="LoginLblNewPassword" xml:space="preserve"><value>Yeni Şifre</value></data>
   <data name="LoginLblConfirmPassword" xml:space="preserve"><value>Şifre Tekrar</value></data>
+  <data name="LoginChkRememberMe" xml:space="preserve"><value>Oturumu açık tut</value></data>
   <data name="LoginBtnLogin" xml:space="preserve"><value>Giriş Yap</value></data>
   <data name="LoginBtnRegister" xml:space="preserve"><value>Kayıt Ol</value></data>
   <data name="LoginBtnChangePassword" xml:space="preserve"><value>Şifreyi Değiştir</value></data>

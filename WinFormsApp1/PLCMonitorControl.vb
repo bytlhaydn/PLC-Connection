@@ -117,6 +117,23 @@ Public Class PLCMonitorControl
 
         InitializeComponent()
 
+        ' lblReadHeader ("Live Tag Monitor") and btnRead ("Refresh") were
+        ' laid out to sit ABOVE dgvTags, back when dgvTags had a fixed
+        ' size - once dgvTags became Dock=Fill (so the grid grows with the
+        ' page instead of leaving dead space), it started covering the
+        ' exact same screen area as both of them. lblReadHeader ends up
+        ' fully hidden behind the grid (redundant anyway - the page's own
+        ' "PLC Monitor" header above already says what this panel is), but
+        ' btnRead sits at a large enough X offset that its edge pokes out
+        ' past the grid's own right edge, showing as a stray blue rectangle
+        ' overlapping the header/first row. Its own refresh is redundant
+        ' with PLCMonitorPollingService's continuous live polling (already
+        ' running for every page visit) and the Write panel's own
+        ' "-- Read All Tags --" option, so hiding it removes the glitch
+        ' without losing any capability nothing else already covers.
+        lblReadHeader.Visible = False
+        btnRead.Visible = False
+
         GradientBackground.Apply(Me, Color.FromArgb(214, 230, 250), Color.FromArgb(242, 247, 255))
         GradientBackground.Apply(pnlHeader, Color.FromArgb(191, 216, 249), Color.FromArgb(226, 238, 253))
 

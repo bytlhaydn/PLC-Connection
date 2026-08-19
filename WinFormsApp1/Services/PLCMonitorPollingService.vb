@@ -1,4 +1,5 @@
 Imports System.Diagnostics
+Imports System.Linq
 
 ' Sprint 3.5 - Live Polling Engine: the one polling loop PLC Monitor's grid
 ' and Current Value now refresh from automatically, instead of only on a
@@ -67,6 +68,19 @@ Public Class PLCMonitorPollingService
     Private _cycleInProgress As Boolean = False
 
     Private _pollIntervalMs As Integer = DefaultIntervalMs
+
+    ' Diagnostic breadcrumb for "N failed" in the status bar: ReadEngine
+    ' computes a real ErrorMessage per failed tag (address parsing rejected,
+    ' PLC returned "address does not exist", datatype unsupported, not
+    ' connected, ...), but until now nothing ever looked at it - Issue 3's
+    ' PollingCycleCompleted only ever carried a bare failedReadCount, so the
+    ' actual reasons were silently discarded every single cycle. Logs a
+    ' grouped breakdown (reason -> count, with a few example tag names) the
+    ' first time a cycle has failures and again whenever that breakdown's
+    ' shape changes - never on every tick, or a default 1s poll interval
+    ' would write an identical multi-line block to the log roughly once a
+    ' second for as long as the same tags keep failing.
+    Private _lastFailureSignature As String = ""
 
     ' Sprint 3.5A, Issue 1: the single runtime value cache for "the last
     ' known value of each tag," keyed by Tag.Id - both this service's own
@@ -288,6 +302,8 @@ Public Class PLCMonitorPollingService
                     If Not result.Success Then failedCount += 1
                 Next
 
+                LogFailureBreakdownIfChanged(results)
+
                 Dim changed As List(Of ReadResult) = DetectChanges(results)
 
                 RaiseEvent PollingCycleCompleted(changed, results.Count, failedCount, stopwatch.ElapsedMilliseconds)
@@ -309,6 +325,52 @@ Public Class PLCMonitorPollingService
             _cycleInProgress = False
 
         End Try
+
+    End Sub
+
+    ' Groups this cycle's failures by ErrorMessage (the same string
+    ' ReadEngine.TryValidate/ReadAsync already produce per tag - "Datatype
+    ' is not supported.", "Unrecognized ... address format", an S7 PLC's own
+    ' rejection text, "PLC is not connected.", etc.) and writes one grouped
+    ' block to the log, largest group first, with a few example tag
+    ' names/addresses per group so the specific tags can be found in Tag
+    ' Manager afterward. Compares against _lastFailureSignature so this only
+    ' fires on the first occurrence of a given breakdown and again if it
+    ' later changes shape (new reason appears, a reason's count moves,
+    ' failures clear entirely) - not once per poll tick.
+    Private Sub LogFailureBreakdownIfChanged(results As List(Of ReadResult))
+
+        Dim groups = results.
+            Where(Function(r) Not r.Success).
+            GroupBy(Function(r) If(r.ErrorMessage, "(no error message)")).
+            OrderByDescending(Function(g) g.Count()).
+            ToList()
+
+        Dim signature As String = String.Join("|", groups.Select(Function(g) $"{g.Key}:{g.Count()}"))
+
+        If signature = _lastFailureSignature Then
+            Return
+        End If
+
+        _lastFailureSignature = signature
+
+        If groups.Count = 0 Then
+            LoggingService.Instance.LogInfo("PLC Monitor polling: all previously failing tags are reading successfully again.", "PLCMonitorPollingService")
+            Return
+        End If
+
+        Dim totalFailed As Integer = groups.Sum(Function(g) g.Count())
+        Dim lines As New List(Of String) From {$"PLC Monitor polling: {totalFailed} tag(s) failed to read, grouped by reason:"}
+
+        For Each g In groups
+
+            Dim examples As String = String.Join(", ", g.Take(3).Select(Function(r) $"{r.Tag.Name} ({r.Tag.Address})"))
+            Dim suffix As String = If(g.Count() > 3, $", +{g.Count() - 3} more", "")
+            lines.Add($"  [{g.Count()}x] {g.Key} - e.g. {examples}{suffix}")
+
+        Next
+
+        LoggingService.Instance.LogWarning(String.Join(Environment.NewLine, lines), "PLCMonitorPollingService")
 
     End Sub
 

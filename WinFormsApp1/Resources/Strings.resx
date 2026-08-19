@@ -1348,6 +1348,7 @@ Sign in to continue.</value></data>
   <data name="LoginLblPassword" xml:space="preserve"><value>Password</value></data>
   <data name="LoginLblNewPassword" xml:space="preserve"><value>New Password</value></data>
   <data name="LoginLblConfirmPassword" xml:space="preserve"><value>Confirm Password</value></data>
+  <data name="LoginChkRememberMe" xml:space="preserve"><value>Keep me signed in</value></data>
   <data name="LoginBtnLogin" xml:space="preserve"><value>Sign In</value></data>
   <data name="LoginBtnRegister" xml:space="preserve"><value>Register</value></data>
   <data name="LoginBtnChangePassword" xml:space="preserve"><value>Change Password</value></data>

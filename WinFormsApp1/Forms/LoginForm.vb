@@ -123,6 +123,7 @@ Public Class LoginForm
     Private txtUsername As TextBox
     Private lblPassword As Label
     Private txtPassword As TextBox
+    Private chkRememberMe As CheckBox
     Private lblConfirmPassword As Label
     Private txtConfirmPassword As TextBox
     Private lblError As Label
@@ -487,6 +488,17 @@ Public Class LoginForm
         txtPassword.UseSystemPasswordChar = True
         pnlPasswordWrap = CreateInputWrapper(FieldIconKind.Lock, txtPassword, isPassword:=True)
 
+        ' Login mode only (LayoutForCurrentMode gates its Visible) - "stay
+        ' signed in," not a Register/ChangePassword concept.
+        chkRememberMe = New CheckBox() With {
+            .AutoSize = False,
+            .UseMnemonic = False,
+            .Size = New Size(ContentWidth, 24),
+            .ForeColor = SecondaryTextColor,
+            .Font = New Font("Segoe UI", 9.5F),
+            .Cursor = Cursors.Hand
+        }
+
         lblConfirmPassword = BuildFieldLabel()
         txtConfirmPassword = BuildTextBox()
         txtConfirmPassword.UseSystemPasswordChar = True
@@ -516,7 +528,7 @@ Public Class LoginForm
 
         pnlFormArea.Controls.AddRange({lnkExit, lblTitle, lblSubtitle,
                                         lblFullName, pnlFullNameWrap, lblEmail, pnlEmailWrap, lblCompanyName, pnlCompanyNameWrap,
-                                        lblUsername, pnlUsernameWrap, lblPassword, pnlPasswordWrap,
+                                        lblUsername, pnlUsernameWrap, lblPassword, pnlPasswordWrap, chkRememberMe,
                                         lblConfirmPassword, pnlConfirmPasswordWrap,
                                         lblError, btnPrimary, lnkToggleMode})
 
@@ -830,6 +842,7 @@ Public Class LoginForm
                 lblTitle.Text = t.Translate(StringKeys.LoginTitle)
                 lblSubtitle.Text = t.Translate(StringKeys.LoginSubtitle)
                 lblPassword.Text = t.Translate(StringKeys.LoginLblPassword)
+                chkRememberMe.Text = t.Translate(StringKeys.LoginChkRememberMe)
                 btnPrimary.Text = t.Translate(StringKeys.LoginBtnLogin)
                 lnkToggleMode.Text = t.Translate(StringKeys.LoginLinkGoToRegister)
 
@@ -858,6 +871,7 @@ Public Class LoginForm
         Dim showUsername As Boolean = (_mode <> LoginFormMode.ChangePassword)
         Dim showConfirmPassword As Boolean = (_mode <> LoginFormMode.Login)
         Dim showToggleLink As Boolean = (_mode <> LoginFormMode.ChangePassword)
+        Dim showRememberMe As Boolean = (_mode = LoginFormMode.Login)
 
         SetFieldVisible(lblFullName, pnlFullNameWrap, showRegisterFields)
         SetFieldVisible(lblEmail, pnlEmailWrap, showRegisterFields)
@@ -865,6 +879,7 @@ Public Class LoginForm
         SetFieldVisible(lblUsername, pnlUsernameWrap, showUsername)
         SetFieldVisible(lblConfirmPassword, pnlConfirmPasswordWrap, showConfirmPassword)
         lnkToggleMode.Visible = showToggleLink
+        chkRememberMe.Visible = showRememberMe
 
         Dim items As New List(Of (Ctrl As Control, GapAfter As Integer)) From {
             (lblTitle, 8),
@@ -890,6 +905,10 @@ Public Class LoginForm
 
         items.Add((lblPassword, 4))
         items.Add((pnlPasswordWrap, 16))
+
+        If showRememberMe Then
+            items.Add((chkRememberMe, 16))
+        End If
 
         If showConfirmPassword Then
             items.Add((lblConfirmPassword, 4))
@@ -983,6 +1002,12 @@ Public Class LoginForm
             SwitchMode(LoginFormMode.ChangePassword)
             Return
 
+        End If
+
+        If chkRememberMe.Checked Then
+            RememberedSessionService.Instance.Remember(user.Username)
+        Else
+            RememberedSessionService.Instance.Forget()
         End If
 
         AuthenticatedUser = user
