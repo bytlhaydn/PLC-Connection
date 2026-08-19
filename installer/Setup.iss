@@ -11,7 +11,13 @@
 ; kullanicilarin ortak eristigi, ve asagidaki [Dirs] blogunda acikca
 ; "users-modify" izniyle yazilabilir hale getirilen bir konum.
 #define MyAppName "POLAR"
-#define MyAppVersion "1.0.0"
+; release.yml passes /DMyAppVersion=x.y.z (from the pushed git tag) via
+; ISCC's command line - #ifndef lets that override win, and this literal
+; only applies when nobody set it first (a plain local
+; build-installer.ps1 run with no -Version argument).
+#ifndef MyAppVersion
+  #define MyAppVersion "1.0.0"
+#endif
 #define MyAppPublisher "POLAR"
 #define MyAppExeName "Plc_connection.exe"
 #define MyPublishDir "..\publish\win-x64"

@@ -1,0 +1,58 @@
+name: Release
+
+# Builds the installer and publishes it to a GitHub Release - the exact
+# steps that were being run by hand (dotnet publish, Inno Setup, upload)
+# every time a new version needed to go out.
+#
+# Runs on a SELF-HOSTED runner, not GitHub's hosted windows-latest -
+# unlike ci.yml, this needs a real TIA Portal installation (for
+# TiaOpennessHost.vbproj's Siemens.Engineering.dll reference) and Inno
+# Setup, neither of which exist on a hosted runner. Register this
+# repo's runner on a machine that already has both (see installer/
+# build-installer.ps1's own prerequisites) - Settings > Actions >
+# Runners > New self-hosted runner. The label below ("self-hosted")
+# is the default GitHub gives every newly registered runner.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build (e.g. 1.2.3) - only used for a manual run, a tag push derives it from the tag"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.version }}" -ne "") {
+            $version = "${{ inputs.version }}"
+          } else {
+            $version = "${{ github.ref_name }}" -replace '^v', ''
+          }
+          Write-Host "Resolved version: $version"
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build installer
+        shell: pwsh
+        run: installer/build-installer.ps1 -Version "${{ steps.version.outputs.version }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "POLAR v${{ steps.version.outputs.version }}"
+          files: installer/Output/POLAR-Setup-${{ steps.version.outputs.version }}.exe
+          generate_release_notes: true

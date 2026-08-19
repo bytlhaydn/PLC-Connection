@@ -1,0 +1,40 @@
+name: CI
+
+# Runs on GitHub's free hosted Windows runner. Only builds the main app
+# (Plc_connection + TiaOpenness.Contracts) - it deliberately never touches
+# TiaOpennessHost, because that project references Siemens.Engineering.dll
+# from a local HintPath (C:\Program Files\Siemens\...) that only exists on
+# a machine with TIA Portal installed, never on a hosted runner. That
+# project is exercised in release.yml instead, on a self-hosted runner
+# that actually has TIA Portal.
+#
+# No test step: this repository has no automated tests yet (see the
+# project's own README/report) - this workflow's only job today is to
+# catch a compile error before it reaches main, not to claim coverage it
+# doesn't have.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build TiaOpenness.Contracts
+        run: dotnet build TiaOpenness.Contracts/TiaOpenness.Contracts.vbproj -c Release
+
+      - name: Build Plc_connection (TiaOpennessHost skipped - needs TIA Portal)
+        run: dotnet build WinFormsApp1/Plc_connection.vbproj -c Release -p:SkipTiaOpennessHost=true

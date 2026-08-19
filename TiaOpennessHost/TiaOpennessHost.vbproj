@@ -4,6 +4,24 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
     <RootNamespace></RootNamespace>
+    <!-- Pinned explicitly (not inherited from a caller's -r/-p:RuntimeIdentifier)
+         so this project's own output path is always
+         bin\$(Configuration)\net48\win-x64\ - identical whether it's built
+         standalone, as a bare `dotnet build` of Plc_connection.vbproj (no
+         RID flag at all), or via `dotnet publish -r win-x64` (which used to
+         be the ONLY invocation that happened to propagate win-x64 down to
+         this project's own output folder, since nothing here declared it).
+         Plc_connection.vbproj's CopyTiaOpennessHost/
+         CopyTiaOpennessHostToPublishDir targets source from that exact
+         ...\net48\win-x64\ path - without this, a plain `dotnet build`
+         (no -r flag) put TiaOpennessHost.exe at ...\net48\ instead, and
+         those Copy targets found nothing to copy, silently leaving TIA
+         Openness integration broken for that build path while a
+         publish -r win-x64 build looked fine. Siemens.Engineering.dll is
+         itself Windows/x64-specific anyway, so this is also just the
+         correct target platform, not merely a path-consistency workaround. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
   </PropertyGroup>
 
   <ItemGroup>

@@ -12,6 +12,14 @@
 #
 # Onkosul: Inno Setup 6 kurulu olmali (https://jrsoftware.org/isdl.php,
 # ucretsiz). Kurulu degilse script bunu soyler ve durur.
+#
+# -Version: verilirse Setup.iss'in kendi varsayilan "1.0.0" yerine bu
+# surumu kullanir (ISCC'nin /D komut satiri gecisiyle) - release.yml
+# bunu pushlanan git tag'inden (orn. v1.2.3 -> 1.2.3) turetip gecirir,
+# boylece Setup.iss'i her surumde elle guncellemeye gerek kalmaz.
+param(
+    [string]$Version
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -64,7 +72,12 @@ if (-not $iscc) {
 }
 
 Write-Host "==> Setup.iss derleniyor ($iscc)..."
-& $iscc $issFile
+if ($Version) {
+    Write-Host "    Surum override: $Version"
+    & $iscc "/DMyAppVersion=$Version" $issFile
+} else {
+    & $iscc $issFile
+}
 if ($LASTEXITCODE -ne 0) {
     throw "ISCC derlemesi basarisiz oldu (exit code $LASTEXITCODE)."
 }
